@@ -6,6 +6,7 @@ class TAARammer : Demon replaces Demon
     Default
     {
         Tag "Rammer";
+        GibHealth 65;
         Speed 2.8;
         MeleeRange 64;
         MaxTargetRange 1152;
@@ -236,6 +237,27 @@ class TAARammer : Demon replaces Demon
         TNT1 A 9 A_NoBlocking;
         Stop;
     XDeath:
+        S3DP A 1
+        {
+            EndRush();
+            A_NoBlocking();
+            A_XScream();
+            A_StartSound("sinew/burst",CHAN_BODY);
+            TAAFragment.Scatter(self,"TAAGibHorn",42,0);
+            TAAFragment.Scatter(self,"TAAGibKnee",15,72);
+            TAAFragment.Scatter(self,"TAAGibPlate",32,144);
+            TAAFragment.Scatter(self,"TAAGibBoot",6,216);
+            TAAFragment.Scatter(self,"TAAGibGauntlet",25,288);
+            for (int k=0; k<48; k++)
+            {
+                double az = frandom[TAAGibs](0,360);
+                double forceXY = frandom[TAAGibs](1,6);
+                A_SpawnParticle("91 0c 18",0,random[TAAGibs](9,19),frandom[TAAGibs](1.4,4),
+                    0,0,0,frandom[TAAGibs](10,42),cos(az)*forceXY,sin(az)*forceXY,
+                    frandom[TAAGibs](-2,6),0,0,-0.45);
+            }
+        }
+        Stop;
     Death:
         S3DD A 5 { EndRush(); A_Scream(); }
         S3DD B 4;

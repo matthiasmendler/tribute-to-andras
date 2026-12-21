@@ -575,23 +575,6 @@ Model VJLightLance
     FrameIndex VJLT A 0 0
 }
 
-Model VJCrown
-{
-    Path "models/vesper"
-    Model 0 "crown.md3"
-    Skin 0 "hide.png"
-    Scale 1 1 1.2
-    FrameIndex VJGH A 0 0
-    FrameIndex VJGH B 0 1
-    FrameIndex VJGH C 0 2
-    FrameIndex VJGH D 0 3
-    FrameIndex VJGH E 0 4
-    FrameIndex VJGH F 0 5
-    FrameIndex VJGH G 0 6
-    FrameIndex VJGH H 0 7
-    FrameIndex VJGH I 0 8
-}
-
 Model VJBracer
 {
     Path "models/vesper"
@@ -709,23 +692,6 @@ Model VJFork
     FrameIndex VJFK F 0 5
     FrameIndex VJFK G 0 6
     FrameIndex VJFK H 0 7
-}
-
-Model VJCrown
-{
-    Path "models/vesper"
-    Model 0 "crown.md3"
-    Skin 0 "hide.png"
-    Scale 1 1 1.2
-    FrameIndex VJGH A 0 0
-    FrameIndex VJGH B 0 1
-    FrameIndex VJGH C 0 2
-    FrameIndex VJGH D 0 3
-    FrameIndex VJGH E 0 4
-    FrameIndex VJGH F 0 5
-    FrameIndex VJGH G 0 6
-    FrameIndex VJGH H 0 7
-    FrameIndex VJGH I 0 8
 }
 
 Model VJBracer
@@ -1182,4 +1148,324 @@ Model TAARammer
     FrameIndex RAMV N 0 18
     FrameIndex RAMV O 0 19
     FrameIndex RAMV P 0 20
+}
+
+Model VJCrown
+{
+    Path "models"
+    Model 0 "vesper/crown.md3"
+    SurfaceSkin 0 0 "vesper/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex VJGH A 0 0
+    FrameIndex VJGH B 0 1
+    FrameIndex VJGH C 0 2
+    FrameIndex VJGH D 0 3
+    FrameIndex VJGH E 0 4
+    FrameIndex VJGH F 0 5
+    FrameIndex VJGH G 0 6
+    FrameIndex VJGH H 0 7
+    FrameIndex VJGH I 0 8
+    FrameIndex VJGH J 0 9
+    FrameIndex VJGH K 0 10
+}
+
+Model TAAGibBeak
+{
+    Path "models"
+    Model 0 "gib/beak.md3"
+    SurfaceSkin 0 0 "cantor/ivory.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQRA A 0 0
+    FrameIndex GQRA B 0 1
+    FrameIndex GQRA C 0 2
+    FrameIndex GQRA D 0 3
+    FrameIndex GQRA E 0 4
+    FrameIndex GQRA F 0 5
+    FrameIndex GQRA G 0 6
+    FrameIndex GQRA H 0 7
+    FrameIndex GQRA I 0 8
+    FrameIndex GQRA J 0 9
+    FrameIndex GQRA K 0 10
+}
+
+Model TAAGibArm
+{
+    Path "models"
+    Model 0 "gib/arm.md3"
+    SurfaceSkin 0 0 "cantor/ivory.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQRB A 0 0
+    FrameIndex GQRB B 0 1
+    FrameIndex GQRB C 0 2
+    FrameIndex GQRB D 0 3
+    FrameIndex GQRB E 0 4
+    FrameIndex GQRB F 0 5
+    FrameIndex GQRB G 0 6
+    FrameIndex GQRB H 0 7
+    FrameIndex GQRB I 0 8
+    FrameIndex GQRB J 0 9
+    FrameIndex GQRB K 0 10
+}
+
+Model TAAGibRibs
+{
+    Path "models"
+    Model 0 "gib/ribs.md3"
+    SurfaceSkin 0 0 "cantor/ivory.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQRC A 0 0
+    FrameIndex GQRC B 0 1
+    FrameIndex GQRC C 0 2
+    FrameIndex GQRC D 0 3
+    FrameIndex GQRC E 0 4
+    FrameIndex GQRC F 0 5
+    FrameIndex GQRC G 0 6
+    FrameIndex GQRC H 0 7
+    FrameIndex GQRC I 0 8
+    FrameIndex GQRC J 0 9
+    FrameIndex GQRC K 0 10
+}
+
+Model TAAGibFoot
+{
+    Path "models"
+    Model 0 "gib/foot.md3"
+    SurfaceSkin 0 0 "cantor/ivory.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQRD A 0 0
+    FrameIndex GQRD B 0 1
+    FrameIndex GQRD C 0 2
+    FrameIndex GQRD D 0 3
+    FrameIndex GQRD E 0 4
+    FrameIndex GQRD F 0 5
+    FrameIndex GQRD G 0 6
+    FrameIndex GQRD H 0 7
+    FrameIndex GQRD I 0 8
+    FrameIndex GQRD J 0 9
+    FrameIndex GQRD K 0 10
+}
+
+Model TAAGibHand
+{
+    Path "models"
+    Model 0 "gib/hand.md3"
+    SurfaceSkin 0 0 "cantor/ivory.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQRE A 0 0
+    FrameIndex GQRE B 0 1
+    FrameIndex GQRE C 0 2
+    FrameIndex GQRE D 0 3
+    FrameIndex GQRE E 0 4
+    FrameIndex GQRE F 0 5
+    FrameIndex GQRE G 0 6
+    FrameIndex GQRE H 0 7
+    FrameIndex GQRE I 0 8
+    FrameIndex GQRE J 0 9
+    FrameIndex GQRE K 0 10
+}
+
+Model TAAGibDome
+{
+    Path "models"
+    Model 0 "gib/dome.md3"
+    SurfaceSkin 0 0 "prism/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQPA A 0 0
+    FrameIndex GQPA B 0 1
+    FrameIndex GQPA C 0 2
+    FrameIndex GQPA D 0 3
+    FrameIndex GQPA E 0 4
+    FrameIndex GQPA F 0 5
+    FrameIndex GQPA G 0 6
+    FrameIndex GQPA H 0 7
+    FrameIndex GQPA I 0 8
+    FrameIndex GQPA J 0 9
+    FrameIndex GQPA K 0 10
+}
+
+Model TAAGibFist
+{
+    Path "models"
+    Model 0 "gib/fist.md3"
+    SurfaceSkin 0 0 "prism/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQPB A 0 0
+    FrameIndex GQPB B 0 1
+    FrameIndex GQPB C 0 2
+    FrameIndex GQPB D 0 3
+    FrameIndex GQPB E 0 4
+    FrameIndex GQPB F 0 5
+    FrameIndex GQPB G 0 6
+    FrameIndex GQPB H 0 7
+    FrameIndex GQPB I 0 8
+    FrameIndex GQPB J 0 9
+    FrameIndex GQPB K 0 10
+}
+
+Model TAAGibHoof
+{
+    Path "models"
+    Model 0 "gib/hoof.md3"
+    SurfaceSkin 0 0 "prism/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQPC A 0 0
+    FrameIndex GQPC B 0 1
+    FrameIndex GQPC C 0 2
+    FrameIndex GQPC D 0 3
+    FrameIndex GQPC E 0 4
+    FrameIndex GQPC F 0 5
+    FrameIndex GQPC G 0 6
+    FrameIndex GQPC H 0 7
+    FrameIndex GQPC I 0 8
+    FrameIndex GQPC J 0 9
+    FrameIndex GQPC K 0 10
+}
+
+Model TAAGibPec
+{
+    Path "models"
+    Model 0 "gib/pec.md3"
+    SurfaceSkin 0 0 "prism/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQPD A 0 0
+    FrameIndex GQPD B 0 1
+    FrameIndex GQPD C 0 2
+    FrameIndex GQPD D 0 3
+    FrameIndex GQPD E 0 4
+    FrameIndex GQPD F 0 5
+    FrameIndex GQPD G 0 6
+    FrameIndex GQPD H 0 7
+    FrameIndex GQPD I 0 8
+    FrameIndex GQPD J 0 9
+    FrameIndex GQPD K 0 10
+}
+
+Model TAAGibTail
+{
+    Path "models"
+    Model 0 "gib/tail.md3"
+    SurfaceSkin 0 0 "prism/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQPE A 0 0
+    FrameIndex GQPE B 0 1
+    FrameIndex GQPE C 0 2
+    FrameIndex GQPE D 0 3
+    FrameIndex GQPE E 0 4
+    FrameIndex GQPE F 0 5
+    FrameIndex GQPE G 0 6
+    FrameIndex GQPE H 0 7
+    FrameIndex GQPE I 0 8
+    FrameIndex GQPE J 0 9
+    FrameIndex GQPE K 0 10
+}
+
+Model TAAGibHorn
+{
+    Path "models"
+    Model 0 "gib/horn.md3"
+    SurfaceSkin 0 0 "rammer/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQMA A 0 0
+    FrameIndex GQMA B 0 1
+    FrameIndex GQMA C 0 2
+    FrameIndex GQMA D 0 3
+    FrameIndex GQMA E 0 4
+    FrameIndex GQMA F 0 5
+    FrameIndex GQMA G 0 6
+    FrameIndex GQMA H 0 7
+    FrameIndex GQMA I 0 8
+    FrameIndex GQMA J 0 9
+    FrameIndex GQMA K 0 10
+}
+
+Model TAAGibKnee
+{
+    Path "models"
+    Model 0 "gib/knee.md3"
+    SurfaceSkin 0 0 "rammer/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQMB A 0 0
+    FrameIndex GQMB B 0 1
+    FrameIndex GQMB C 0 2
+    FrameIndex GQMB D 0 3
+    FrameIndex GQMB E 0 4
+    FrameIndex GQMB F 0 5
+    FrameIndex GQMB G 0 6
+    FrameIndex GQMB H 0 7
+    FrameIndex GQMB I 0 8
+    FrameIndex GQMB J 0 9
+    FrameIndex GQMB K 0 10
+}
+
+Model TAAGibPlate
+{
+    Path "models"
+    Model 0 "gib/plate.md3"
+    SurfaceSkin 0 0 "rammer/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQMC A 0 0
+    FrameIndex GQMC B 0 1
+    FrameIndex GQMC C 0 2
+    FrameIndex GQMC D 0 3
+    FrameIndex GQMC E 0 4
+    FrameIndex GQMC F 0 5
+    FrameIndex GQMC G 0 6
+    FrameIndex GQMC H 0 7
+    FrameIndex GQMC I 0 8
+    FrameIndex GQMC J 0 9
+    FrameIndex GQMC K 0 10
+}
+
+Model TAAGibBoot
+{
+    Path "models"
+    Model 0 "gib/boot.md3"
+    SurfaceSkin 0 0 "rammer/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQMD A 0 0
+    FrameIndex GQMD B 0 1
+    FrameIndex GQMD C 0 2
+    FrameIndex GQMD D 0 3
+    FrameIndex GQMD E 0 4
+    FrameIndex GQMD F 0 5
+    FrameIndex GQMD G 0 6
+    FrameIndex GQMD H 0 7
+    FrameIndex GQMD I 0 8
+    FrameIndex GQMD J 0 9
+    FrameIndex GQMD K 0 10
+}
+
+Model TAAGibGauntlet
+{
+    Path "models"
+    Model 0 "gib/gauntlet.md3"
+    SurfaceSkin 0 0 "rammer/hide.png"
+    SurfaceSkin 0 1 "gib/cut.png"
+    Scale 1 1 1.2
+    FrameIndex GQME A 0 0
+    FrameIndex GQME B 0 1
+    FrameIndex GQME C 0 2
+    FrameIndex GQME D 0 3
+    FrameIndex GQME E 0 4
+    FrameIndex GQME F 0 5
+    FrameIndex GQME G 0 6
+    FrameIndex GQME H 0 7
+    FrameIndex GQME I 0 8
+    FrameIndex GQME J 0 9
+    FrameIndex GQME K 0 10
 }

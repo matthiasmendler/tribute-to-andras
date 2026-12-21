@@ -1,5 +1,6 @@
 version "4.10"
 
+#include "actors/fragments.zs"
 #include "actors/swarmer.zs"
 #include "actors/rioter.zs"
 #include "actors/sorcerer.zs"

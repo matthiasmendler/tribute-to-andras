@@ -54,32 +54,6 @@ class VJStrike : VJFocus
 }
 
 
-class VJCrown : Actor
-{
- Default
- {
-  Radius 2;
-  Height 3;
-  +NOBLOCKMAP
-  +DROPOFF
-  +THRUACTORS
-  +NOTELEPORT
-  +NOBLOOD
- }
- States
- {
- Spawn:
-  VJGH ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 { if (pos.z <= floorz + 0.1) SetStateLabel("Land"); }
-  Goto Land;
- Land:
-  VJGH I 1 { vel = (0,0,0); }
-  VJGH I 315;
- Fade:
-  VJGH I 2 A_FadeOut(0.1);
-  Loop;
- }
-}
-
 class VJBracer : Actor
 {
  Default

@@ -344,6 +344,7 @@ class TAAPrism : HellKnight replaces HellKnight
     Default
     {
         Tag "Prism";
+        GibHealth 100;
         Speed 5; // Eleven two-tic steps per ~51-unit walk cycle.
         +NEVERTARGET
         +NOINFIGHTING
@@ -465,6 +466,27 @@ class TAAPrism : HellKnight replaces HellKnight
         PRID A 4 { DimGlass(); A_StopSound(CHAN_WEAPON); A_Pain(); }
         Goto See;
     XDeath:
+        PRID A 1
+        {
+            DimGlass(); A_StopSound(CHAN_WEAPON);
+            A_NoBlocking();
+            A_XScream();
+            A_StartSound("prism/break",CHAN_BODY);
+            TAAFragment.Scatter(self,"TAAGibDome",53,0);
+            TAAFragment.Scatter(self,"TAAGibFist",39,72);
+            TAAFragment.Scatter(self,"TAAGibHoof",9,144);
+            TAAFragment.Scatter(self,"TAAGibPec",43,216);
+            TAAFragment.Scatter(self,"TAAGibTail",24,288);
+            for (int k=0; k<48; k++)
+            {
+                double az = frandom[TAAGibs](0,360);
+                double forceXY = frandom[TAAGibs](1,6);
+                A_SpawnParticle("91 0c 18",0,random[TAAGibs](9,19),frandom[TAAGibs](1.4,4),
+                    0,0,0,frandom[TAAGibs](10,42),cos(az)*forceXY,sin(az)*forceXY,
+                    frandom[TAAGibs](-2,6),0,0,-0.45);
+            }
+        }
+        Stop;
     Death:
         PRDY A 3 { DimGlass(); A_StopSound(CHAN_WEAPON); A_Scream(); }
         PRDY BCDEFG 3;

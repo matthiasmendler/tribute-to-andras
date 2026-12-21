@@ -36,6 +36,41 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert b[:4]==b'IDP3' and struct.unpack_from('<i',b,76)[0]==16 and struct.unpack_from('<i',b,104)[0]==len(b)
     for i,c in enumerate('ABCDEFGHIJKLMNOP'):
         assert 'sprites/VQTL'+c+'0.png' in names and f'FrameIndex VQTL {c} 0 {i}' in read('MODELDEF')
+    # Each extreme death uses five individually animated pieces. Sorcerer
+    # retains its own set, with the head sharing the new landing physics.
+    for family in ('rioter','prism','rammer'):
+        source=read('actors/'+family+'.zs')
+        death=source.split('    XDeath:\n')[1].split('    Death:\n')[0]
+        assert death.count('TAAFragment.Scatter(')==5 and 'A_NoBlocking()' in death
+    fragments=re.findall(r'class (\w+) : TAAFragment\b', read('actors/fragments.zs'))
+    assert len(set(fragments))==16 and 'VJCrown' in fragments
+    assert 'models/gib/cut.png' in names
+    for actor in fragments:
+        assert '"'+actor+'"' in read('MAPINFO')
+        block,=re.findall(r'Model '+actor+r'\s*\{([^}]+)\}',read('MODELDEF'))
+        assert 'models/'+re.search(r'SurfaceSkin 0 0 "([^"]+)"',block)[1] in names
+        assert 'SurfaceSkin 0 1 "gib/cut.png"' in block
+        data=z.read('models/'+re.search(r'Model 0 "([^"]+)"',block)[1])
+        assert data[:4]==b'IDP3' and struct.unpack_from('<i',data,104)[0]==len(data)
+        assert struct.unpack_from('<3i',data,76)==(11,0,2)
+        off=struct.unpack_from('<i',data,100)[0]
+        for surface in range(2):
+            assert data[off:off+4]==b'IDP3'
+            count,_,nv,nt,_,_,_,xyz,size=struct.unpack_from('<9i',data,off+72)
+            assert count==11 and nv>0 and nt>0 and xyz+8*nv*count==size
+            if surface==0:
+                ground=off+xyz+8*nv*8
+                coords=list(struct.iter_unpack('<3h2x',data[ground:ground+8*nv]))
+                assert min(p[2] for p in coords)==0
+                if actor=='VJCrown':
+                    assert max(p[2] for p in coords)<14*64
+            off+=size
+        assert off==len(data)
+        frames=re.findall(r'FrameIndex (....) (.) 0 (\d+)',block)
+        assert [int(f[2]) for f in frames]==list(range(11))
+        for sprite,letter,_ in frames:
+            name=sprite+letter+'0'
+            assert 'sprites/'+name+'.png' in names or 'Sprite '+name+',' in read('TEXTURES')
     ram=read('actors/rammer.zs')
     assert 'S3DI ABCDC 7 A_FaceTarget' in ram and 'recoverUntil = level.time + 45' in ram
     assert 'TAARammer : Demon replaces Demon' in ram and 'RushSpeed*1.5' in ram

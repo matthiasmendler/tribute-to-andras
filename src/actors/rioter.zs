@@ -466,6 +466,7 @@ class TAARioter : ZombieMan replaces ZombieMan
     Default
     {
         Tag "Rioter";
+        GibHealth 25;
         +NEVERTARGET
         +NOINFIGHTING
         Health 25;
@@ -690,6 +691,27 @@ class TAARioter : ZombieMan replaces ZombieMan
         CQPN BC 2;
         Goto See;
     XDeath:
+        CQPN A 1
+        {
+            Hush();
+            A_NoBlocking();
+            A_XScream();
+            A_StartSound("cantor/hit",CHAN_BODY);
+            TAAFragment.Scatter(self,"TAAGibBeak",49,0);
+            TAAFragment.Scatter(self,"TAAGibArm",36,72);
+            TAAFragment.Scatter(self,"TAAGibRibs",32,144);
+            TAAFragment.Scatter(self,"TAAGibFoot",8,216);
+            TAAFragment.Scatter(self,"TAAGibHand",31,288);
+            for (int k=0; k<48; k++)
+            {
+                double az = frandom[TAAGibs](0,360);
+                double forceXY = frandom[TAAGibs](1,6);
+                A_SpawnParticle("91 0c 18",0,random[TAAGibs](9,19),frandom[TAAGibs](1.4,4),
+                    0,0,0,frandom[TAAGibs](10,42),cos(az)*forceXY,sin(az)*forceXY,
+                    frandom[TAAGibs](-2,6),0,0,-0.45);
+            }
+        }
+        Stop;
     Death:
         CQDA A 3 { Hush(); A_Scream(); }
         CQDA BCDEFGHI 4;
