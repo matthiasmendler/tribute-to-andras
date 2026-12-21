@@ -16,6 +16,14 @@ Target engine is UZDoom 5.0.3 with hardware rendering. Use your own Doom II IWAD
 
 For Fish and Flatpak, run `fish tools/testmap.fish` to rebuild and launch TESTMAP with Buddha mode. The Flatpak needs read access to the project directory.
 
+### TESTMAP music
+
+**Petal Storm at Terminal Velocity** runs for 10:31 before looping. The score uses all 16 General MIDI channels, including a dedicated drum kit. It plays only in Violet Vault Resonance. Try `changemus D_VIOLET` in the console to audition it elsewhere.
+
+For the intended brass, piano and stereo guitar sound, try FluidSynth with [GeneralUser GS by S. Christian Collins](https://www.schristiancollins.com/generaluser.php). Extract the SF2 into UZDoom's `soundfonts` directory, restart the game, select FluidSynth as the MIDI device and choose the bank in its settings. This optional setting affects other MIDI music too. The PK3 includes the MIDI and works with the stock bank.
+
+Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/music/D_VIOLET.mid` before rebuilding. Normal builds already include the finished score.
+
 | Creature | Replaces | Console command | Role |
 |---|---|---|---|
 | Rioter | Zombieman | `summon TAARioter` | Amber pressure waves amplify nearby allied attacks |

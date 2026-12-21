@@ -10,7 +10,7 @@ map TESTMAP "Violet Vault Resonance"
     levelnum = 901
     next = "MAP01"
     sky1 = "SKY1"
-    music = "D_IN_CIT"
+    music = "D_VIOLET"
     allowjump
 }
 
