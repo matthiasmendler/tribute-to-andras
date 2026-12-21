@@ -1,6 +1,6 @@
 """Offline resource, timing and damage checks. Does not execute ZScript."""
 from pathlib import Path
-import math, struct, zipfile, re
+import io, wave, math, struct, zipfile, re
 root=Path(__file__).resolve().parents[1]
 with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     names=set(z.namelist())
@@ -33,8 +33,15 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     prism=read('actors/prism.zs')
     assert 'TAAPrism : HellKnight replaces HellKnight' in prism
     assert re.findall(r'ReleaseGlass\((\d+)\)',prism)==['0','1','2']
-    assert 'tan(3.0)' in prism and 'PRCS N 35 ' in prism
-    for block in re.findall(r'Model (?:TAAPrism|PrismPane)\s*\{([^}]+)\}',read('MODELDEF')):
+    assert 'tan(6.0)' in prism and 'PRCS N 35 ' in prism
+    assert prism.count('PRCS N 22 ') == 2 and '0.9*min(36.0,8.0+age*0.68)' in prism
+    chant=read('actors/rioter.zs')
+    duration=sum(map(int,re.findall(r'CQVO [A-W] (\d+)',chant)))
+    assert duration==104 and f'releaseAt = {duration};' in chant
+    with wave.open(io.BytesIO(z.read('sounds/cqchoir.wav'))) as wav:
+        assert abs(35*wav.getnframes()/wav.getframerate()-duration)<0.01
+    assert '17*amounts[j]' in chant
+    for block in re.findall(r'Model (?:TAAPrism|PrismPane|PrismDome|PrismCore)\s*\{([^}]+)\}',read('MODELDEF')):
         mesh=re.search(r'Model 0 "([^"]+)"',block)[1]
         data=z.read('models/prism/'+mesh)
         assert data[:4]==b'IDP3' and struct.unpack_from('<i',data,104)[0]==len(data)

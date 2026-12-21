@@ -209,7 +209,7 @@ class CantorVoice : Actor
         rayPitch = -atan2(aimDelta.z,max(1.0,sqrt(aimDelta.x*aimDelta.x+aimDelta.y*aimDelta.y)));
         axisDir = (cos(rayYaw)*cos(rayPitch),sin(rayYaw)*cos(rayPitch),-sin(rayPitch));
         elapsed = 0;
-        releaseAt = 69;
+        releaseAt = 104; // Match the CQVO hold and choir recording.
         A_StartSound("cantor/hymn",CHAN_VOICE,0,0.88,0.82);
     }
     void ReleaseVoice()
@@ -326,7 +326,7 @@ class CantorVoice : Actor
             int oldHP = victim.health;
             int listenerSlot = victim.player ? victim.PlayerNumber() : -1;
             int idx=PressureIndex(victim);
-            int budgetHP=pressureRemainders[idx]+34*amounts[j];
+            int budgetHP=pressureRemainders[idx]+17*amounts[j];
             int dealtHP=budgetHP/100;
             pressureRemainders[idx]=budgetHP%100;
             if (dealtHP>0)
@@ -552,8 +552,29 @@ class TAARioter : ZombieMan replaces ZombieMan
         CQIN J 2 { Inhale(); }
         CQIN K 2 { Inhale(); }
         CQIN L 2 { Inhale(); }
-        CQVO A 3 { Sing(); }
-        CQVO BCDEFGHIJKLMNOPQRSTUVW 3;
+        CQVO A 5 { Sing(); }
+        CQVO B 4;
+        CQVO C 5;
+        CQVO D 4;
+        CQVO E 5;
+        CQVO F 4;
+        CQVO G 5;
+        CQVO H 4;
+        CQVO I 5;
+        CQVO J 4;
+        CQVO K 5;
+        CQVO L 4;
+        CQVO M 5;
+        CQVO N 4;
+        CQVO O 5;
+        CQVO P 4;
+        CQVO Q 5;
+        CQVO R 4;
+        CQVO S 5;
+        CQVO T 4;
+        CQVO U 5;
+        CQVO V 4;
+        CQVO W 5;
         CQEX A 3 { Hush(); }
         CQEX BCDEFGHI 4;
         Goto See;

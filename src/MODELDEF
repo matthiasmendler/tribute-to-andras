@@ -969,7 +969,6 @@ Model TAAPrism
     FrameIndex PRCS K 0 10
     FrameIndex PRCS L 0 11
     FrameIndex PRCS M 0 12
-    FrameIndex PRCS N 0 13
     FrameIndex PRCS O 0 14
     FrameIndex PRCS P 0 15
     FrameIndex PRCS Q 0 16
@@ -1038,4 +1037,32 @@ Model PrismPane
     UseActorPitch
     UseActorRoll
     FrameIndex PRGL C 0 0
+}
+Model PrismCore
+{
+    Path "models/prism"
+    Model 0 "core.md3"
+    Skin 0 "core.png"
+    Scale 1 1 1.2
+    FrameIndex PRHB A 0 0
+    FrameIndex PRHB B 0 0
+    FrameIndex PRHB C 0 0
+    FrameIndex PRHB D 0 0
+}
+
+Model TAAPrism
+{
+    Path "models/prism"
+    Model 0 "hold.md3"
+    Skin 0 "flare.png"
+    Scale 1 1 1.2
+    FrameIndex PRCS N 0 0
+}
+Model PrismDome
+{
+    Path "models/prism"
+    Model 0 "dome.md3"
+    Skin 0 "flare.png"
+    Scale 1 1 1.2
+    FrameIndex PRHD A 0 0
 }

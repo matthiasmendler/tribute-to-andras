@@ -143,7 +143,7 @@ class PrismPane : Actor
         }
         if (kind==0)
         {
-            pace = min(36.0,8.0+age*0.68);
+            pace = 0.9*min(36.0,8.0+age*0.68);
             lift = pace*slope;
             double sz = max(0.12,(travel+pace)/64.0);
             scale = (sz,sz);
@@ -192,6 +192,54 @@ class PrismPane : Actor
     }
 }
 
+// Fullbright inner bulb viewed through the smoked glass of the locked pose.
+class PrismCore : Actor
+{
+    Default
+    {
+        +NOINTERACTION
+        +NOGRAVITY
+        +NOBLOCKMAP
+        Radius 1;
+        Height 1;
+    }
+    States
+    {
+    Spawn:
+        PRHB A -1 Bright;
+        Stop;
+    Warm:
+        PRHB B -1 Bright;
+        Stop;
+    Hot:
+        PRHB C -1 Bright;
+        Stop;
+    Flash:
+        PRHB D -1 Bright;
+        Stop;
+    }
+}
+
+class PrismDome : Actor
+{
+    Default
+    {
+        +NOINTERACTION
+        +NOGRAVITY
+        +NOBLOCKMAP
+        Radius 1;
+        Height 1;
+        RenderStyle "Translucent";
+        Alpha 0.999;
+    }
+    States
+    {
+    Spawn:
+        PRHD A -1;
+        Stop;
+    }
+}
+
 class TAAPrism : HellKnight replaces HellKnight
 {
     Default
@@ -203,11 +251,70 @@ class TAAPrism : HellKnight replaces HellKnight
         Obituary "%o was cut to pieces by Prism.";
         HitObituary "%o caught Prism's fist.";
     }
+    PrismCore bulb;
+    PrismDome dome;
+    int chargeTime;
+
+    void DimGlass()
+    {
+        if (bulb) bulb.Destroy();
+        bulb = null;
+        if (dome) dome.Destroy();
+        dome = null;
+    }
+
+    override void OnDestroy()
+    {
+        DimGlass();
+        Super.OnDestroy();
+    }
+
+    Vector3 BulbCenter()
+    {
+        return pos+(9.25*cos(angle)-0.55*sin(angle),9.25*sin(angle)+0.55*cos(angle),60.1);
+    }
+
+    void LightGlass()
+    {
+        A_FaceTarget();
+        DimGlass();
+        chargeTime = 0;
+        bulb = PrismCore(Spawn("PrismCore",BulbCenter()));
+        if (!bulb) return;
+        bulb.angle = angle;
+        bulb.scale = (0.32,0.32);
+        dome = PrismDome(Spawn("PrismDome",pos));
+        if (dome) dome.angle = angle;
+    }
+
+    override void Tick()
+    {
+        Super.Tick();
+        if (!bulb) return;
+        if (dome)
+        {
+            dome.SetOrigin(pos,true);
+            dome.angle = angle;
+        }
+        bulb.angle = angle;
+        bulb.SetOrigin(BulbCenter(),true);
+        // Three peaks on the release tics. The first charge is longer.
+        double phase = chargeTime<35 ? chargeTime/35.0 : ((chargeTime-35)%22)/22.0;
+        double intensity = chargeTime<35 ? phase*phase : cos(phase*180)**4;
+        double sizeNow = 0.32+0.68*intensity;
+        bulb.scale = (sizeNow,sizeNow);
+        if (intensity>0.88) bulb.SetStateLabel("Flash");
+        else if (intensity>0.54) bulb.SetStateLabel("Hot");
+        else if (intensity>0.22) bulb.SetStateLabel("Warm");
+        else bulb.SetStateLabel("Spawn");
+        chargeTime++;
+    }
+
     void ReleaseGlass(int wave)
     {
         if (wave==0) A_StopSound(CHAN_WEAPON);
         A_StartSound("prism/wave",CHAN_AUTO);
-        // Locked casting pose N. The front falls by tan(3 degrees) per unit.
+        // Locked casting pose N. The front falls by tan(6 degrees) per unit.
         Vector3 hub = pos+(7*cos(angle)-sin(angle),7*sin(angle)+cos(angle),60);
         if (LineTrace(angle,7,0,TRF_THRUACTORS,60)) hub = pos+(0,0,60);
         let ring = PrismFront(Spawn("PrismFront",hub));
@@ -220,9 +327,9 @@ class TAAPrism : HellKnight replaces HellKnight
             double az = 7.5*i+2.5*wave;
             pane.angle = angle+az;
             pane.front = ring;
-            pane.slope = -tan(3.0)*cos(az);
+            pane.slope = -tan(6.0)*cos(az);
             pane.pitch = atan2(-pane.slope,1.0);
-            pane.roll = atan2(tan(3.0)*sin(az),1.0);
+            pane.roll = atan2(tan(6.0)*sin(az),1.0);
             pane.scale = (0.1,0.1);
         }
     }
@@ -243,19 +350,20 @@ class TAAPrism : HellKnight replaces HellKnight
         PRCS ABCDE 3 A_FaceTarget;
         PRCS F 2 { A_FaceTarget(); A_StartSound("prism/wind",CHAN_WEAPON); }
         PRCS GHIJKLM 2 A_FaceTarget;
-        PRCS N 35 A_FaceTarget;
-        PRCS N 10 { ReleaseGlass(0); }
-        PRCS N 10 { ReleaseGlass(1); }
-        PRCS N 3 { ReleaseGlass(2); }
-        PRCS OPQRSTU 3;
+        PRCS N 35 { LightGlass(); }
+        PRCS N 22 { ReleaseGlass(0); }
+        PRCS N 22 { ReleaseGlass(1); }
+        PRCS N 10 { ReleaseGlass(2); }
+        PRCS O 3 { DimGlass(); }
+        PRCS PQRSTU 3;
         PRCS VW 4;
         Goto See;
     Pain:
-        PRID A 4 { A_StopSound(CHAN_WEAPON); A_Pain(); }
+        PRID A 4 { DimGlass(); A_StopSound(CHAN_WEAPON); A_Pain(); }
         Goto See;
     XDeath:
     Death:
-        PRDY A 3 { A_StopSound(CHAN_WEAPON); A_Scream(); }
+        PRDY A 3 { DimGlass(); A_StopSound(CHAN_WEAPON); A_Scream(); }
         PRDY BCDEFG 3;
         PRDY H 3 A_NoBlocking;
         PRDY IJKLMNOPQ 3;

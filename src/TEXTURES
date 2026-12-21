@@ -76,3 +76,8 @@ Sprite PRDYR0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
 Sprite PRGLA0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
 Sprite PRGLB0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
 Sprite PRGLC0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite PRHBA0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite PRHBB0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite PRHBC0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite PRHBD0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite PRHDA0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }

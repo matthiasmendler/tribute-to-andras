@@ -162,7 +162,6 @@ material "models/prism/flare.png"
 }
 pointlight PrismEmber { color 1.0 0.19 0.03 size 68 offset 4 59 0 }
 pointlight PrismHeat { color 1.0 0.43 0.06 size 135 offset 5 59 0 }
-pointlight PrismSun { color 1.0 0.76 0.36 size 228 offset 7 60 0 }
 object TAAPrism
 {
  frame PRCSF { light PrismEmber }
@@ -173,9 +172,19 @@ object TAAPrism
  frame PRCSK { light PrismHeat }
  frame PRCSL { light PrismHeat }
  frame PRCSM { light PrismHeat }
- frame PRCSN { light PrismSun }
+ frame PRCSN { light PrismEmber }
  frame PRCSO { light PrismHeat }
  frame PRCSP { light PrismHeat }
  frame PRCSQ { light PrismEmber }
  frame PRCSR { light PrismEmber }
+}
+
+pointlight PrismBurst { color 1.0 0.74 0.28 size 275 }
+pointlight PrismBloom { color 1.0 0.42 0.09 size 170 }
+pointlight PrismSpark { color 1.0 0.23 0.04 size 94 }
+object PrismCore
+{
+ frame PRHBB { light PrismSpark }
+ frame PRHBC { light PrismBloom }
+ frame PRHBD { light PrismBurst }
 }
