@@ -1,6 +1,7 @@
 /dist/
 *.pk3
 *.wad
+!/src/maps/TESTMAP.wad
 __pycache__/
 *.pyc
 *.bak

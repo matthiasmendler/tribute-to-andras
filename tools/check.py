@@ -6,6 +6,11 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     names=set(z.namelist())
     assert len(names)==len(z.infolist())==len(set(k.lower() for k in names))
     assert names=={p.relative_to(root/'src').as_posix() for p in (root/'src').rglob('*') if p.is_file()}
+    wad = z.read('maps/TESTMAP.wad')
+    magic, count, offset = struct.unpack_from('<4sII', wad)
+    assert magic == b'PWAD' and count >= 3
+    assert wad[offset+8:offset+16] == b'TESTMAP\0'
+    assert 'maps/map01.wad' not in {name.lower() for name in names}
     def read(k): return z.read(k).decode()
     files=re.findall(r'#include "([^"]+)"',read('ZSCRIPT'))
     s='\n'.join(read(k) for k in files)
