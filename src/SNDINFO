@@ -1,0 +1,37 @@
+sinew/swing snwhip
+sinew/burst snburst
+sinew/land snland
+
+sinew/vxrise vxrise
+sinew/vxcast vxcast
+sinew/vxhit vxhit
+sinew/vxhum vxhum
+$limit sinew/vxhum 0
+
+sinew/fold snfold
+sinew/nova snnova
+
+cantor/breath cqinh
+cantor/hymn cqchoir
+cantor/glass cqfade
+cantor/pressure cqlow
+cantor/notice cqcall
+cantor/hurt cqouch
+cantor/fall cqfall
+cantor/swish cqswsh
+cantor/hit cqthud
+$limit cantor/pressure 1
+$limit cantor/hymn 4
+
+vesper/charge vjchrg
+vesper/lance vjlance
+vesper/whoosh vjair
+vesper/thump vjhit
+vesper/snap vjsnap
+vesper/burst vjburst
+$limit vesper/snap 4
+
+vesper/crawl vjcrwl
+vesper/prism vjprsm
+$limit vesper/crawl 4
+$limit vesper/prism 3

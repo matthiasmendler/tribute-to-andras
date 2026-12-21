@@ -1,0 +1,145 @@
+material "models/sinew/hide.png"
+{
+ normal "mats/pearl/hiden.png"
+ roughness "mats/pearl/hider.png"
+ metallic "mats/pearl/dielectric.png"
+ ao "mats/pearl/hidea.png"
+ brightmap "mats/pearl/hidee.png"
+}
+material "models/sinew/gore.png"
+{
+ normal "mats/pearl/goren.png"
+ roughness "mats/pearl/gorer.png"
+ metallic "mats/pearl/dielectric.png"
+ ao "mats/pearl/gorea.png"
+}
+
+pointlight SinewSeed { color 0.24 0.01 0.55 size 20 }
+pointlight SinewFeed { color 0.32 0.02 0.76 size 48 }
+pointlight SinewFlight { color 0.38 0.025 0.93 size 86 }
+pointlight SinewShock { color 0.56 0.18 1.0 size 130 }
+object SinewVoidBall
+{
+    frame VXOR { light SinewFlight }
+    frame VXAU { light SinewFlight }
+    frame VXIMA { light SinewShock }
+    frame VXIMB { light SinewShock }
+    frame VXIMC { light SinewFlight }
+    frame VXIMD { light SinewFlight }
+    frame VXIME { light SinewFeed }
+    frame VXIMF { light SinewSeed }
+}
+object SinewGather
+{
+    frame VXORA { light SinewSeed }
+    frame VXORB { light SinewSeed }
+    frame VXORC { light SinewSeed }
+    frame VXORD { light SinewSeed }
+    frame VXORE { light SinewSeed }
+    frame VXORF { light SinewFeed }
+    frame VXORG { light SinewFeed }
+    frame VXORH { light SinewFeed }
+    frame VXORI { light SinewFeed }
+    frame VXORJ { light SinewFeed }
+    frame VXORK { light SinewFlight }
+    frame VXORL { light SinewFlight }
+    frame VXORM { light SinewFlight }
+    frame VXORN { light SinewFlight }
+    frame VXORO { light SinewFlight }
+    frame VXORP { light SinewFlight }
+}
+
+pointlight SinewFlare { color 0.67 0.34 1.0 size 245 }
+pointlight SinewWave { color 0.42 0.04 1.0 size 188 }
+object SinewCollapse
+{
+    frame VXCXA { light SinewFlight }
+    frame VXCXB { light SinewFlight }
+    frame VXCXC { light SinewFeed }
+    frame VXCXD { light SinewFeed }
+    frame VXCXE { light SinewSeed }
+    frame VXCXF { light SinewSeed }
+    frame VXCXG { light SinewFlare }
+    frame VXCXH { light SinewFlare }
+    frame VXCXI { light SinewFlare }
+    frame VXCXJ { light SinewWave }
+    frame VXCXK { light SinewWave }
+    frame VXCXL { light SinewWave }
+    frame VXCXM { light SinewWave }
+    frame VXCXN { light SinewShock }
+    frame VXCXO { light SinewShock }
+    frame VXCXP { light SinewShock }
+    frame VXCXQ { light SinewFlight }
+    frame VXCXR { light SinewFlight }
+    frame VXCXS { light SinewFeed }
+    frame VXCXT { light SinewFeed }
+    frame VXCXU { light SinewSeed }
+}
+
+pointlight SnCitronA { color 0.860 1.000 0.085 size 273 }
+pointlight SnCitronB { color 0.860 1.000 0.085 size 248 }
+pointlight SnCitronC { color 0.860 1.000 0.085 size 198 }
+pointlight SnCitronD { color 0.860 1.000 0.085 size 152 }
+pointlight SnCitronE { color 0.671 0.780 0.066 size 118 }
+pointlight SnCitronF { color 0.396 0.460 0.039 size 97 }
+pointlight SnCitronG { color 0.215 0.250 0.021 size 74 }
+pointlight SnCitronH { color 0.086 0.100 0.009 size 54 }
+object SinewCitronFlash
+{
+    frame SQGLA { light SnCitronA }
+    frame SQGLB { light SnCitronB }
+    frame SQGLC { light SnCitronC }
+    frame SQGLD { light SnCitronD }
+    frame SQGLE { light SnCitronE }
+    frame SQGLF { light SnCitronF }
+    frame SQGLG { light SnCitronG }
+    frame SQGLH { light SnCitronH }
+}
+
+material "models/cantor/ivory.png"
+{
+ normal "materials/cantor/normal.png"
+ roughness "materials/cantor/zrg.png"
+ metallic "materials/cantor/zm.png"
+ ao "materials/cantor/za.png"
+}
+pointlight CantorFire { color 1.0 0.4 0.025 size 83 }
+pointlight CantorAmber { color 1.0 0.24 0.008 size 127 }
+pointlight CantorGold { color 1.0 0.52 0.03 size 213 }
+object CantorFlare { frame CQGLA { light CantorFire } }
+object CantorBell { frame CQGLB { light CantorAmber } }
+object CantorCrest { frame CQGLC { light CantorGold } }
+
+HardwareShader PostProcess Scene
+{
+ Name "CantorCompression"
+ Shader "shaders/cqpressure.fp" 330
+ Uniform vec3 sqLensA
+ Uniform vec3 sqLensB
+ Uniform vec3 sqLensC
+ Uniform vec3 sqLensD
+ Uniform float cqLevel
+ Uniform float cqPhase
+}
+
+material "models/vesper/hide.png"
+{
+ normal "materials/vesper/normal.png"
+ roughness "materials/vesper/vrg.png"
+ metallic "materials/vesper/vm.png"
+ ao "materials/vesper/va.png"
+}
+pointlight VJSourceGreen { color 0.18 1.0 0.34 size 112 }
+pointlight VJBeamGreen { color 0.045 0.77 0.17 size 90 }
+pointlight VJHitGreen { color 0.22 1.0 0.39 size 136 }
+object VJFocus { frame VJFXA { light VJSourceGreen } }
+object VJSpill { frame VJFXB { light VJBeamGreen } }
+object VJStrike { frame VJFXC { light VJHitGreen } }
+
+pointlight VJFlashGreen { color 0.48 1.0 0.67 size 72 }
+object VJArcHit { frame VJFXD { light VJFlashGreen } }
+
+pointlight VJTealLight { color 0.02 0.83 0.72 size 90 }
+pointlight VJTealHot { color 0.09 1.0 0.94 size 126 }
+object VJTealSpill { frame VQTFA { light VJTealLight } }
+object VJTealStrike { frame VQTFB { light VJTealHot } }

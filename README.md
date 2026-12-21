@@ -1,0 +1,36 @@
+# Tribute to Andras
+
+An independent UZDoom monster mod inspired by the creature ideas of Andras, a designer on Deluge. This is a separate tribute project. It includes game-ready models, animations, PBR materials, sounds and scripts. No base game or official Deluge release is included.
+
+## Play
+
+Build with Python 3.9+ using only the standard library. Run from this directory.
+
+```sh
+python3 build.py
+python3 tools/check.py
+uzdoom -iwad doom2.wad -file dist/Tribute-to-Andras.pk3 +gl_precache 1 +gl_lights 1 +map MAP01
+```
+
+Target engine is UZDoom 5.0.3 with hardware rendering. Use your own Doom II IWAD. Load this package alone in place of previous monster packs. Start a fresh map because actor names and saved state changed. To use the optional Violet Vault map, put its WAD after `-file` before the PK3.
+
+| Creature | Replaces | Console command | Role |
+|---|---|---|---|
+| Rioter | Zombieman | `summon TAARioter` | Amber pressure waves amplify both allies |
+| Swarmer | Imp | `summon TAASwarmer` | Predictive violet orb with gravitational lensing |
+| Sorcerer | Shotgunner | `summon TAASorcerer` | Piercing lightning beam with wall discharges |
+
+## Design notes
+
+- The Rioter has 240 HP. Its scream skips monsters, and NEVERTARGET and NOINFIGHTING suppress ordinary monster retaliation in both directions. It can still take stray hits. Map scripts that force targets can bypass normal AI.
+- The Swarmer samples position and velocity at launch. A two-stage curve passes 10 units above the original head position, then targets a point 48 horizontal units beyond the predicted position as seen from the hand, 5 units above predicted head height. The timer includes a six-tic implosion in its prediction. The orb accelerates and does not home. Abrupt changes in movement, gravity, doors or a low ceiling can spoil the shot. Direct collisions retain the old impact behaviour.
+- The uncharged blast peaks at 64, the fully charged blast at 96, with unchanged 340-unit falloff. Direct-hit damage is unchanged. The Rioter increases growth and the maximum size but cannot advance the scheduled detonation.
+- The Sorcerer's green beam changes at the first exposed wave crossing. Its turquoise section and rotating arms use a 16-frame travelling ripple. The effect bends the visible surface only. Damage traces stay straight.
+
+## Editing
+
+`src/` is the PK3 root. Edit each monster under `src/actors/`. The Swarmer also uses `src/DECORATE` for its replacement and gibs. `MODELDEF`, `GLDEFS`, `MAPINFO` and `SNDINFO` connect the resources. Internal helper names and asset paths retain Sinew, Cantor and Vesper for continuity. Public actor names use a TAA prefix to reduce mod conflicts.
+
+Edit `tools/ripple.py` and run `python3 tools/ripple.py` to regenerate the ripple mesh. Commit that mesh along with the generator. The remaining MD3s are exported game assets. Original FBX/Blender scenes and the previous conversion workspace are outside this source package.
+
+See [Linux Mint setup](SETUP.md) and [credits](CREDITS.md). No redistribution licence is assumed.

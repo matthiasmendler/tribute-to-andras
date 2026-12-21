@@ -1,0 +1,9 @@
+/dist/
+*.pk3
+*.wad
+__pycache__/
+*.pyc
+*.bak
+*.swp
+*~
+.DS_Store

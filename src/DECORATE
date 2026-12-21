@@ -1,0 +1,285 @@
+actor TAASwarmerBase : SinewVoidCaster
+{
+    Health 75
+    GibHealth 45
+    Radius 20
+    Height 56
+    Speed 2.8
+    PainChance 135
+    XScale 1.07
+    YScale 1.11
+    Tag "Swarmer"
+    Obituary "%o got too close to a Swarmer."
+    States
+    {
+    Spawn:
+        S3DI ABCDCB 6 A_Look
+        Loop
+    See:
+        S3DW AB 2 A_Chase
+        S3DW C 3 A_Chase
+        S3DW DEFGH 2 A_Chase
+        S3DW I 2 A_Chase
+        S3DW J 3 A_Chase
+        S3DW KLMNOP 2 A_Chase
+        Loop
+    Melee:
+        S3DA A 3 A_FaceTarget
+        S3DA B 3 A_FaceTarget
+        S3DA C 4 A_FaceTarget
+        S3DA D 1 A_PlaySound("sinew/swing", CHAN_BODY, 0.75)
+        S3DA E 2 A_CustomMeleeAttack(random(1,8)*3,"imp/melee")
+        S3DA F 5
+        S3DA G 5
+        S3DA H 4
+        Goto See
+    Pain:
+        S3DP A 2 A_Pain
+        S3DP B 5
+        Goto See
+    Death:
+        S3DD A 5 A_Scream
+        S3DD B 4
+        S3DD C 3
+        S3DD D 2 A_NoBlocking
+        S3DD E 2
+        S3DD F 2 A_PlaySound("sinew/land", CHAN_BODY, 0.8)
+        S3DD G 5
+        S3DD H -1
+        Stop
+    XDeath:
+        S3DP A 0 A_NoBlocking
+        S3DP A 0 A_PlaySound("sinew/burst", CHAN_BODY, 1.0)
+        S3DP A 1 A_XScream
+        TNT1 A 0 A_SpawnItemEx("S3GHead",0,0,50,2.4+frandom(-0.55,0.55),1.9+frandom(-0.55,0.55),6+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GArm",0,0,35,-3.6+frandom(-0.55,0.55),0.6+frandom(-0.55,0.55),5+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GClaw",0,0,29,2.4+frandom(-0.55,0.55),-3.1+frandom(-0.55,0.55),4+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GShin",0,0,13,-1+frandom(-0.55,0.55),3.8+frandom(-0.55,0.55),3+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GRib",0,0,37,-2+frandom(-0.55,0.55),-3+frandom(-0.55,0.55),5+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GJet",0,0,29,1+frandom(-0.55,0.55),1+frandom(-0.55,0.55),6+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GJet",0,0,35,-2+frandom(-0.55,0.55),-1+frandom(-0.55,0.55),4+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GDrop",0,0,34,-4+frandom(-0.55,0.55),2+frandom(-0.55,0.55),3+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GDrop",0,0,26,5+frandom(-0.55,0.55),1+frandom(-0.55,0.55),4+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GDrop",0,0,23,1+frandom(-0.55,0.55),-5+frandom(-0.55,0.55),2+random(0,1),random(0,359),SXF_NOCHECKPOSITION|SXF_ABSOLUTEVELOCITY)
+        TNT1 A 0 A_SpawnItemEx("S3GHeap",0,0,0,0,0,0,0,SXF_NOCHECKPOSITION)
+        TNT1 A 1
+        Stop
+    Raise:
+        S3DD HGFEDCBA 4
+        Goto See
+    }
+}
+
+actor S3GHead : Actor
+{
+    Scale 1.38
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SGHD ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 A_JumpIf(z <= floorz + 0.1, "Land")
+        Stop
+    Land:
+        SGHD I 1 A_ChangeVelocity(0,0,0,CVF_REPLACE)
+        SGHD I 350
+    Fade:
+        SGHD I 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+
+actor S3GClaw : Actor
+{
+    Scale 1.41
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SGCL ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 A_JumpIf(z <= floorz + 0.1, "Land")
+        Stop
+    Land:
+        SGCL I 1 A_ChangeVelocity(0,0,0,CVF_REPLACE)
+        SGCL I 350
+    Fade:
+        SGCL I 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+
+actor S3GFlesh : Actor
+{
+    Scale 1.12
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SGFL ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 A_JumpIf(z <= floorz + 0.1, "Land")
+        Stop
+    Land:
+        SGFL I 1 A_ChangeVelocity(0,0,0,CVF_REPLACE)
+        SGFL I 200
+    Fade:
+        SGFL I 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+
+actor S3GDrop : Actor
+{
+    Scale 1.05
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SGDR ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 A_JumpIf(z <= floorz + 0.1, "Land")
+        Stop
+    Land:
+        SGDR I 1 A_ChangeVelocity(0,0,0,CVF_REPLACE)
+        SGDR I 40
+    Fade:
+        SGDR I 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+
+actor S3GHeap : Actor
+{
+    Scale 1.08
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SGHP A 700
+    Fade:
+        SGHP A 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+actor S3GShin : Actor
+{
+    Scale 1.28
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SXSN ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 A_JumpIf(z <= floorz + 0.1, "Land")
+        Stop
+    Land:
+        SXSN I 1 A_ChangeVelocity(0,0,0,CVF_REPLACE)
+        SXSN I 260
+    Fade:
+        SXSN I 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+
+actor S3GArm : Actor
+{
+    Scale 1.43
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SXAR ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 A_JumpIf(z <= floorz + 0.1, "Land")
+        Stop
+    Land:
+        SXAR I 1 A_ChangeVelocity(0,0,0,CVF_REPLACE)
+        SXAR I 260
+    Fade:
+        SXAR I 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+
+actor S3GRib : Actor
+{
+    Scale 1.62
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SXRB ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 A_JumpIf(z <= floorz + 0.1, "Land")
+        Stop
+    Land:
+        SXRB I 1 A_ChangeVelocity(0,0,0,CVF_REPLACE)
+        SXRB I 260
+    Fade:
+        SXRB I 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+
+actor S3GJet : Actor
+{
+    Radius 2
+    Height 3
+    +NOBLOCKMAP
+    +DROPOFF
+    +THRUACTORS
+    +NOTELEPORT
+    +NOBLOOD
+    States
+    {
+    Spawn:
+        SXJT ABCDEFGHABCDEFGHABCDEFGHABCDEFGH 3 A_JumpIf(z <= floorz + 0.1, "Land")
+        Stop
+    Land:
+        SXJT I 1 A_ChangeVelocity(0,0,0,CVF_REPLACE)
+        SXJT I 120
+    Fade:
+        SXJT I 2 A_FadeOut(0.1)
+        Loop
+    }
+}
+
+
+
+actor TAASwarmer : TAASwarmerBase replaces DoomImp {}

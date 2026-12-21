@@ -1,0 +1,890 @@
+Model TAASwarmerBase
+{
+    Path "models/sinew"
+    Model 0 "sinew.md3"
+    Skin 0 "hide.png"
+    Scale 1.0 1.0 1.0
+    FrameIndex S3DI A 0 0
+    FrameIndex S3DI B 0 1
+    FrameIndex S3DI C 0 2
+    FrameIndex S3DI D 0 3
+    FrameIndex S3DW A 0 4
+    FrameIndex S3DW B 0 5
+    FrameIndex S3DW C 0 6
+    FrameIndex S3DW D 0 7
+    FrameIndex S3DW E 0 8
+    FrameIndex S3DW F 0 9
+    FrameIndex S3DW G 0 10
+    FrameIndex S3DW H 0 11
+    FrameIndex S3DW I 0 12
+    FrameIndex S3DW J 0 13
+    FrameIndex S3DW K 0 14
+    FrameIndex S3DW L 0 15
+    FrameIndex S3DW M 0 16
+    FrameIndex S3DW N 0 17
+    FrameIndex S3DW O 0 18
+    FrameIndex S3DW P 0 19
+    FrameIndex S3DA A 0 20
+    FrameIndex S3DA B 0 21
+    FrameIndex S3DA C 0 22
+    FrameIndex S3DA D 0 23
+    FrameIndex S3DA E 0 24
+    FrameIndex S3DA F 0 25
+    FrameIndex S3DA G 0 26
+    FrameIndex S3DA H 0 27
+    FrameIndex S3DP A 0 28
+    FrameIndex S3DP B 0 29
+    FrameIndex S3DD A 0 30
+    FrameIndex S3DD B 0 31
+    FrameIndex S3DD C 0 32
+    FrameIndex S3DD D 0 33
+    FrameIndex S3DD E 0 34
+    FrameIndex S3DD F 0 35
+    FrameIndex S3DD G 0 36
+    FrameIndex S3DD H 0 37
+}
+
+Model S3GHead
+{
+    Path "models/sinew"
+    Model 0 "head.md3"
+    Skin 0 "gore.png"
+    FrameIndex SGHD A 0 0
+    FrameIndex SGHD B 0 1
+    FrameIndex SGHD C 0 2
+    FrameIndex SGHD D 0 3
+    FrameIndex SGHD E 0 4
+    FrameIndex SGHD F 0 5
+    FrameIndex SGHD G 0 6
+    FrameIndex SGHD H 0 7
+    FrameIndex SGHD I 0 8
+}
+
+Model S3GClaw
+{
+    Path "models/sinew"
+    Model 0 "claw.md3"
+    Skin 0 "gore.png"
+    FrameIndex SGCL A 0 0
+    FrameIndex SGCL B 0 1
+    FrameIndex SGCL C 0 2
+    FrameIndex SGCL D 0 3
+    FrameIndex SGCL E 0 4
+    FrameIndex SGCL F 0 5
+    FrameIndex SGCL G 0 6
+    FrameIndex SGCL H 0 7
+    FrameIndex SGCL I 0 8
+}
+
+Model S3GFlesh
+{
+    Path "models/sinew"
+    Model 0 "flesh.md3"
+    Skin 0 "gore.png"
+    FrameIndex SGFL A 0 0
+    FrameIndex SGFL B 0 1
+    FrameIndex SGFL C 0 2
+    FrameIndex SGFL D 0 3
+    FrameIndex SGFL E 0 4
+    FrameIndex SGFL F 0 5
+    FrameIndex SGFL G 0 6
+    FrameIndex SGFL H 0 7
+    FrameIndex SGFL I 0 8
+}
+
+Model S3GDrop
+{
+    Path "models/sinew"
+    Model 0 "drop.md3"
+    Skin 0 "gore.png"
+    FrameIndex SGDR A 0 0
+    FrameIndex SGDR B 0 1
+    FrameIndex SGDR C 0 2
+    FrameIndex SGDR D 0 3
+    FrameIndex SGDR E 0 4
+    FrameIndex SGDR F 0 5
+    FrameIndex SGDR G 0 6
+    FrameIndex SGDR H 0 7
+    FrameIndex SGDR I 0 8
+}
+
+Model S3GHeap
+{
+    Path "models/sinew"
+    Model 0 "heap.md3"
+    Skin 0 "gore.png"
+    FrameIndex SGHP A 0 0
+}
+
+
+Model S3GShin
+{
+    Path "models/sinew"
+    Model 0 "shin.md3"
+    Skin 0 "gore.png"
+    FrameIndex SXSN A 0 0
+    FrameIndex SXSN B 0 1
+    FrameIndex SXSN C 0 2
+    FrameIndex SXSN D 0 3
+    FrameIndex SXSN E 0 4
+    FrameIndex SXSN F 0 5
+    FrameIndex SXSN G 0 6
+    FrameIndex SXSN H 0 7
+    FrameIndex SXSN I 0 8
+}
+
+Model S3GArm
+{
+    Path "models/sinew"
+    Model 0 "arm.md3"
+    Skin 0 "gore.png"
+    FrameIndex SXAR A 0 0
+    FrameIndex SXAR B 0 1
+    FrameIndex SXAR C 0 2
+    FrameIndex SXAR D 0 3
+    FrameIndex SXAR E 0 4
+    FrameIndex SXAR F 0 5
+    FrameIndex SXAR G 0 6
+    FrameIndex SXAR H 0 7
+    FrameIndex SXAR I 0 8
+}
+
+Model S3GRib
+{
+    Path "models/sinew"
+    Model 0 "rib.md3"
+    Skin 0 "gore.png"
+    FrameIndex SXRB A 0 0
+    FrameIndex SXRB B 0 1
+    FrameIndex SXRB C 0 2
+    FrameIndex SXRB D 0 3
+    FrameIndex SXRB E 0 4
+    FrameIndex SXRB F 0 5
+    FrameIndex SXRB G 0 6
+    FrameIndex SXRB H 0 7
+    FrameIndex SXRB I 0 8
+}
+
+Model S3GJet
+{
+    Path "models/sinew"
+    Model 0 "jet.md3"
+    Skin 0 "gore.png"
+    FrameIndex SXJT A 0 0
+    FrameIndex SXJT B 0 1
+    FrameIndex SXJT C 0 2
+    FrameIndex SXJT D 0 3
+    FrameIndex SXJT E 0 4
+    FrameIndex SXJT F 0 5
+    FrameIndex SXJT G 0 6
+    FrameIndex SXJT H 0 7
+    FrameIndex SXJT I 0 8
+}
+
+
+Model TAASwarmer
+{
+    Path "models/sinew"
+    Model 0 "sinew.md3"
+    Skin 0 "hide.png"
+    Scale 1.0 1.0 1.0
+    FrameIndex S3DI A 0 0
+    FrameIndex S3DI B 0 1
+    FrameIndex S3DI C 0 2
+    FrameIndex S3DI D 0 3
+    FrameIndex S3DW A 0 4
+    FrameIndex S3DW B 0 5
+    FrameIndex S3DW C 0 6
+    FrameIndex S3DW D 0 7
+    FrameIndex S3DW E 0 8
+    FrameIndex S3DW F 0 9
+    FrameIndex S3DW G 0 10
+    FrameIndex S3DW H 0 11
+    FrameIndex S3DW I 0 12
+    FrameIndex S3DW J 0 13
+    FrameIndex S3DW K 0 14
+    FrameIndex S3DW L 0 15
+    FrameIndex S3DW M 0 16
+    FrameIndex S3DW N 0 17
+    FrameIndex S3DW O 0 18
+    FrameIndex S3DW P 0 19
+    FrameIndex S3DA A 0 20
+    FrameIndex S3DA B 0 21
+    FrameIndex S3DA C 0 22
+    FrameIndex S3DA D 0 23
+    FrameIndex S3DA E 0 24
+    FrameIndex S3DA F 0 25
+    FrameIndex S3DA G 0 26
+    FrameIndex S3DA H 0 27
+    FrameIndex S3DP A 0 28
+    FrameIndex S3DP B 0 29
+    FrameIndex S3DD A 0 30
+    FrameIndex S3DD B 0 31
+    FrameIndex S3DD C 0 32
+    FrameIndex S3DD D 0 33
+    FrameIndex S3DD E 0 34
+    FrameIndex S3DD F 0 35
+    FrameIndex S3DD G 0 36
+    FrameIndex S3DD H 0 37
+}
+
+Model TAARioter
+{
+    Path "models/cantor"
+    Model 0 "cantor.md3"
+    Skin 0 "ivory.png"
+    Scale 1 1 1.2
+    FrameIndex CQID A 0 0
+    FrameIndex CQID B 0 1
+    FrameIndex CQID C 0 2
+    FrameIndex CQID D 0 3
+    FrameIndex CQID E 0 4
+    FrameIndex CQID F 0 5
+    FrameIndex CQWA A 0 6
+    FrameIndex CQWA B 0 7
+    FrameIndex CQWA C 0 8
+    FrameIndex CQWA D 0 9
+    FrameIndex CQWA E 0 10
+    FrameIndex CQWA F 0 11
+    FrameIndex CQWA G 0 12
+    FrameIndex CQWA H 0 13
+    FrameIndex CQWA I 0 14
+    FrameIndex CQWA J 0 15
+    FrameIndex CQWA K 0 16
+    FrameIndex CQWA L 0 17
+    FrameIndex CQWA M 0 18
+    FrameIndex CQWA N 0 19
+    FrameIndex CQWA O 0 20
+    FrameIndex CQWA P 0 21
+    FrameIndex CQWA Q 0 22
+    FrameIndex CQWA R 0 23
+    FrameIndex CQWA S 0 24
+    FrameIndex CQWB A 0 25
+    FrameIndex CQWB B 0 26
+    FrameIndex CQWB C 0 27
+    FrameIndex CQWB D 0 28
+    FrameIndex CQWB E 0 29
+    FrameIndex CQWB F 0 30
+    FrameIndex CQWB G 0 31
+    FrameIndex CQWB H 0 32
+    FrameIndex CQWB I 0 33
+    FrameIndex CQWB J 0 34
+    FrameIndex CQWB K 0 35
+    FrameIndex CQWB L 0 36
+    FrameIndex CQWB M 0 37
+    FrameIndex CQWB N 0 38
+    FrameIndex CQWB O 0 39
+    FrameIndex CQWB P 0 40
+    FrameIndex CQWB Q 0 41
+    FrameIndex CQWB R 0 42
+    FrameIndex CQWB S 0 43
+    FrameIndex CQIN A 0 44
+    FrameIndex CQIN B 0 45
+    FrameIndex CQIN C 0 46
+    FrameIndex CQIN D 0 47
+    FrameIndex CQIN E 0 48
+    FrameIndex CQIN F 0 49
+    FrameIndex CQIN G 0 50
+    FrameIndex CQIN H 0 51
+    FrameIndex CQIN I 0 52
+    FrameIndex CQIN J 0 53
+    FrameIndex CQIN K 0 54
+    FrameIndex CQIN L 0 55
+    FrameIndex CQVO A 0 56
+    FrameIndex CQVO B 0 57
+    FrameIndex CQVO C 0 58
+    FrameIndex CQVO D 0 59
+    FrameIndex CQVO E 0 60
+    FrameIndex CQVO F 0 61
+    FrameIndex CQVO G 0 62
+    FrameIndex CQVO H 0 63
+    FrameIndex CQVO I 0 64
+    FrameIndex CQVO J 0 65
+    FrameIndex CQVO K 0 66
+    FrameIndex CQVO L 0 67
+    FrameIndex CQVO M 0 68
+    FrameIndex CQVO N 0 69
+    FrameIndex CQVO O 0 70
+    FrameIndex CQVO P 0 71
+    FrameIndex CQVO Q 0 72
+    FrameIndex CQVO R 0 73
+    FrameIndex CQVO S 0 74
+    FrameIndex CQVO T 0 75
+    FrameIndex CQVO U 0 76
+    FrameIndex CQVO V 0 77
+    FrameIndex CQVO W 0 78
+    FrameIndex CQEX A 0 79
+    FrameIndex CQEX B 0 80
+    FrameIndex CQEX C 0 81
+    FrameIndex CQEX D 0 82
+    FrameIndex CQEX E 0 83
+    FrameIndex CQEX F 0 84
+    FrameIndex CQEX G 0 85
+    FrameIndex CQEX H 0 86
+    FrameIndex CQEX I 0 87
+    FrameIndex CQPU A 0 88
+    FrameIndex CQPU B 0 89
+    FrameIndex CQPU C 0 90
+    FrameIndex CQPU D 0 91
+    FrameIndex CQPU E 0 92
+    FrameIndex CQPU F 0 93
+    FrameIndex CQPU G 0 94
+    FrameIndex CQPU H 0 95
+    FrameIndex CQPU I 0 96
+    FrameIndex CQPU J 0 97
+    FrameIndex CQPU K 0 98
+    FrameIndex CQPU L 0 99
+    FrameIndex CQPU M 0 100
+    FrameIndex CQPU N 0 101
+    FrameIndex CQPU O 0 102
+    FrameIndex CQPU P 0 103
+    FrameIndex CQPU Q 0 104
+    FrameIndex CQPU R 0 105
+    FrameIndex CQPU S 0 106
+    FrameIndex CQPU T 0 107
+    FrameIndex CQPU U 0 108
+    FrameIndex CQPU V 0 109
+    FrameIndex CQPU W 0 110
+    FrameIndex CQPU X 0 111
+    FrameIndex CQPU Y 0 112
+    FrameIndex CQKI A 0 113
+    FrameIndex CQKI B 0 114
+    FrameIndex CQKI C 0 115
+    FrameIndex CQKI D 0 116
+    FrameIndex CQKI E 0 117
+    FrameIndex CQKI F 0 118
+    FrameIndex CQKI G 0 119
+    FrameIndex CQKI H 0 120
+    FrameIndex CQKI I 0 121
+    FrameIndex CQKI J 0 122
+    FrameIndex CQKI K 0 123
+    FrameIndex CQKI L 0 124
+    FrameIndex CQKI M 0 125
+    FrameIndex CQKI N 0 126
+    FrameIndex CQKI O 0 127
+    FrameIndex CQKI P 0 128
+    FrameIndex CQKI Q 0 129
+    FrameIndex CQKI R 0 130
+    FrameIndex CQKI S 0 131
+    FrameIndex CQKI T 0 132
+    FrameIndex CQKI U 0 133
+    FrameIndex CQKI V 0 134
+    FrameIndex CQKI W 0 135
+    FrameIndex CQKI X 0 136
+    FrameIndex CQKI Y 0 137
+    FrameIndex CQPN A 0 138
+    FrameIndex CQPN B 0 139
+    FrameIndex CQPN C 0 140
+    FrameIndex CQDA A 0 141
+    FrameIndex CQDA B 0 142
+    FrameIndex CQDA C 0 143
+    FrameIndex CQDA D 0 144
+    FrameIndex CQDA E 0 145
+    FrameIndex CQDA F 0 146
+    FrameIndex CQDA G 0 147
+    FrameIndex CQDA H 0 148
+    FrameIndex CQDA I 0 149
+    FrameIndex CQDA J 0 150
+    FrameIndex CQDA K 0 151
+    FrameIndex CQDA L 0 152
+    FrameIndex CQDA M 0 153
+    FrameIndex CQDA N 0 154
+    FrameIndex CQDA O 0 155
+    FrameIndex CQDA P 0 156
+    FrameIndex CQDA Q 0 157
+    FrameIndex CQDB A 0 158
+    FrameIndex CQDB B 0 159
+    FrameIndex CQDB C 0 160
+    FrameIndex CQDB D 0 161
+    FrameIndex CQDB E 0 162
+    FrameIndex CQDB F 0 163
+    FrameIndex CQDB G 0 164
+    FrameIndex CQDB H 0 165
+    FrameIndex CQDB I 0 166
+    FrameIndex CQDB J 0 167
+    FrameIndex CQDB K 0 168
+    FrameIndex CQDB L 0 169
+    FrameIndex CQDB M 0 170
+    FrameIndex CQDB N 0 171
+    FrameIndex CQDB O 0 172
+    FrameIndex CQDB P 0 173
+    FrameIndex CQDB Q 0 174
+}
+Model CantorRipple
+{
+    Path "models/cantor"
+    Model 0 "hymn.md3"
+    Skin 0 "hymn.png"
+    Scale 2 2 2.4
+    UseActorPitch
+    FrameIndex CQRI A 0 0
+    FrameIndex CQRI B 0 1
+    FrameIndex CQRI C 0 2
+    FrameIndex CQRI D 0 3
+    FrameIndex CQRI E 0 4
+    FrameIndex CQRI F 0 5
+    FrameIndex CQRI G 0 6
+    FrameIndex CQRI H 0 7
+    FrameIndex CQRI I 0 8
+    FrameIndex CQRI J 0 9
+    FrameIndex CQRI K 0 10
+    FrameIndex CQRI L 0 11
+    FrameIndex CQRI M 0 12
+    FrameIndex CQRI N 0 13
+    FrameIndex CQRI O 0 14
+    FrameIndex CQRI P 0 15
+    FrameIndex CQRI Q 0 16
+    FrameIndex CQRI R 0 17
+    FrameIndex CQRI S 0 18
+    FrameIndex CQRI T 0 19
+    FrameIndex CQRI U 0 20
+    FrameIndex CQRI V 0 21
+    FrameIndex CQRI W 0 22
+    FrameIndex CQRI X 0 23
+    FrameIndex CQRI Y 0 24
+}
+
+Model TAASorcerer
+{
+    Path "models/vesper"
+    Model 0 "vesper.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJID A 0 0
+    FrameIndex VJID B 0 1
+    FrameIndex VJID C 0 2
+    FrameIndex VJID D 0 3
+    FrameIndex VJID E 0 4
+    FrameIndex VJID F 0 5
+    FrameIndex VJID G 0 6
+    FrameIndex VJID H 0 7
+    FrameIndex VJID I 0 8
+    FrameIndex VJID J 0 9
+    FrameIndex VJID K 0 10
+    FrameIndex VJID L 0 11
+    FrameIndex VJID M 0 12
+    FrameIndex VJID N 0 13
+    FrameIndex VJID O 0 14
+    FrameIndex VJID P 0 15
+    FrameIndex VJID Q 0 16
+    FrameIndex VJID R 0 17
+    FrameIndex VJID S 0 18
+    FrameIndex VJID T 0 19
+    FrameIndex VJID U 0 20
+    FrameIndex VJWK A 0 21
+    FrameIndex VJWK B 0 22
+    FrameIndex VJWK C 0 23
+    FrameIndex VJWK D 0 24
+    FrameIndex VJWK E 0 25
+    FrameIndex VJWK F 0 26
+    FrameIndex VJWK G 0 27
+    FrameIndex VJWK H 0 28
+    FrameIndex VJWK I 0 29
+    FrameIndex VJWK J 0 30
+    FrameIndex VJWK K 0 31
+    FrameIndex VJWK L 0 32
+    FrameIndex VJWK M 0 33
+    FrameIndex VJWK N 0 34
+    FrameIndex VJWK O 0 35
+    FrameIndex VJWK P 0 36
+    FrameIndex VJWK Q 0 37
+    FrameIndex VJWK R 0 38
+    FrameIndex VJCH A 0 39
+    FrameIndex VJCH B 0 40
+    FrameIndex VJCH C 0 41
+    FrameIndex VJCH D 0 42
+    FrameIndex VJCH E 0 43
+    FrameIndex VJCH F 0 44
+    FrameIndex VJCH G 0 45
+    FrameIndex VJCH H 0 46
+    FrameIndex VJCH I 0 47
+    FrameIndex VJBM A 0 48
+    FrameIndex VJBM B 0 49
+    FrameIndex VJBM C 0 50
+    FrameIndex VJBM D 0 51
+    FrameIndex VJBM E 0 52
+    FrameIndex VJBM F 0 53
+    FrameIndex VJBM G 0 54
+    FrameIndex VJBM H 0 55
+    FrameIndex VJBM I 0 56
+    FrameIndex VJBM J 0 57
+    FrameIndex VJBM K 0 58
+    FrameIndex VJBM L 0 59
+    FrameIndex VJBM M 0 60
+    FrameIndex VJBM N 0 61
+    FrameIndex VJEN A 0 62
+    FrameIndex VJEN B 0 63
+    FrameIndex VJEN C 0 64
+    FrameIndex VJEN D 0 65
+    FrameIndex VJEN E 0 66
+    FrameIndex VJEN F 0 67
+    FrameIndex VJEN G 0 68
+    FrameIndex VJKK A 0 69
+    FrameIndex VJKK B 0 70
+    FrameIndex VJKK C 0 71
+    FrameIndex VJKK D 0 72
+    FrameIndex VJKK E 0 73
+    FrameIndex VJKK F 0 74
+    FrameIndex VJKK G 0 75
+    FrameIndex VJKK H 0 76
+    FrameIndex VJKK I 0 77
+    FrameIndex VJKK J 0 78
+    FrameIndex VJKK K 0 79
+    FrameIndex VJKK L 0 80
+    FrameIndex VJKK M 0 81
+    FrameIndex VJKK N 0 82
+    FrameIndex VJKK O 0 83
+    FrameIndex VJKK P 0 84
+    FrameIndex VJKK Q 0 85
+    FrameIndex VJKK R 0 86
+    FrameIndex VJPN A 0 87
+    FrameIndex VJPN B 0 88
+    FrameIndex VJPN C 0 89
+    FrameIndex VJDE A 0 90
+    FrameIndex VJDE B 0 91
+    FrameIndex VJDE C 0 92
+    FrameIndex VJDE D 0 93
+    FrameIndex VJDE E 0 94
+    FrameIndex VJDE F 0 95
+    FrameIndex VJDE G 0 96
+    FrameIndex VJDE H 0 97
+    FrameIndex VJDE I 0 98
+    FrameIndex VJDE J 0 99
+    FrameIndex VJDE K 0 100
+    FrameIndex VJDE L 0 101
+    FrameIndex VJDE M 0 102
+    FrameIndex VJDE N 0 103
+    FrameIndex VJDE O 0 104
+    FrameIndex VJDE P 0 105
+    FrameIndex VJDE Q 0 106
+    FrameIndex VJDE R 0 107
+    FrameIndex VJDE S 0 108
+    FrameIndex VJDE T 0 109
+    FrameIndex VJDE U 0 110
+    FrameIndex VJDE V 0 111
+    FrameIndex VJDE W 0 112
+    FrameIndex VJDE X 0 113
+}
+Model VJLightLance
+{
+    Path "models/vesper"
+    Model 0 "lance.md3"
+    Skin 0 "lance.png"
+    Scale 1 1 1.2
+    UseActorPitch
+    FrameIndex VJLT A 0 0
+}
+
+Model VJCrown
+{
+    Path "models/vesper"
+    Model 0 "crown.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGH A 0 0
+    FrameIndex VJGH B 0 1
+    FrameIndex VJGH C 0 2
+    FrameIndex VJGH D 0 3
+    FrameIndex VJGH E 0 4
+    FrameIndex VJGH F 0 5
+    FrameIndex VJGH G 0 6
+    FrameIndex VJGH H 0 7
+    FrameIndex VJGH I 0 8
+}
+
+Model VJBracer
+{
+    Path "models/vesper"
+    Model 0 "bracer.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGA A 0 0
+    FrameIndex VJGA B 0 1
+    FrameIndex VJGA C 0 2
+    FrameIndex VJGA D 0 3
+    FrameIndex VJGA E 0 4
+    FrameIndex VJGA F 0 5
+    FrameIndex VJGA G 0 6
+    FrameIndex VJGA H 0 7
+    FrameIndex VJGA I 0 8
+}
+
+Model VJClaw
+{
+    Path "models/vesper"
+    Model 0 "claw.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGC A 0 0
+    FrameIndex VJGC B 0 1
+    FrameIndex VJGC C 0 2
+    FrameIndex VJGC D 0 3
+    FrameIndex VJGC E 0 4
+    FrameIndex VJGC F 0 5
+    FrameIndex VJGC G 0 6
+    FrameIndex VJGC H 0 7
+    FrameIndex VJGC I 0 8
+}
+
+Model VJShin
+{
+    Path "models/vesper"
+    Model 0 "shin.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGS A 0 0
+    FrameIndex VJGS B 0 1
+    FrameIndex VJGS C 0 2
+    FrameIndex VJGS D 0 3
+    FrameIndex VJGS E 0 4
+    FrameIndex VJGS F 0 5
+    FrameIndex VJGS G 0 6
+    FrameIndex VJGS H 0 7
+    FrameIndex VJGS I 0 8
+}
+
+Model VJHeel
+{
+    Path "models/vesper"
+    Model 0 "heel.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGF A 0 0
+    FrameIndex VJGF B 0 1
+    FrameIndex VJGF C 0 2
+    FrameIndex VJGF D 0 3
+    FrameIndex VJGF E 0 4
+    FrameIndex VJGF F 0 5
+    FrameIndex VJGF G 0 6
+    FrameIndex VJGF H 0 7
+    FrameIndex VJGF I 0 8
+}
+
+Model VJChest
+{
+    Path "models/vesper"
+    Model 0 "chest.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGT A 0 0
+    FrameIndex VJGT B 0 1
+    FrameIndex VJGT C 0 2
+    FrameIndex VJGT D 0 3
+    FrameIndex VJGT E 0 4
+    FrameIndex VJGT F 0 5
+    FrameIndex VJGT G 0 6
+    FrameIndex VJGT H 0 7
+    FrameIndex VJGT I 0 8
+}
+
+Model VJCorona
+{
+    Path "models/vesper"
+    Model 0 "corona.md3"
+    Skin 0 "lance.png"
+    Scale 1 1 1.2
+    UseActorPitch
+    FrameIndex VJEL A 0 0
+    FrameIndex VJEL B 0 1
+    FrameIndex VJEL C 0 2
+    FrameIndex VJEL D 0 3
+    FrameIndex VJEL E 0 4
+    FrameIndex VJEL F 0 5
+    FrameIndex VJEL G 0 6
+    FrameIndex VJEL H 0 7
+}
+
+Model VJFork
+{
+    Path "models/vesper"
+    Model 0 "fork.md3"
+    Skin 0 "lance.png"
+    Scale 1 1 1.2
+    UseActorPitch
+    FrameIndex VJFK A 0 0
+    FrameIndex VJFK B 0 1
+    FrameIndex VJFK C 0 2
+    FrameIndex VJFK D 0 3
+    FrameIndex VJFK E 0 4
+    FrameIndex VJFK F 0 5
+    FrameIndex VJFK G 0 6
+    FrameIndex VJFK H 0 7
+}
+
+Model VJCrown
+{
+    Path "models/vesper"
+    Model 0 "crown.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGH A 0 0
+    FrameIndex VJGH B 0 1
+    FrameIndex VJGH C 0 2
+    FrameIndex VJGH D 0 3
+    FrameIndex VJGH E 0 4
+    FrameIndex VJGH F 0 5
+    FrameIndex VJGH G 0 6
+    FrameIndex VJGH H 0 7
+    FrameIndex VJGH I 0 8
+}
+
+Model VJBracer
+{
+    Path "models/vesper"
+    Model 0 "bracer.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGA A 0 0
+    FrameIndex VJGA B 0 1
+    FrameIndex VJGA C 0 2
+    FrameIndex VJGA D 0 3
+    FrameIndex VJGA E 0 4
+    FrameIndex VJGA F 0 5
+    FrameIndex VJGA G 0 6
+    FrameIndex VJGA H 0 7
+    FrameIndex VJGA I 0 8
+}
+
+Model VJClaw
+{
+    Path "models/vesper"
+    Model 0 "claw.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGC A 0 0
+    FrameIndex VJGC B 0 1
+    FrameIndex VJGC C 0 2
+    FrameIndex VJGC D 0 3
+    FrameIndex VJGC E 0 4
+    FrameIndex VJGC F 0 5
+    FrameIndex VJGC G 0 6
+    FrameIndex VJGC H 0 7
+    FrameIndex VJGC I 0 8
+}
+
+Model VJShin
+{
+    Path "models/vesper"
+    Model 0 "shin.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGS A 0 0
+    FrameIndex VJGS B 0 1
+    FrameIndex VJGS C 0 2
+    FrameIndex VJGS D 0 3
+    FrameIndex VJGS E 0 4
+    FrameIndex VJGS F 0 5
+    FrameIndex VJGS G 0 6
+    FrameIndex VJGS H 0 7
+    FrameIndex VJGS I 0 8
+}
+
+Model VJHeel
+{
+    Path "models/vesper"
+    Model 0 "heel.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGF A 0 0
+    FrameIndex VJGF B 0 1
+    FrameIndex VJGF C 0 2
+    FrameIndex VJGF D 0 3
+    FrameIndex VJGF E 0 4
+    FrameIndex VJGF F 0 5
+    FrameIndex VJGF G 0 6
+    FrameIndex VJGF H 0 7
+    FrameIndex VJGF I 0 8
+}
+
+Model VJChest
+{
+    Path "models/vesper"
+    Model 0 "chest.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJGT A 0 0
+    FrameIndex VJGT B 0 1
+    FrameIndex VJGT C 0 2
+    FrameIndex VJGT D 0 3
+    FrameIndex VJGT E 0 4
+    FrameIndex VJGT F 0 5
+    FrameIndex VJGT G 0 6
+    FrameIndex VJGT H 0 7
+    FrameIndex VJGT I 0 8
+}
+
+Model VJCorona
+{
+    Path "models/vesper"
+    Model 0 "corona.md3"
+    Skin 0 "lance.png"
+    Scale 1 1 1.2
+    UseActorPitch
+    FrameIndex VJEL A 0 0
+    FrameIndex VJEL B 0 1
+    FrameIndex VJEL C 0 2
+    FrameIndex VJEL D 0 3
+    FrameIndex VJEL E 0 4
+    FrameIndex VJEL F 0 5
+    FrameIndex VJEL G 0 6
+    FrameIndex VJEL H 0 7
+}
+
+Model VJFork
+{
+    Path "models/vesper"
+    Model 0 "fork.md3"
+    Skin 0 "lance.png"
+    Scale 1 1 1.2
+    UseActorPitch
+    FrameIndex VJFK A 0 0
+    FrameIndex VJFK B 0 1
+    FrameIndex VJFK C 0 2
+    FrameIndex VJFK D 0 3
+    FrameIndex VJFK E 0 4
+    FrameIndex VJFK F 0 5
+    FrameIndex VJFK G 0 6
+    FrameIndex VJFK H 0 7
+}
+
+Model VJTealLance
+{
+    Path "models/vesper"
+    Model 0 "ripple.md3"
+    Skin 0 "turquoise.png"
+    Scale 1 1 1.2
+    UseActorPitch
+    FrameIndex VQTL A 0 0
+    FrameIndex VQTL B 0 1
+    FrameIndex VQTL C 0 2
+    FrameIndex VQTL D 0 3
+    FrameIndex VQTL E 0 4
+    FrameIndex VQTL F 0 5
+    FrameIndex VQTL G 0 6
+    FrameIndex VQTL H 0 7
+    FrameIndex VQTL I 0 8
+    FrameIndex VQTL J 0 9
+    FrameIndex VQTL K 0 10
+    FrameIndex VQTL L 0 11
+    FrameIndex VQTL M 0 12
+    FrameIndex VQTL N 0 13
+    FrameIndex VQTL O 0 14
+    FrameIndex VQTL P 0 15
+}
+
+Model VJTealCorona
+{
+    Path "models/vesper"
+    Model 0 "corona.md3"
+    Skin 0 "turquoise.png"
+    Scale 1 1 1.2
+    UseActorPitch
+    FrameIndex VQTC A 0 0
+    FrameIndex VQTC B 0 1
+    FrameIndex VQTC C 0 2
+    FrameIndex VQTC D 0 3
+    FrameIndex VQTC E 0 4
+    FrameIndex VQTC F 0 5
+    FrameIndex VQTC G 0 6
+    FrameIndex VQTC H 0 7
+}
