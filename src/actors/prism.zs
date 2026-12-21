@@ -224,6 +224,7 @@ class PrismPane : Actor
 // Fullbright inner bulb viewed through the smoked glass of the locked pose.
 class PrismCore : Actor
 {
+    double radiance;
     Default
     {
         +NOINTERACTION
@@ -311,7 +312,7 @@ class TAAPrism : HellKnight replaces HellKnight
         bulb = PrismCore(Spawn("PrismCore",BulbCenter()));
         if (!bulb) return;
         bulb.angle = angle;
-        bulb.scale = (0.32,0.32);
+        bulb.scale = (0.38,0.38);
         dome = PrismDome(Spawn("PrismDome",pos));
         if (dome) dome.angle = angle;
     }
@@ -330,7 +331,9 @@ class TAAPrism : HellKnight replaces HellKnight
         // Three peaks on the release tics. The first charge is longer.
         double phase = chargeTime<35 ? chargeTime/35.0 : ((chargeTime-35)%22)/22.0;
         double intensity = chargeTime<35 ? phase*phase : cos(phase*180)**4;
-        double sizeNow = 0.32+0.68*intensity;
+        // Drive the screen halo and physical core from the same three release peaks.
+        bulb.radiance = intensity;
+        double sizeNow = 0.38+0.62*sqrt(intensity);
         bulb.scale = (sizeNow,sizeNow);
         if (intensity>0.88) bulb.SetStateLabel("Flash");
         else if (intensity>0.54) bulb.SetStateLabel("Hot");

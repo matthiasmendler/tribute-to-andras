@@ -42,6 +42,10 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
         assert 'NoInterpolation' in block
     assert 'ring.tracer = target;' in prism and 'if (kind==1) SeekVictim();' in prism
     chant=read('actors/rioter.zs')
+    for name in ('prGlowA','prGlowB','prGlowC','prGlowD'):
+        assert f'Uniform vec4 {name}' in read('GLDEFS')
+        assert f'SetUniform4f("CantorCompression","{name}"' in chant
+        assert f'prismBloom(scenePoint,{name})' in read('shaders/cqpressure.fp')
     duration=sum(map(int,re.findall(r'CQVO [A-W] (\d+)',chant)))
     assert duration==104 and f'releaseAt = {duration};' in chant
     with wave.open(io.BytesIO(z.read('sounds/cqchoir.wav'))) as wav:

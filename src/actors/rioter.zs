@@ -15,6 +15,8 @@ class CantorPressureFX : EventHandler
     // Project in screen-height units. Keep the four largest visible flight halos.
     bool SendLenses()
     {
+        Vector4 glows[4];
+        for (int j=0;j<4;j++) glows[j]=(0,0,0,0);
         Vector3 spots[4];
         for (int n=0;n<4;n++) spots[n]=(0,0,0);
         Actor eye = players[consoleplayer].camera;
@@ -27,6 +29,40 @@ class CantorPressureFX : EventHandler
             if (eye == players[consoleplayer].mo) eyeZ = players[consoleplayer].viewz;
             pitchDeg = atan2(sin(pitchDeg)*stretch,cos(pitchDeg));
             double focal = 0.66666667 / tan(clamp(players[consoleplayer].fov,10.0,170.0)*0.5);
+            // The classic status bar shifts the centre of the 3D view.
+            int vx, vy, vw, vh;
+            [vx,vy,vw,vh] = Screen.GetViewWindow();
+            double screenH = max(1.0,Screen.GetHeight());
+            double centerX = (vx+0.5*vw-0.5*Screen.GetWidth())/screenH;
+            double centerY = 0.5-(vy+0.5*vh)/screenH;
+            double headFocal = focal*vw/max(1.0,Screen.GetWidth());
+            // Separate slots keep casting heads from displacing Swarmer lenses.
+            let bulbs = ThinkerIterator.Create("PrismCore");
+            PrismCore bulb;
+            while ((bulb = PrismCore(bulbs.Next())) != null)
+            {
+                if (bulb.radiance<0.015) continue;
+                Vector3 v = eye.Vec3To(bulb);
+                v.z = (v.z+eye.pos.z-eyeZ)*stretch;
+                double forward = v.x*cos(yawDeg)+v.y*sin(yawDeg);
+                double depth = forward*cos(pitchDeg)-v.z*sin(pitchDeg);
+                if (depth<=10) continue;
+                double zoom = headFocal/depth;
+                double px = centerX+(v.x*sin(yawDeg)-v.y*cos(yawDeg))*zoom;
+                double py = centerY+(v.z*cos(pitchDeg)+forward*sin(pitchDeg))*zoom;
+                double radiusUV = min(0.135,5.6*zoom);
+                if (abs(px)>1.8+radiusUV*5 || abs(py)>0.5+radiusUV*5) continue;
+                if (!eye.CheckSight(bulb)) continue;
+                int slot = 3;
+                double weight = radiusUV*bulb.radiance;
+                if (weight<=glows[slot].z*glows[slot].w) continue;
+                while (slot>0 && weight>glows[slot-1].z*glows[slot-1].w)
+                {
+                    glows[slot]=glows[slot-1];
+                    slot--;
+                }
+                glows[slot]=(px,py,radiusUV,bulb.radiance);
+            }
             let missiles = ThinkerIterator.Create("SinewVoidBall");
             SinewVoidBall orb;
             while ((orb = SinewVoidBall(missiles.Next())) != null)
@@ -52,11 +88,15 @@ class CantorPressureFX : EventHandler
                 spots[idx]=(sx,sy,lensSize);
             }
         }
+        PPShader.SetUniform4f("CantorCompression","prGlowA",glows[0]);
+        PPShader.SetUniform4f("CantorCompression","prGlowB",glows[1]);
+        PPShader.SetUniform4f("CantorCompression","prGlowC",glows[2]);
+        PPShader.SetUniform4f("CantorCompression","prGlowD",glows[3]);
         PPShader.SetUniform3f("CantorCompression","sqLensA",spots[0]);
         PPShader.SetUniform3f("CantorCompression","sqLensB",spots[1]);
         PPShader.SetUniform3f("CantorCompression","sqLensC",spots[2]);
         PPShader.SetUniform3f("CantorCompression","sqLensD",spots[3]);
-        return spots[0].z>0;
+        return spots[0].z>0 || glows[0].w>0;
     }
 
 
@@ -85,8 +125,8 @@ class CantorPressureFX : EventHandler
             }
         }
         double localLevel = strength[consoleplayer];
-        bool hasLens = SendLenses();
-        PPShader.SetEnabled("CantorCompression",hasLens || localLevel>0);
+        bool hasOptics = SendLenses();
+        PPShader.SetEnabled("CantorCompression",hasOptics || localLevel>0);
         PPShader.SetUniform1f("CantorCompression","cqLevel",localLevel);
         if (localLevel>0)
         {
