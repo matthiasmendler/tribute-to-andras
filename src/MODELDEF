@@ -888,3 +888,154 @@ Model VJTealCorona
     FrameIndex VQTC G 0 6
     FrameIndex VQTC H 0 7
 }
+Model TAAPrism
+{
+    Path "models/prism"
+    Model 0 "idle.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex PRID A 0 0
+    FrameIndex PRID B 0 1
+    FrameIndex PRID C 0 2
+    FrameIndex PRID D 0 3
+    FrameIndex PRID E 0 4
+    FrameIndex PRID F 0 5
+    FrameIndex PRID G 0 6
+    FrameIndex PRID H 0 7
+    FrameIndex PRID I 0 8
+    FrameIndex PRID J 0 9
+    FrameIndex PRID K 0 10
+}
+Model TAAPrism
+{
+    Path "models/prism"
+    Model 0 "walk.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex PRWK A 0 0
+    FrameIndex PRWK B 0 1
+    FrameIndex PRWK C 0 2
+    FrameIndex PRWK D 0 3
+    FrameIndex PRWK E 0 4
+    FrameIndex PRWK F 0 5
+    FrameIndex PRWK G 0 6
+    FrameIndex PRWK H 0 7
+    FrameIndex PRWK I 0 8
+    FrameIndex PRWK J 0 9
+    FrameIndex PRWK K 0 10
+}
+Model TAAPrism
+{
+    Path "models/prism"
+    Model 0 "punch.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex PRPN A 0 0
+    FrameIndex PRPN B 0 1
+    FrameIndex PRPN C 0 2
+    FrameIndex PRPN D 0 3
+    FrameIndex PRPN E 0 4
+    FrameIndex PRPN F 0 5
+    FrameIndex PRPN G 0 6
+    FrameIndex PRPN H 0 7
+    FrameIndex PRPN I 0 8
+    FrameIndex PRPN J 0 9
+    FrameIndex PRPN K 0 10
+    FrameIndex PRPN L 0 11
+}
+Model TAAPrism
+{
+    Path "models/prism"
+    Model 0 "cast.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex PRCS A 0 0
+    FrameIndex PRCS B 0 1
+    FrameIndex PRCS C 0 2
+    FrameIndex PRCS D 0 3
+    FrameIndex PRCS E 0 4
+}
+Model TAAPrism
+{
+    Path "models/prism"
+    Model 0 "cast.md3"
+    Skin 0 "flare.png"
+    Scale 1 1 1.2
+    FrameIndex PRCS F 0 5
+    FrameIndex PRCS G 0 6
+    FrameIndex PRCS H 0 7
+    FrameIndex PRCS I 0 8
+    FrameIndex PRCS J 0 9
+    FrameIndex PRCS K 0 10
+    FrameIndex PRCS L 0 11
+    FrameIndex PRCS M 0 12
+    FrameIndex PRCS N 0 13
+    FrameIndex PRCS O 0 14
+    FrameIndex PRCS P 0 15
+    FrameIndex PRCS Q 0 16
+    FrameIndex PRCS R 0 17
+}
+Model TAAPrism
+{
+    Path "models/prism"
+    Model 0 "cast.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex PRCS S 0 18
+    FrameIndex PRCS T 0 19
+    FrameIndex PRCS U 0 20
+    FrameIndex PRCS V 0 21
+    FrameIndex PRCS W 0 22
+}
+Model TAAPrism
+{
+    Path "models/prism"
+    Model 0 "death.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex PRDY A 0 0
+    FrameIndex PRDY B 0 1
+    FrameIndex PRDY C 0 2
+    FrameIndex PRDY D 0 3
+    FrameIndex PRDY E 0 4
+    FrameIndex PRDY F 0 5
+    FrameIndex PRDY G 0 6
+    FrameIndex PRDY H 0 7
+    FrameIndex PRDY I 0 8
+    FrameIndex PRDY J 0 9
+    FrameIndex PRDY K 0 10
+    FrameIndex PRDY L 0 11
+    FrameIndex PRDY M 0 12
+    FrameIndex PRDY N 0 13
+    FrameIndex PRDY O 0 14
+    FrameIndex PRDY P 0 15
+    FrameIndex PRDY Q 0 16
+    FrameIndex PRDY R 0 17
+}
+Model PrismPane
+{
+    Path "models/prism"
+    Model 0 "pane.md3"
+    Skin 0 "ruby.png"
+    UseActorPitch
+    UseActorRoll
+    FrameIndex PRGL A 0 0
+}
+Model PrismPane
+{
+    Path "models/prism"
+    Model 0 "chip.md3"
+    Skin 0 "solar.png"
+    UseActorPitch
+    UseActorRoll
+    FrameIndex PRGL B 0 0
+}
+Model PrismPane
+{
+    Path "models/prism"
+    Model 0 "chip.md3"
+    Skin 0 "ruby.png"
+    UseActorPitch
+    UseActorRoll
+    FrameIndex PRGL C 0 0
+}

@@ -35,3 +35,9 @@ vesper/crawl vjcrwl
 vesper/prism vjprsm
 $limit vesper/crawl 4
 $limit vesper/prism 3
+
+prism/wind prwind
+prism/wave prwave
+prism/break prsmash
+$limit prism/break 4
+$limit prism/wave 6

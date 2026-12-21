@@ -143,3 +143,39 @@ pointlight VJTealLight { color 0.02 0.83 0.72 size 90 }
 pointlight VJTealHot { color 0.09 1.0 0.94 size 126 }
 object VJTealSpill { frame VQTFA { light VJTealLight } }
 object VJTealStrike { frame VQTFB { light VJTealHot } }
+
+material "models/prism/hide.png"
+{
+ normal "materials/prism/normal.png"
+ roughness "materials/prism/rough.png"
+ metallic "mats/pearl/dielectric.png"
+ ao "materials/prism/ao.png"
+ brightmap "materials/prism/eyes.png"
+}
+material "models/prism/flare.png"
+{
+ normal "materials/prism/normal.png"
+ roughness "materials/prism/rough.png"
+ metallic "mats/pearl/dielectric.png"
+ ao "materials/prism/ao.png"
+ brightmap "materials/prism/mask.png"
+}
+pointlight PrismEmber { color 1.0 0.19 0.03 size 68 offset 4 59 0 }
+pointlight PrismHeat { color 1.0 0.43 0.06 size 135 offset 5 59 0 }
+pointlight PrismSun { color 1.0 0.76 0.36 size 228 offset 7 60 0 }
+object TAAPrism
+{
+ frame PRCSF { light PrismEmber }
+ frame PRCSG { light PrismEmber }
+ frame PRCSH { light PrismEmber }
+ frame PRCSI { light PrismHeat }
+ frame PRCSJ { light PrismHeat }
+ frame PRCSK { light PrismHeat }
+ frame PRCSL { light PrismHeat }
+ frame PRCSM { light PrismHeat }
+ frame PRCSN { light PrismSun }
+ frame PRCSO { light PrismHeat }
+ frame PRCSP { light PrismHeat }
+ frame PRCSQ { light PrismEmber }
+ frame PRCSR { light PrismEmber }
+}

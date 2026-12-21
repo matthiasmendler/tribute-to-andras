@@ -18,9 +18,10 @@ For Fish and Flatpak, run `fish tools/testmap.fish` to rebuild and launch TESTMA
 
 | Creature | Replaces | Console command | Role |
 |---|---|---|---|
-| Rioter | Zombieman | `summon TAARioter` | Amber pressure waves amplify both allies |
+| Rioter | Zombieman | `summon TAARioter` | Amber pressure waves amplify nearby allied attacks |
 | Swarmer | Imp | `summon TAASwarmer` | Predictive violet orb with gravitational lensing |
 | Sorcerer | Shotgunner | `summon TAASorcerer` | Piercing lightning beam with wall discharges |
+| Prism | Hell Knight | `summon TAAPrism` | Three rings of accelerating glass plates |
 
 ## Design notes
 
@@ -28,6 +29,10 @@ For Fish and Flatpak, run `fish tools/testmap.fish` to rebuild and launch TESTMA
 - The Swarmer samples position and velocity at launch. A two-stage curve passes 10 units above the original head position, then targets a point 48 horizontal units beyond the predicted position as seen from the hand, 5 units above predicted head height. The timer includes a six-tic implosion in its prediction. The orb accelerates and does not home. Abrupt changes in movement, gravity, doors or a low ceiling can spoil the shot. Direct collisions retain the old impact behaviour.
 - The uncharged blast peaks at 64, the fully charged blast at 96, with unchanged 340-unit falloff. Direct-hit damage is unchanged. The Rioter increases growth and the maximum size but cannot advance the scheduled detonation.
 - The Sorcerer's green beam changes at the first exposed wave crossing. Its turquoise section and rotating arms use a 16-frame travelling ripple. The effect bends the visible surface only. Damage traces stay straight.
+
+- Prism inherits the Hell Knight’s 64-unit height, 24-unit radius and 500 HP. The dome glows for a one-second hold. Three waves follow at ten-tic intervals. Each has 48 panes on a plane pitched down 3° toward the locked target. Move sideways toward the high side or use cover. Individual floor strikes scatter three skidding chips.
+- Inside the Rioter’s active shout, each intercepted pane bursts into seven spinning amber shards with gravity. An intact wave deals up to 16 damage per player, rising to a shared cap of 32 with fragments. Only players take wave damage. Prism uses the Rioter’s anti-infighting flags.
+- To try it in `TESTMAP`, face into an open room, enter `summon TAAPrism` and back away. Try again with a Rioter off to one side so its shout crosses the rings.
 
 ## Editing
 

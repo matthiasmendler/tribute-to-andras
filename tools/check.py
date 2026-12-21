@@ -29,6 +29,23 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert b[:4]==b'IDP3' and struct.unpack_from('<i',b,76)[0]==16 and struct.unpack_from('<i',b,104)[0]==len(b)
     for i,c in enumerate('ABCDEFGHIJKLMNOP'):
         assert 'sprites/VQTL'+c+'0.png' in names and f'FrameIndex VQTL {c} 0 {i}' in read('MODELDEF')
+    # Verify both casting skins, every MD3 frame and the corresponding sprite names.
+    prism=read('actors/prism.zs')
+    assert 'TAAPrism : HellKnight replaces HellKnight' in prism
+    assert re.findall(r'ReleaseGlass\((\d+)\)',prism)==['0','1','2']
+    assert 'tan(3.0)' in prism and 'PRCS N 35 ' in prism
+    for block in re.findall(r'Model (?:TAAPrism|PrismPane)\s*\{([^}]+)\}',read('MODELDEF')):
+        mesh=re.search(r'Model 0 "([^"]+)"',block)[1]
+        data=z.read('models/prism/'+mesh)
+        assert data[:4]==b'IDP3' and struct.unpack_from('<i',data,104)[0]==len(data)
+        frames=struct.unpack_from('<i',data,76)[0]
+        if mesh=='idle.md3':
+            top=struct.unpack_from('<f',data,108+20)[0]
+            assert abs(top-64)<1,top
+        for sprite,letter,index in re.findall(r'FrameIndex (PR..) (.) 0 (\d+)',block):
+            assert int(index)<frames and f'Sprite {sprite}{letter}0,' in read('TEXTURES')
+    for resource in re.findall(r'"([^"]+/prism/[^"]+)"',read('GLDEFS')):
+        assert resource in names,resource
     print(len(names),'archive entries checked')
 for x in (100,360,760,1100):
     for vx,vy in [(0,0),(0,12),(8,-7),(-8,0),(15,0)]:

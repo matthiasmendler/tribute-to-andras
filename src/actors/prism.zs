@@ -1,0 +1,268 @@
+// One damage budget per wave, shared across every pane and its descendants.
+class PrismFront : Actor
+{
+    Default
+    {
+        +NOINTERACTION
+        +NOGRAVITY
+        +NOBLOCKMAP
+        Radius 1;
+        Height 1;
+    }
+    int spent[MAXPLAYERS];
+    Array<CantorVoice> voices;
+    // One search per front per tick, independent of the number of panes.
+    override void Tick()
+    {
+        Super.Tick();
+        voices.Clear();
+        let it = ThinkerIterator.Create("CantorVoice");
+        CantorVoice voice;
+        while ((voice = CantorVoice(it.Next())) != null) voices.Push(voice);
+    }
+
+    States
+    {
+    Spawn:
+        TNT1 A 100;
+        Stop;
+    }
+
+    void Strike(int slot, Actor pane, int amount)
+    {
+        Actor victim = players[slot].mo;
+        if (!victim || victim.health <= 0 || !victim.bShootable) return;
+        int loss = min(amount, (amount == 16 ? 16 : 32) - spent[slot]);
+        if (loss <= 0 || !pane.CheckSight(victim)) return;
+        spent[slot] += loss;
+        victim.DamageMobj(pane, master, loss, 'PrismGlass', 0, pane.angle);
+    }
+}
+
+class PrismPane : Actor
+{
+    Default
+    {
+        +NOINTERACTION
+        +NOGRAVITY
+        +NOBLOCKMAP
+        Radius 1;
+        Height 1;
+        RenderStyle "Add";
+    }
+    States
+    {
+    Spawn:
+        PRGL A -1 Bright;
+        Stop;
+    Broken:
+        PRGL B -1 Bright;
+        Stop;
+    Skid:
+        PRGL C -1 Bright;
+        Stop;
+    }
+
+    PrismFront front;
+    double travel, slope, pace, lift, spinRate;
+    int age, kind;
+
+    // Sample the active portion of the Rioter's travelling pressure envelope.
+    bool Resonates(Vector3 pt)
+    {
+        for (int i=0; i<front.voices.Size(); i++)
+        {
+            CantorVoice voice = front.voices[i];
+            if (!voice) continue;
+            Vector3 delta = pt - voice.pos;
+            Vector3 axis = voice.axisDir;
+            double axial = delta.x*axis.x + delta.y*axis.y + delta.z*axis.z;
+            if (axial <= max(0.0, (voice.elapsed-voice.releaseAt)*20.0)
+                || axial > min(896.0, voice.elapsed*20.0)) continue;
+            Vector3 side = delta - axis*axial;
+            double rim = voice.BowlRadius(axial);
+            if (side.lengthSquared() > rim*rim) continue;
+            if (!LineTrace(atan2(delta.y,delta.x), max(0.01,delta.length()-0.1),
+                -atan2(delta.z,max(0.01,delta.xy.length())), TRF_ABSPOSITION|TRF_THRUACTORS,
+                voice.pos.z,voice.pos.x,voice.pos.y)) return true;
+        }
+        return false;
+    }
+
+    void Fracture(bool sonic)
+    {
+        int count = sonic ? 7 : 3;
+        for (int i=0; i<count; i++)
+        {
+            let chip = PrismPane(Spawn("PrismPane", pos));
+            if (!chip) continue;
+            chip.front = front;
+            chip.kind = sonic ? 1 : 2;
+            if (sonic) chip.SetStateLabel("Broken");
+            else chip.SetStateLabel("Skid");
+            chip.angle = angle + (sonic ? (i-3)*11.0+FRandom[Prism]( -4,4) : FRandom[Prism](-48,48));
+            chip.pace = sonic ? pace*FRandom[Prism](0.72,1.26) : FRandom[Prism](5,14);
+            chip.lift = sonic ? pace*slope+FRandom[Prism](-8,12) : FRandom[Prism](0.5,2.1);
+            chip.spinRate = FRandom[Prism](-38,38);
+            double sz = sonic ? clamp(travel/310.0,0.65,2.95)*FRandom[Prism](0.7,1.45) : 0.62;
+            chip.scale = (sz,sz);
+        }
+        if (sonic || random[Prism](0,4)==0) A_StartSound("prism/break",CHAN_BODY,0,sonic ? 0.85 : 0.35);
+        for (int k=0;k<(sonic ? 19 : 6);k++)
+            A_SpawnParticle("ff df 87",SPF_FULLBRIGHT,random[Prism](5,16),FRandom[Prism](0.6,2.5),
+                0,0,0,0,FRandom[Prism](-6,6),FRandom[Prism](-6,6),FRandom[Prism](-3,6),0,0,-0.36);
+        Destroy();
+    }
+
+    // Swept path in the plane, including the width between adjacent spokes.
+    void TouchPlayers(Vector3 stepVec)
+    {
+        double reach = kind == 0 ? travel*0.0655 : scale.x*1.6;
+        for (int i=0;i<MAXPLAYERS;i++)
+        {
+            if (!playeringame[i] || !players[i].mo) continue;
+            Actor who = players[i].mo;
+            Vector3 delta = Vec3To(who);
+            double along = delta.x*cos(angle)+delta.y*sin(angle);
+            double crossDist = abs(delta.y*cos(angle)-delta.x*sin(angle));
+            if (along < -who.radius || along > stepVec.xy.length()+who.radius || crossDist > who.radius+reach) continue;
+            double zHit = stepVec.z*clamp(along/max(0.01,stepVec.xy.length()),0.0,1.0);
+            if (zHit < delta.z-2 || zHit > delta.z+who.height+2) continue;
+            front.Strike(i,self,kind==0 ? 16 : (kind==1 ? 8 : 3));
+        }
+    }
+
+    override void Tick()
+    {
+        Super.Tick();
+        age++;
+        if (!front || (kind==0 && travel>=1280) || (kind==1 && age>32) || (kind==2 && age>16))
+        {
+            Destroy();
+            return;
+        }
+        if (kind==0)
+        {
+            pace = min(36.0,8.0+age*0.68);
+            lift = pace*slope;
+            double sz = max(0.12,(travel+pace)/64.0);
+            scale = (sz,sz);
+        }
+        else
+        {
+            lift -= 0.52;
+            roll += spinRate;
+            pitch += spinRate*0.63;
+            if (kind==2) pace *= 0.91;
+            alpha = min(1.0,((kind==1 ? 33 : 17)-age)/6.0);
+        }
+        Vector3 stepVec = (pace*cos(angle),pace*sin(angle),lift);
+        FLineTraceData hit;
+        bool blocked = LineTrace(angle,stepVec.length(),-atan2(lift,pace),TRF_THRUACTORS,0,0,0,hit);
+        if (blocked) stepVec *= max(0.0,hit.Distance-0.18)/stepVec.length();
+        if (kind==0 && front.voices.Size()>0)
+        {
+            for (int j=0;j<=2;j++)
+            {
+                Vector3 pt = pos+stepVec*(j*0.5);
+                if (!Resonates(pt)) continue;
+                SetOrigin(pt,true);
+                Fracture(true);
+                return;
+            }
+        }
+        TouchPlayers(stepVec);
+        SetOrigin(pos+stepVec,true);
+        travel += pace;
+        if (blocked)
+        {
+            if (hit.HitType == FLineTraceData.TRACE_HitFloor)
+            {
+                if (kind==0) { Fracture(false); return; }
+                lift = max(0.65,-lift*0.42);
+                pace *= 0.77;
+                angle += FRandom[Prism](-13,13);
+                if (pace>1) return;
+            }
+            A_SpawnParticle("ff 77 48",SPF_FULLBRIGHT,6,2);
+            Destroy();
+            return;
+        }
+        if (kind==1) A_SpawnParticle("ff bf 47",SPF_FULLBRIGHT,6,2.4);
+    }
+}
+
+class TAAPrism : HellKnight replaces HellKnight
+{
+    Default
+    {
+        Tag "Prism";
+        Speed 5; // Eleven two-tic steps per ~51-unit walk cycle.
+        +NEVERTARGET
+        +NOINFIGHTING
+        Obituary "%o was cut to pieces by Prism.";
+        HitObituary "%o caught Prism's fist.";
+    }
+    void ReleaseGlass(int wave)
+    {
+        if (wave==0) A_StopSound(CHAN_WEAPON);
+        A_StartSound("prism/wave",CHAN_AUTO);
+        // Locked casting pose N. The front falls by tan(3 degrees) per unit.
+        Vector3 hub = pos+(7*cos(angle)-sin(angle),7*sin(angle)+cos(angle),60);
+        if (LineTrace(angle,7,0,TRF_THRUACTORS,60)) hub = pos+(0,0,60);
+        let ring = PrismFront(Spawn("PrismFront",hub));
+        if (!ring) return;
+        ring.master = self;
+        for (int i=0;i<48;i++)
+        {
+            let pane = PrismPane(Spawn("PrismPane",hub));
+            if (!pane) continue;
+            double az = 7.5*i+2.5*wave;
+            pane.angle = angle+az;
+            pane.front = ring;
+            pane.slope = -tan(3.0)*cos(az);
+            pane.pitch = atan2(-pane.slope,1.0);
+            pane.roll = atan2(tan(3.0)*sin(az),1.0);
+            pane.scale = (0.1,0.1);
+        }
+    }
+    States
+    {
+    Spawn:
+        PRID ABCDEFGHIJK 6 A_Look;
+        Loop;
+    See:
+        PRWK ABCDEFGHIJK 2 A_Chase;
+        Loop;
+    Melee:
+        PRPN ABCD 3 A_FaceTarget;
+        PRPN E 3 A_CustomMeleeAttack(random(6,14),"cantor/hit");
+        PRPN FGHIJKL 3;
+        Goto See;
+    Missile:
+        PRCS ABCDE 3 A_FaceTarget;
+        PRCS F 2 { A_FaceTarget(); A_StartSound("prism/wind",CHAN_WEAPON); }
+        PRCS GHIJKLM 2 A_FaceTarget;
+        PRCS N 35 A_FaceTarget;
+        PRCS N 10 { ReleaseGlass(0); }
+        PRCS N 10 { ReleaseGlass(1); }
+        PRCS N 3 { ReleaseGlass(2); }
+        PRCS OPQRSTU 3;
+        PRCS VW 4;
+        Goto See;
+    Pain:
+        PRID A 4 { A_StopSound(CHAN_WEAPON); A_Pain(); }
+        Goto See;
+    XDeath:
+    Death:
+        PRDY A 3 { A_StopSound(CHAN_WEAPON); A_Scream(); }
+        PRDY BCDEFG 3;
+        PRDY H 3 A_NoBlocking;
+        PRDY IJKLMNOPQ 3;
+        PRDY R -1;
+        Stop;
+    Raise:
+        PRDY RQPONMLKJIHGFEDCBA 2;
+        Goto See;
+    }
+}
