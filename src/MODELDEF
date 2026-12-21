@@ -1053,22 +1053,6 @@ Model TAARammer
     FrameIndex S3DI B 0 1
     FrameIndex S3DI C 0 2
     FrameIndex S3DI D 0 3
-    FrameIndex S3DW A 0 4
-    FrameIndex S3DW B 0 5
-    FrameIndex S3DW C 0 6
-    FrameIndex S3DW D 0 7
-    FrameIndex S3DW E 0 8
-    FrameIndex S3DW F 0 9
-    FrameIndex S3DW G 0 10
-    FrameIndex S3DW H 0 11
-    FrameIndex S3DW I 0 12
-    FrameIndex S3DW J 0 13
-    FrameIndex S3DW K 0 14
-    FrameIndex S3DW L 0 15
-    FrameIndex S3DW M 0 16
-    FrameIndex S3DW N 0 17
-    FrameIndex S3DW O 0 18
-    FrameIndex S3DW P 0 19
 }
 
 Model TAARammer
@@ -1468,4 +1452,120 @@ Model TAAGibGauntlet
     FrameIndex GQME I 0 8
     FrameIndex GQME J 0 9
     FrameIndex GQME K 0 10
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "stride.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex RMWA A 0 4
+    FrameIndex RMWA B 0 5
+    FrameIndex RMWA C 0 6
+    FrameIndex RMWA D 0 7
+    FrameIndex RMWA E 0 8
+    FrameIndex RMWA F 0 9
+    FrameIndex RMWA G 0 10
+    FrameIndex RMWA H 0 11
+    FrameIndex RMWA I 0 12
+    FrameIndex RMWA J 0 13
+    FrameIndex RMWA K 0 14
+    FrameIndex RMWA L 0 15
+    FrameIndex RMWA M 0 16
+    FrameIndex RMWA N 0 17
+    FrameIndex RMWA O 0 18
+    FrameIndex RMWA P 0 19
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "stride.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex RMWB A 0 20
+    FrameIndex RMWB B 0 21
+    FrameIndex RMWB C 0 22
+    FrameIndex RMWB D 0 23
+    FrameIndex RMWB E 0 24
+    FrameIndex RMWB F 0 25
+    FrameIndex RMWB G 0 26
+    FrameIndex RMWB H 0 27
+    FrameIndex RMWB I 0 28
+    FrameIndex RMWB J 0 29
+    FrameIndex RMWB K 0 30
+    FrameIndex RMWB L 0 31
+    FrameIndex RMWB M 0 32
+    FrameIndex RMWB N 0 33
+    FrameIndex RMWB O 0 34
+    FrameIndex RMWB P 0 35
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "dive.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex RMDV A 0 0
+    FrameIndex RMDV B 0 1
+    FrameIndex RMDV C 0 2
+    FrameIndex RMDV D 0 3
+    FrameIndex RMDV E 0 4
+    FrameIndex RMDV F 0 5
+    FrameIndex RMDV G 0 6
+    FrameIndex RMDV H 0 7
+    FrameIndex RMDV I 0 8
+    FrameIndex RMDV J 0 9
+    FrameIndex RMDV K 0 10
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "dive.md3"
+    Skin 0 "null.png"
+    Scale 1 1 1.2
+    FrameIndex RMVX A 0 0
+    FrameIndex RMVX B 0 1
+    FrameIndex RMVX C 0 2
+    FrameIndex RMVX D 0 3
+    FrameIndex RMVX E 0 4
+    FrameIndex RMVX F 0 5
+    FrameIndex RMVX G 0 6
+    FrameIndex RMVX H 0 7
+    FrameIndex RMVX I 0 8
+    FrameIndex RMVX J 0 9
+    FrameIndex RMVX K 0 10
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "dive.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex RMUP A 0 11
+    FrameIndex RMUP B 0 12
+    FrameIndex RMUP C 0 13
+    FrameIndex RMUP D 0 14
+    FrameIndex RMUP E 0 15
+    FrameIndex RMUP F 0 16
+    FrameIndex RMUP G 0 17
+    FrameIndex RMUP H 0 18
+    FrameIndex RMUP I 0 19
+    FrameIndex RMUP J 0 20
+    FrameIndex RMUP K 0 21
+    FrameIndex RMUP L 0 22
+    FrameIndex RMUP M 0 23
+    FrameIndex RMUP N 0 24
+    FrameIndex RMUP O 0 25
+    FrameIndex RMUP P 0 26
+    FrameIndex RMUP Q 0 27
+    FrameIndex RMUP R 0 28
+    FrameIndex RMUP S 0 29
+    FrameIndex RMUP T 0 30
+    FrameIndex RMUP U 0 31
+    FrameIndex RMUP V 0 32
 }

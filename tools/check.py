@@ -73,6 +73,17 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
             assert 'sprites/'+name+'.png' in names or 'Sprite '+name+',' in read('TEXTURES')
     ram=read('actors/rammer.zs')
     assert 'S3DI ABCDC 7 A_FaceTarget' in ram and 'recoverUntil = level.time + 45' in ram
+    assert 'Health 300;' in ram and 'SetStateLabel("GetUp")' in ram
+    assert 'if (spent) { carrySpeed = 0; return; }' in ram
+    for prefix,start,count,mesh,skin in [
+        ('RMWA',4,16,'stride','hide'), ('RMWB',20,16,'stride','hide'),
+        ('RMDV',0,11,'dive','hide'), ('RMVX',0,11,'dive','null'),
+        ('RMUP',11,22,'dive','hide')]:
+        blocks=re.findall(r'Model TAARammer\s*\{([^}]+)\}',read('MODELDEF'))
+        block,=[b for b in blocks if 'FrameIndex '+prefix+' ' in b]
+        assert f'Model 0 "{mesh}.md3"' in block and f'Skin 0 "{skin}.png"' in block
+        for i in range(count):
+            assert f'FrameIndex {prefix} {chr(65+i)} 0 {start+i}\n' in block
     assert 'TAARammer : Demon replaces Demon' in ram and 'RushSpeed*1.5' in ram
     assert 'A_Explode(128,680' in s and "50,'RammerHorn'" in ram and 'Runout = 256.0' in ram
     for block in re.findall(r'Model TAARammer\s*\{([^}]+)\}',read('MODELDEF')):

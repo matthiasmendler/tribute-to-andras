@@ -6,6 +6,7 @@ class TAARammer : Demon replaces Demon
     Default
     {
         Tag "Rammer";
+        Health 300;
         GibHealth 65;
         Speed 2.8;
         MeleeRange 64;
@@ -18,7 +19,8 @@ class TAARammer : Demon replaces Demon
     const RushSpeed = 16.0;
     const Runout = 256.0;
     int recoverUntil;
-    bool running, empowered;
+    bool running, empowered, diving, airborne, spent;
+    double carrySpeed;
     double heading, remaining;
     RammerField field;
 
@@ -38,6 +40,9 @@ class TAARammer : Demon replaces Demon
     void EndRush()
     {
         running = false;
+        diving = false;
+        airborne = false;
+        spent = false;
         bNoPain = false;
         bDontThrust = false;
         vel.xy = (0,0);
@@ -88,6 +93,9 @@ class TAARammer : Demon replaces Demon
         LineUp();
         bNoPain = true;
         bDontThrust = true;
+        diving = false;
+        airborne = false;
+        spent = false;
         empowered = false;
         running = true;
         vel.xy = (0,0);
@@ -118,7 +126,8 @@ class TAARammer : Demon replaces Demon
     void Ignite()
     {
         empowered = true;
-        SetState(FindState("VoidRun")+int(frame/2));
+        if (diving) SetState(FindState("VoidDive")+int(frame));
+        else SetState(FindState("VoidRun")+int(frame/2));
         field = RammerField(Spawn("RammerField",Vec3Offset(0,0,26)));
         if (field)
         {
@@ -132,9 +141,9 @@ class TAARammer : Demon replaces Demon
 
     void Impact(Actor struck)
     {
-        EndRush();
         if (empowered)
         {
+            EndRush();
             let nova = SinewCollapse(Spawn("SinewCollapse",Vec3Offset(0,0,26)));
             if (nova)
             {
@@ -148,6 +157,16 @@ class TAARammer : Demon replaces Demon
         }
         if (struck && struck.bShootable && struck.health>0)
             struck.DamageMobj(self,self,50,'RammerHorn',0,heading);
+        if (airborne)
+        {
+            // Spend the hit once. Keep the body ballistic even if a wall
+            // stops its forward movement before its feet reach the floor.
+            spent = true;
+            carrySpeed = struck ? RushSpeed*0.65 : 0;
+            SetState(FindState("Dive")+10);
+            return;
+        }
+        EndRush();
         A_StartSound("sinew/land",CHAN_BODY);
         SetStateLabel("Recover");
     }
@@ -158,26 +177,61 @@ class TAARammer : Demon replaces Demon
         if (!running || health<=0) return;
         angle = heading;
         vel.xy = (0,0);
+        if (airborne && vel.z <= 0 && (pos.z <= floorz+0.01 || bOnMobj))
+        {
+            if (empowered) { Impact(null); return; }
+            EndRush();
+            bNoPain = true;
+            A_StartSound("sinew/land",CHAN_BODY);
+            SetStateLabel("GetUp");
+            return;
+        }
+
+        if (!spent && !empowered && InShout()) Ignite();
+        if (!diving)
+        {
+            // Four ticks of gathering momentum, then six ticks to horn
+            // contact. Skip the lead-in when the intercept is close.
+            double contact = radius + (target ? target.radius : 16.0);
+            double ticksLeft = (remaining-contact)/(empowered ? RushSpeed*1.5 : RushSpeed);
+            if (ticksLeft <= 10.0)
+            {
+                diving = true;
+                int startPose = clamp(10-int(ceil(ticksLeft)),0,10);
+                if (empowered) SetState(FindState("VoidDive")+startPose);
+                else SetState(FindState("Dive")+startPose);
+            }
+        }
+        if (diving && !airborne && frame >= 4)
+        {
+            airborne = true;
+            // Leave vertical movement to the engine, including low ceilings,
+            // 3D floors and the longer fall from a bridge.
+            vel.z = 6.0;
+        }
+
         // Keep the destination fixed. Short steps prevent tunnelling past a
         // player, a narrow doorway or the thin end of a pressure wave.
         double timeLeft = 1.0;
         while (timeLeft>0.0001)
         {
-            if (!empowered && InShout()) Ignite();
+            if (!spent && !empowered && timeLeft<1.0 && InShout()) Ignite();
             double left = remaining+(empowered ? 0.0 : Runout);
-            if (left<=0.001) { Impact(null); return; }
+            if (left<=0.001) { if (!spent) Impact(null); return; }
             double rate = empowered ? RushSpeed*1.5 : RushSpeed;
-            if (remaining<0 && !empowered) rate *= max(0.125,sqrt(left/Runout));
+            if (spent) rate = carrySpeed;
+            if (rate<=0.001) break;
             double stepLen = min(min(4.0,rate*timeLeft),left);
-            if (!TryMove(Vec2Offset(stepLen*cos(heading),stepLen*sin(heading)),0))
+            if (!TryMove(Vec2Offset(stepLen*cos(heading),stepLen*sin(heading)),airborne ? 1 : 0))
             {
+                if (spent) { carrySpeed = 0; return; }
                 Impact(BlockingMobj);
                 return;
             }
             if (!running || health<=0) return;
             remaining -= stepLen;
             timeLeft -= stepLen/rate;
-            if (left-stepLen<=0.001) { Impact(null); return; }
+            if (left-stepLen<=0.001) { if (!spent) Impact(null); return; }
         }
         if (empowered)
         {
@@ -194,11 +248,8 @@ class TAARammer : Demon replaces Demon
         S3DI ABCDCB 6 A_Look;
         Loop;
     See:
-        S3DW AB 2 A_Chase;
-        S3DW C 3 A_Chase;
-        S3DW DEFGHI 2 A_Chase;
-        S3DW J 3 A_Chase;
-        S3DW KLMNOP 2 A_Chase;
+        RMWA ABCDEFGHIJKLMNOP 2 A_Chase;
+        RMWB ABCDEFGHIJKLMNOP 2 A_Chase;
         Loop;
     Melee:
         S3DA AB 3 A_FaceTarget;
@@ -219,9 +270,23 @@ class TAARammer : Demon replaces Demon
     VoidRun:
         RAMV ACEGIKMO 1;
         Loop;
+    Dive:
+        RMDV ABCDEFGHIJ 1;
+        RMDV K -1;
+        Stop;
+    VoidDive:
+        RMVX ABCDEFGHIJ 1;
+        RMVX K -1;
+        Stop;
+    GetUp:
+        RMUP A 6;
+        RMUP BCDEFGHIJKLMNOPQRSTUV 2;
+        RMUP V 0 { bNoPain = false; recoverUntil = level.time + 35; }
+        Goto RestAfterRush;
     Recover:
         RAML E 2 { recoverUntil = level.time + 45; }
         RAML DCBA 2;
+    RestAfterRush:
         S3DI ABCDC 7 A_FaceTarget; // One second to recover before chasing or attacking.
         Goto See;
     Pain:
