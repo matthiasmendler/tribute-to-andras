@@ -22,7 +22,7 @@ Target engine is UZDoom 5.0.3 with hardware rendering. Use your own Doom II IWAD
 
 ## Design notes
 
-- The Rioter has 240 HP. Its scream skips monsters, and NEVERTARGET and NOINFIGHTING suppress ordinary monster retaliation in both directions. It can still take stray hits. Map scripts that force targets can bypass normal AI.
+- The Rioter has 25 HP. Its scream skips monsters, and NEVERTARGET and NOINFIGHTING suppress ordinary monster retaliation in both directions. It can still take stray hits. Map scripts that force targets can bypass normal AI.
 - The Swarmer samples position and velocity at launch. A two-stage curve passes 10 units above the original head position, then targets a point 48 horizontal units beyond the predicted position as seen from the hand, 5 units above predicted head height. The timer includes a six-tic implosion in its prediction. The orb accelerates and does not home. Abrupt changes in movement, gravity, doors or a low ceiling can spoil the shot. Direct collisions retain the old impact behaviour.
 - The uncharged blast peaks at 64, the fully charged blast at 96, with unchanged 340-unit falloff. Direct-hit damage is unchanged. The Rioter increases growth and the maximum size but cannot advance the scheduled detonation.
 - The Sorcerer's green beam changes at the first exposed wave crossing. Its turquoise section and rotating arms use a 16-frame travelling ripple. The effect bends the visible surface only. Damage traces stay straight.

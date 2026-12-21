@@ -422,7 +422,7 @@ class TAARioter : ZombieMan replaces ZombieMan
         Tag "Rioter";
         +NEVERTARGET
         +NOINFIGHTING
-        Health 240;
+        Health 25;
         PainChance 85;
         Speed 1.5;
         MeleeRange 58;
