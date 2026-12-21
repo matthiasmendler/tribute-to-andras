@@ -36,7 +36,7 @@ Run `python3 tools/vault.py` after editing the layout to regenerate the UDMF map
 
 ## Design notes
 
-- The Rammer uses the Pinky’s 150 HP and collision size. Its idle, walk, left-handed claw, pain and death poses come from the Swarmer, retargeted onto the horned mesh. The sprint uses the supplied Run animation with root travel removed and the horn rigidly attached to the skull.
+- The armored Rammer keeps the Pinky’s 150 HP and collision size. The bulky mesh has 24,000 triangles, a 2K hide and normal map, and 1K roughness and ambient occlusion maps. The standard and antimatter charges share the same horn and armor geometry. Its idle, walk, left-handed claw, pain and death poses come from the Swarmer, retargeted onto the horned mesh. The sprint uses the supplied Run animation with root travel removed and the horn rigidly attached to the skull.
 - After a 17-tick windup the Rammer locks onto an intercept based on current target velocity. Sidestep after launch to dodge. A direct hit deals 50 damage. On a miss it brakes over another 256 units or stops at an obstacle. After a normal charge it lifts its horn for 10 ticks and rests for 35 more ticks (one second) before chasing or attacking again.
 - Crossing an active Rioter shout during the run turns it into a black silhouette inside the Swarmer’s violet field. It keeps its original destination and accelerates from 16 to 24 units per tick. Contact or arrival triggers a suicide blast instead of the usual hit. After six ticks of implosion the blast deals up to 128 damage with a 680-unit radius, twice the ordinary Swarmer blast. Killing it before impact prevents detonation.
 
