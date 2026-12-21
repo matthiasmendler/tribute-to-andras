@@ -192,3 +192,12 @@ object PrismCore
  frame PRHBC { light PrismBloom }
  frame PRHBD { light PrismBurst }
 }
+
+material "models/rammer/hide.png"
+{
+ normal "materials/rammer/normal.png"
+ roughness "materials/rammer/rough.png"
+ metallic "mats/pearl/dielectric.png"
+ ao "materials/rammer/ao.png"
+}
+object RammerField { frame VXOR { light SinewFlight } }

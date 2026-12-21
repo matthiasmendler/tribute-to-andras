@@ -63,29 +63,35 @@ class CantorPressureFX : EventHandler
                 }
                 glows[slot]=(px,py,radiusUV,bulb.radiance);
             }
-            let missiles = ThinkerIterator.Create("SinewVoidBall");
-            SinewVoidBall orb;
-            while ((orb = SinewVoidBall(missiles.Next())) != null)
+            // The moving Rammer field shares the four existing lens slots.
+            for (int passIndex=0;passIndex<2;passIndex++)
             {
-                if (!orb.bMissile || orb.shotSpeed<=0) continue;
-                Vector3 delta = eye.Vec3To(orb);
-                delta.z = (delta.z+eye.pos.z-eyeZ)*stretch;
-                double ahead = delta.x*cos(yawDeg)+delta.y*sin(yawDeg);
-                double depthZ = ahead*cos(pitchDeg)-delta.z*sin(pitchDeg);
-                if (depthZ<=10) continue;
-                double k = focal/depthZ;
-                double sx = (delta.x*sin(yawDeg)-delta.y*cos(yawDeg))*k;
-                double sy = (delta.z*cos(pitchDeg)+ahead*sin(pitchDeg))*k;
-                double lensSize = min(0.35,orb.scale.x*135.0*k);
-                if (lensSize<0.004 || lensSize<=spots[3].z || abs(sx)>1.8+lensSize || abs(sy)>0.5+lensSize) continue;
-                if (!eye.CheckSight(orb)) continue;
-                int idx = 3;
-                while (idx>0 && spots[idx-1].z<lensSize)
+                ThinkerIterator sources;
+                if (passIndex==0) sources = ThinkerIterator.Create("SinewVoidBall");
+                else sources = ThinkerIterator.Create("RammerField");
+                Actor orb;
+                while ((orb=Actor(sources.Next()))!=null)
                 {
-                    spots[idx]=spots[idx-1];
-                    idx--;
+                    if (passIndex==0 && (!orb.bMissile || SinewVoidBall(orb).shotSpeed<=0)) continue;
+                    Vector3 delta = eye.Vec3To(orb);
+                    delta.z = (delta.z+eye.pos.z-eyeZ)*stretch;
+                    double ahead = delta.x*cos(yawDeg)+delta.y*sin(yawDeg);
+                    double depthZ = ahead*cos(pitchDeg)-delta.z*sin(pitchDeg);
+                    if (depthZ<=10) continue;
+                    double k = focal/depthZ;
+                    double sx = (delta.x*sin(yawDeg)-delta.y*cos(yawDeg))*k;
+                    double sy = (delta.z*cos(pitchDeg)+ahead*sin(pitchDeg))*k;
+                    double lensSize = min(0.35,orb.scale.x*135.0*k);
+                    if (lensSize<0.004 || lensSize<=spots[3].z || abs(sx)>1.8+lensSize || abs(sy)>0.5+lensSize) continue;
+                    if (!eye.CheckSight(orb)) continue;
+                    int idx = 3;
+                    while (idx>0 && spots[idx-1].z<lensSize)
+                    {
+                        spots[idx]=spots[idx-1];
+                        idx--;
+                    }
+                    spots[idx]=(sx,sy,lensSize);
                 }
-                spots[idx]=(sx,sy,lensSize);
             }
         }
         PPShader.SetUniform4f("CantorCompression","prGlowA",glows[0]);

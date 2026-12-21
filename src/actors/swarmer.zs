@@ -46,6 +46,7 @@ class SinewWake : Actor
 class SinewCollapse : Actor
 {
     int extraPower;
+    bool ramBlast;
     Default
     {
         +NOGRAVITY
@@ -64,9 +65,10 @@ class SinewCollapse : Actor
         VXCX ABCDEF 1 Bright;
         VXCX G 1 Bright
         {
-            scale = (1.65,1.65)*(1.0+extraPower/64.0);
+            scale = (1.65,1.65)*(ramBlast ? 2.0 : 1.0+extraPower/64.0);
             A_StartSound("sinew/nova",CHAN_WEAPON);
-            A_Explode(64+extraPower,340,XF_HURTSOURCE);
+            if (ramBlast) A_Explode(128,680,XF_HURTSOURCE);
+            else A_Explode(64+extraPower,340,XF_HURTSOURCE);
         }
         VXCX HIJKLM 1 Bright;
         VXCX NOPQRSTUV 2 Bright;

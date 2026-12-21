@@ -21,9 +21,14 @@ For Fish and Flatpak, run `fish tools/testmap.fish` to rebuild and launch TESTMA
 | Rioter | Zombieman | `summon TAARioter` | Amber pressure waves amplify nearby allied attacks |
 | Swarmer | Imp | `summon TAASwarmer` | Predictive violet orb with gravitational lensing |
 | Sorcerer | Shotgunner | `summon TAASorcerer` | Piercing lightning beam with wall discharges |
+| Rammer | Pinky (Demon) | `summon TAARammer` | Predictive horn charge and antimatter detonation |
 | Prism | Hell Knight | `summon TAAPrism` | Three rings of accelerating glass plates |
 
 ## Design notes
+
+- The Rammer uses the Pinky’s 150 HP and collision size. Its idle, walk, left-handed claw, pain and death poses come from the Swarmer, retargeted onto the horned mesh. The sprint uses the supplied Run animation with root travel removed and the horn rigidly attached to the skull.
+- After a 17-tick windup the Rammer locks onto an intercept based on current target velocity. Sidestep after launch to dodge. A direct hit deals 50 damage. On a miss it brakes over another 256 units or stops at an obstacle.
+- Crossing an active Rioter shout during the run turns it into a black silhouette inside the Swarmer’s violet field. It keeps its original destination and accelerates from 16 to 24 units per tick. Contact or arrival triggers a suicide blast instead of the usual hit. After six ticks of implosion the blast deals up to 128 damage with a 680-unit radius, twice the ordinary Swarmer blast. Killing it before impact prevents detonation.
 
 - The Rioter has 25 HP. Its shout emits for 104 ticks (2.97 seconds). Direct damage is halved from the prior version, with the original pressure distortion and synergy strength. Its scream skips monsters, and NEVERTARGET and NOINFIGHTING suppress ordinary monster retaliation in both directions. It can still take stray hits. Map scripts that force targets can bypass normal AI.
 - The Swarmer samples position and velocity at launch. A two-stage curve passes 10 units above the original head position, then targets a point 48 horizontal units beyond the predicted position as seen from the hand, 5 units above predicted head height. The timer includes a six-tic implosion in its prediction. The orb accelerates and does not home. Abrupt changes in movement, gravity, doors or a low ceiling can spoil the shot. Direct collisions retain the old impact behaviour.

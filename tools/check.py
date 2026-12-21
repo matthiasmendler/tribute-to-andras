@@ -29,6 +29,19 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert b[:4]==b'IDP3' and struct.unpack_from('<i',b,76)[0]==16 and struct.unpack_from('<i',b,104)[0]==len(b)
     for i,c in enumerate('ABCDEFGHIJKLMNOP'):
         assert 'sprites/VQTL'+c+'0.png' in names and f'FrameIndex VQTL {c} 0 {i}' in read('MODELDEF')
+    ram=read('actors/rammer.zs')
+    assert 'TAARammer : Demon replaces Demon' in ram and 'RushSpeed*1.5' in ram
+    assert 'A_Explode(128,680' in s and "50,'RammerHorn'" in ram and 'Runout = 256.0' in ram
+    for block in re.findall(r'Model TAARammer\s*\{([^}]+)\}',read('MODELDEF')):
+        mesh=re.search(r'Model 0 "([^"]+)"',block)[1]
+        data=z.read('models/rammer/'+mesh)
+        assert data[:4]==b'IDP3' and struct.unpack_from('<i',data,104)[0]==len(data)
+        frames=struct.unpack_from('<i',data,76)[0]
+        for sprite,letter,index in re.findall(r'FrameIndex (....) (.) 0 (\d+)',block):
+            assert int(index)<frames
+            name=sprite+letter+'0'
+            rotations = all(f"sprites/{sprite}{letter}{k}.png" in names for k in range(1,9))
+            assert rotations or "sprites/"+name+".png" in names or "Sprite "+name+"," in read("TEXTURES"),name
     # Verify both casting skins, every MD3 frame and the corresponding sprite names.
     prism=read('actors/prism.zs')
     assert 'TAAPrism : HellKnight replaces HellKnight' in prism

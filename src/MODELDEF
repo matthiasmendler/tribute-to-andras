@@ -1076,3 +1076,110 @@ Model TAAPrism
     Scale 1 1 1.2
     FrameIndex PRCS M 0 12
 }
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "stride.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex S3DI A 0 0
+    FrameIndex S3DI B 0 1
+    FrameIndex S3DI C 0 2
+    FrameIndex S3DI D 0 3
+    FrameIndex S3DW A 0 4
+    FrameIndex S3DW B 0 5
+    FrameIndex S3DW C 0 6
+    FrameIndex S3DW D 0 7
+    FrameIndex S3DW E 0 8
+    FrameIndex S3DW F 0 9
+    FrameIndex S3DW G 0 10
+    FrameIndex S3DW H 0 11
+    FrameIndex S3DW I 0 12
+    FrameIndex S3DW J 0 13
+    FrameIndex S3DW K 0 14
+    FrameIndex S3DW L 0 15
+    FrameIndex S3DW M 0 16
+    FrameIndex S3DW N 0 17
+    FrameIndex S3DW O 0 18
+    FrameIndex S3DW P 0 19
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "claw.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex S3DA A 0 0
+    FrameIndex S3DA B 0 1
+    FrameIndex S3DA C 0 2
+    FrameIndex S3DA D 0 3
+    FrameIndex S3DA E 0 4
+    FrameIndex S3DA F 0 5
+    FrameIndex S3DA G 0 6
+    FrameIndex S3DA H 0 7
+    FrameIndex S3DP A 0 8
+    FrameIndex S3DP B 0 9
+    FrameIndex S3DD A 0 10
+    FrameIndex S3DD B 0 11
+    FrameIndex S3DD C 0 12
+    FrameIndex S3DD D 0 13
+    FrameIndex S3DD E 0 14
+    FrameIndex S3DD F 0 15
+    FrameIndex S3DD G 0 16
+    FrameIndex S3DD H 0 17
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "rush.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex RAML A 0 0
+    FrameIndex RAML B 0 1
+    FrameIndex RAML C 0 2
+    FrameIndex RAML D 0 3
+    FrameIndex RAML E 0 4
+    FrameIndex RAMR A 0 5
+    FrameIndex RAMR B 0 6
+    FrameIndex RAMR C 0 7
+    FrameIndex RAMR D 0 8
+    FrameIndex RAMR E 0 9
+    FrameIndex RAMR F 0 10
+    FrameIndex RAMR G 0 11
+    FrameIndex RAMR H 0 12
+    FrameIndex RAMR I 0 13
+    FrameIndex RAMR J 0 14
+    FrameIndex RAMR K 0 15
+    FrameIndex RAMR L 0 16
+    FrameIndex RAMR M 0 17
+    FrameIndex RAMR N 0 18
+    FrameIndex RAMR O 0 19
+    FrameIndex RAMR P 0 20
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "rush.md3"
+    Skin 0 "null.png"
+    Scale 1 1 1.2
+    FrameIndex RAMV A 0 5
+    FrameIndex RAMV B 0 6
+    FrameIndex RAMV C 0 7
+    FrameIndex RAMV D 0 8
+    FrameIndex RAMV E 0 9
+    FrameIndex RAMV F 0 10
+    FrameIndex RAMV G 0 11
+    FrameIndex RAMV H 0 12
+    FrameIndex RAMV I 0 13
+    FrameIndex RAMV J 0 14
+    FrameIndex RAMV K 0 15
+    FrameIndex RAMV L 0 16
+    FrameIndex RAMV M 0 17
+    FrameIndex RAMV N 0 18
+    FrameIndex RAMV O 0 19
+    FrameIndex RAMV P 0 20
+}
