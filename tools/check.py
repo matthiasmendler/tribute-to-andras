@@ -35,6 +35,12 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert re.findall(r'ReleaseGlass\((\d+)\)',prism)==['0','1','2']
     assert 'tan(6.0)' in prism and 'PRCS N 35 ' in prism
     assert prism.count('PRCS N 22 ') == 2 and '0.9*min(36.0,8.0+age*0.68)' in prism
+    # The single-frame hold mesh cannot interpolate to cast.md3 frame 14.
+    for letter in 'MN':
+        block, = [b for b in re.findall(r'Model TAAPrism\s*\{([^}]+)\}',read('MODELDEF'))
+                  if f'FrameIndex PRCS {letter} ' in b]
+        assert 'NoInterpolation' in block
+    assert 'ring.tracer = target;' in prism and 'if (kind==1) SeekVictim();' in prism
     chant=read('actors/rioter.zs')
     duration=sum(map(int,re.findall(r'CQVO [A-W] (\d+)',chant)))
     assert duration==104 and f'releaseAt = {duration};' in chant

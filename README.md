@@ -31,7 +31,7 @@ For Fish and Flatpak, run `fish tools/testmap.fish` to rebuild and launch TESTMA
 - The Sorcerer's green beam changes at the first exposed wave crossing. Its turquoise section and rotating arms use a 16-frame travelling ripple. The effect bends the visible surface only. Damage traces stay straight.
 
 - Prism inherits the Hell Knight’s 64-unit height, 24-unit radius and 500 HP. During the one-second windup, a luminous core shines through smoked glass. It pulses for each of three waves spaced 22 ticks (0.63 seconds) apart. Each wave has 48 panes tilted down 6° toward the locked target, moving 10% slower than before. Jump at medium range, around 400–500 units away on level ground. Up close, the plates pass too high to jump over. Individual floor strikes scatter three skidding chips.
-- Inside the Rioter’s active shout, each intercepted pane bursts into seven spinning amber shards with gravity. An intact wave deals up to 16 damage per player, rising to a shared cap of 32 with fragments. Only players take wave damage. Prism uses the Rioter’s anti-infighting flags.
+- Inside the Rioter’s active shout, each intercepted pane bursts into seven spinning amber shards. They fan out and steer toward the target Prism had at that wave’s release. They stop on player contact or a wall. Floor chips never home. An intact wave deals up to 16 damage per player, rising to a shared cap of 32 with fragments. Only players take wave damage. Prism uses the Rioter’s anti-infighting flags.
 - To try it in `TESTMAP`, face into an open room, enter `summon TAAPrism` and back away. Try again with a Rioter off to one side so its shout crosses the rings.
 
 ## Editing

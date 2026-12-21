@@ -968,7 +968,6 @@ Model TAAPrism
     FrameIndex PRCS J 0 9
     FrameIndex PRCS K 0 10
     FrameIndex PRCS L 0 11
-    FrameIndex PRCS M 0 12
     FrameIndex PRCS O 0 14
     FrameIndex PRCS P 0 15
     FrameIndex PRCS Q 0 16
@@ -1053,6 +1052,7 @@ Model PrismCore
 Model TAAPrism
 {
     Path "models/prism"
+    NoInterpolation
     Model 0 "hold.md3"
     Skin 0 "flare.png"
     Scale 1 1 1.2
@@ -1065,4 +1065,14 @@ Model PrismDome
     Skin 0 "flare.png"
     Scale 1 1 1.2
     FrameIndex PRHD A 0 0
+}
+// M leads into the separate single-frame hold mesh. Do not blend to its frame zero.
+Model TAAPrism
+{
+    Path "models/prism"
+    NoInterpolation
+    Model 0 "cast.md3"
+    Skin 0 "flare.png"
+    Scale 1 1 1.2
+    FrameIndex PRCS M 0 12
 }

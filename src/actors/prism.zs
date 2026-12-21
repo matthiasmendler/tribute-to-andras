@@ -114,8 +114,28 @@ class PrismPane : Actor
         Destroy();
     }
 
+    // Only sonic shards steer. Start gently so the initial fan is still visible.
+    void SeekVictim()
+    {
+        Actor victim = front.tracer;
+        if (!victim || victim.health <= 0 || !victim.bShootable) return;
+        Vector3 delta = Vec3To(victim);
+        delta.z += victim.height*0.5;
+        double horizontal = delta.xy.length();
+        double bearing = atan2(delta.y,delta.x)-angle;
+        double turn = atan2(sin(bearing),cos(bearing));
+        double turnLimit = min(22.0,4.0*age);
+        angle += clamp(turn,-turnLimit,turnLimit);
+
+        // Recover speed from the expanding pane and bend toward chest height.
+        pace += clamp(26.0-pace,-0.6,1.8);
+        double desiredLift = pace*delta.z/max(pace,horizontal);
+        double correction = min(6.0,1.4*age);
+        lift += clamp(desiredLift-lift,-correction,correction);
+    }
+
     // Swept path in the plane, including the width between adjacent spokes.
-    void TouchPlayers(Vector3 stepVec)
+    bool TouchPlayers(Vector3 stepVec)
     {
         double reach = kind == 0 ? travel*0.0655 : scale.x*1.6;
         for (int i=0;i<MAXPLAYERS;i++)
@@ -128,8 +148,11 @@ class PrismPane : Actor
             if (along < -who.radius || along > stepVec.xy.length()+who.radius || crossDist > who.radius+reach) continue;
             double zHit = stepVec.z*clamp(along/max(0.01,stepVec.xy.length()),0.0,1.0);
             if (zHit < delta.z-2 || zHit > delta.z+who.height+2) continue;
+            if (kind==1 && (who.health<=0 || !who.bShootable || !CheckSight(who))) continue;
             front.Strike(i,self,kind==0 ? 16 : (kind==1 ? 8 : 3));
+            if (kind==1) return true;
         }
+        return false;
     }
 
     override void Tick()
@@ -153,7 +176,8 @@ class PrismPane : Actor
             lift -= 0.52;
             roll += spinRate;
             pitch += spinRate*0.63;
-            if (kind==2) pace *= 0.91;
+            if (kind==1) SeekVictim();
+            else pace *= 0.91;
             alpha = min(1.0,((kind==1 ? 33 : 17)-age)/6.0);
         }
         Vector3 stepVec = (pace*cos(angle),pace*sin(angle),lift);
@@ -171,7 +195,12 @@ class PrismPane : Actor
                 return;
             }
         }
-        TouchPlayers(stepVec);
+        if (TouchPlayers(stepVec))
+        {
+            // A homing shard is spent on contact, so it cannot orbit and hit again.
+            Destroy();
+            return;
+        }
         SetOrigin(pos+stepVec,true);
         travel += pace;
         if (blocked)
@@ -320,6 +349,8 @@ class TAAPrism : HellKnight replaces HellKnight
         let ring = PrismFront(Spawn("PrismFront",hub));
         if (!ring) return;
         ring.master = self;
+        // Keep this wave's intended victim even if Prism changes targets or dies.
+        ring.tracer = target;
         for (int i=0;i<48;i++)
         {
             let pane = PrismPane(Spawn("PrismPane",hub));
