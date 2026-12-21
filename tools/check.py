@@ -61,6 +61,10 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
         block, = [b for b in re.findall(r'Model TAAPrism\s*\{([^}]+)\}',read('MODELDEF'))
                   if f'FrameIndex PRCS {letter} ' in b]
         assert 'NoInterpolation' in block
+    for surface in ('Wall','Floor','Ceiling'):
+        assert f'hit.HitType == FLineTraceData.TRACE_Hit{surface}' in prism
+    assert 'chip.floorChip = groundHit && i<3;' in prism and 'floorChip && age<=16' in prism
+    assert 'sliding && !LineTrace(' in prism and prism.count('SeekVictim();') == 1
     assert 'ring.tracer = target;' in prism and 'if (kind==1) SeekVictim();' in prism
     chant=read('actors/rioter.zs')
     for name in ('prGlowA','prGlowB','prGlowC','prGlowD'):

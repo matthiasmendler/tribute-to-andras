@@ -65,7 +65,8 @@ class PrismPane : Actor
 
     PrismFront front;
     double travel, slope, pace, lift, spinRate;
-    int age, kind;
+    int age, kind; // 0 pane, 1 sonic shard, 2 surface debris
+    bool floorChip, sliding;
 
     // Sample the active portion of the Rioter's travelling pressure envelope.
     bool Resonates(Vector3 pt)
@@ -89,26 +90,50 @@ class PrismPane : Actor
         return false;
     }
 
-    void Fracture(bool sonic)
+    void Fracture(bool sonic, int surface = 0, double scatterYaw = 0)
     {
-        int count = sonic ? 7 : 3;
+        bool wallHit = surface == FLineTraceData.TRACE_HitWall;
+        bool groundHit = surface == FLineTraceData.TRACE_HitFloor;
+        int count = sonic ? 7 : 5;
         for (int i=0; i<count; i++)
         {
             let chip = PrismPane(Spawn("PrismPane", pos));
             if (!chip) continue;
             chip.front = front;
             chip.kind = sonic ? 1 : 2;
-            if (sonic) chip.SetStateLabel("Broken");
-            else chip.SetStateLabel("Skid");
-            chip.angle = angle + (sonic ? (i-3)*11.0+FRandom[Prism]( -4,4) : FRandom[Prism](-48,48));
-            chip.pace = sonic ? pace*FRandom[Prism](0.72,1.26) : FRandom[Prism](5,14);
-            chip.lift = sonic ? pace*slope+FRandom[Prism](-8,12) : FRandom[Prism](0.5,2.1);
+            if (sonic)
+            {
+                chip.SetStateLabel("Broken");
+                chip.angle = angle + (i-3)*11.0+FRandom[Prism](-4,4);
+                chip.pace = pace*FRandom[Prism](0.72,1.26);
+                chip.lift = pace*slope+FRandom[Prism](-8,12);
+            }
+            else
+            {
+                // Three ruby floor chips keep the old contact damage. Gold
+                // splinters use the sonic mesh but never steer or deal damage.
+                chip.floorChip = groundHit && i<3;
+                if (chip.floorChip) chip.SetStateLabel("Skid");
+                else chip.SetStateLabel("Broken");
+                if (wallHit)
+                {
+                    chip.angle = scatterYaw + (i-2)*33.0 + FRandom[Prism](-9,9);
+                    chip.lift = (i-2)*3.6 + FRandom[Prism](-2,2);
+                }
+                else
+                {
+                    chip.angle = angle + FRandom[Prism](-58,58);
+                    chip.lift = groundHit ? FRandom[Prism](1.1,3.8) : FRandom[Prism](-11,-4);
+                }
+                chip.pace = FRandom[Prism](7,16);
+            }
             chip.spinRate = FRandom[Prism](-38,38);
-            double sz = sonic ? clamp(travel/310.0,0.65,2.95)*FRandom[Prism](0.7,1.45) : 0.62;
+            double sz = sonic ? clamp(travel/310.0,0.65,2.95)*FRandom[Prism](0.7,1.45)
+                              : FRandom[Prism](0.8,1.85);
             chip.scale = (sz,sz);
         }
         if (sonic || random[Prism](0,4)==0) A_StartSound("prism/break",CHAN_BODY,0,sonic ? 0.85 : 0.35);
-        for (int k=0;k<(sonic ? 19 : 6);k++)
+        for (int k=0;k<(sonic ? 19 : 10);k++)
             A_SpawnParticle("ff df 87",SPF_FULLBRIGHT,random[Prism](5,16),FRandom[Prism](0.6,2.5),
                 0,0,0,0,FRandom[Prism](-6,6),FRandom[Prism](-6,6),FRandom[Prism](-3,6),0,0,-0.36);
         Destroy();
@@ -159,7 +184,7 @@ class PrismPane : Actor
     {
         Super.Tick();
         age++;
-        if (!front || (kind==0 && travel>=1280) || (kind==1 && age>32) || (kind==2 && age>16))
+        if (!front || (kind==0 && travel>=1280) || (kind==1 && age>32) || (kind==2 && age>34))
         {
             Destroy();
             return;
@@ -173,12 +198,22 @@ class PrismPane : Actor
         }
         else
         {
-            lift -= 0.52;
-            roll += spinRate;
-            pitch += spinRate*0.63;
-            if (kind==1) SeekVictim();
-            else pace *= 0.91;
-            alpha = min(1.0,((kind==1 ? 33 : 17)-age)/6.0);
+            if (sliding)
+            {
+                lift = 0;
+                pace *= 0.91;
+                roll *= 0.72;
+                pitch *= 0.72;
+            }
+            else
+            {
+                lift -= (kind==2 ? 0.82 : 0.52);
+                roll += spinRate;
+                pitch += spinRate*0.63;
+                if (kind==1) SeekVictim();
+                else pace *= 0.98;
+            }
+            alpha = min(1.0,((kind==1 ? 33 : 35)-age)/(kind==1 ? 6.0 : 11.0));
         }
         Vector3 stepVec = (pace*cos(angle),pace*sin(angle),lift);
         FLineTraceData hit;
@@ -195,7 +230,7 @@ class PrismPane : Actor
                 return;
             }
         }
-        if (TouchPlayers(stepVec))
+        if ((kind!=2 || (floorChip && age<=16)) && TouchPlayers(stepVec))
         {
             // A homing shard is spent on contact, so it cannot orbit and hit again.
             Destroy();
@@ -205,9 +240,39 @@ class PrismPane : Actor
         travel += pace;
         if (blocked)
         {
+            if (kind==0)
+            {
+                if (hit.HitType == FLineTraceData.TRACE_HitWall)
+                {
+                    // Select the normal facing back into the incident room.
+                    double outward = angle+180;
+                    if (hit.HitLine)
+                    {
+                        outward = atan2(hit.HitLine.delta.y,hit.HitLine.delta.x)+90;
+                        if (cos(outward-angle)>0) outward += 180;
+                    }
+                    Fracture(false,hit.HitType,outward);
+                    return;
+                }
+                if (hit.HitType == FLineTraceData.TRACE_HitFloor ||
+                    hit.HitType == FLineTraceData.TRACE_HitCeiling)
+                {
+                    Fracture(false,hit.HitType);
+                    return;
+                }
+            }
             if (hit.HitType == FLineTraceData.TRACE_HitFloor)
             {
-                if (kind==0) { Fracture(false); return; }
+                if (kind==2)
+                {
+                    // Trace horizontally next tick instead of bouncing in place.
+                    sliding = true;
+                    lift = 0;
+                    pitch = 0;
+                    roll = FRandom[Prism](-14,14);
+                    pace *= 0.86;
+                    return;
+                }
                 lift = max(0.65,-lift*0.42);
                 pace *= 0.77;
                 angle += FRandom[Prism](-13,13);
@@ -217,6 +282,10 @@ class PrismPane : Actor
             Destroy();
             return;
         }
+        // Lose support at stair edges and bridge lips. A downward trace also
+        // sees solid 3D floors where the sector floor is far below the deck.
+        if (sliding && !LineTrace(angle,1.5,90,TRF_THRUACTORS,0,0,0))
+            sliding = false;
         if (kind==1) A_SpawnParticle("ff bf 47",SPF_FULLBRIGHT,6,2.4);
     }
 }
