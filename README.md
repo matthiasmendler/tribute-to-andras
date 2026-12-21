@@ -24,10 +24,20 @@ For Fish and Flatpak, run `fish tools/testmap.fish` to rebuild and launch TESTMA
 | Rammer | Pinky (Demon) | `summon TAARammer` | Predictive horn charge and antimatter detonation |
 | Prism | Hell Knight | `summon TAAPrism` | Three rings of accelerating glass plates |
 
+## Violet Vault Resonance
+
+Use the numbered shutters to advance. The first supply bay has weapons on both sides. Take the stairs along either wall to reach the bridges, or stay in the charge lanes underneath. Crossing the fifth row of each room releases two Rioters behind you.
+
+- **01–05** introduce Rioter, Swarmer, Sorcerer, Rammer and Prism in order. Rioters support each encounter.
+- **06–08** are Crossfire, Stampede and Feedback. The main threats are fixed and the flanking monsters reroll on a fresh map start.
+- **09–10** are Fusion and Blackout. Both pit all five monsters against you on two linked bridges and the floor below. Blackout has no room lights. Follow the exit switch at the far end to MAP01.
+
+Run `python3 tools/vault.py` after editing the layout to regenerate the UDMF map and shutter textures. Rebuild the PK3 before testing.
+
 ## Design notes
 
 - The Rammer uses the Pinky’s 150 HP and collision size. Its idle, walk, left-handed claw, pain and death poses come from the Swarmer, retargeted onto the horned mesh. The sprint uses the supplied Run animation with root travel removed and the horn rigidly attached to the skull.
-- After a 17-tick windup the Rammer locks onto an intercept based on current target velocity. Sidestep after launch to dodge. A direct hit deals 50 damage. On a miss it brakes over another 256 units or stops at an obstacle.
+- After a 17-tick windup the Rammer locks onto an intercept based on current target velocity. Sidestep after launch to dodge. A direct hit deals 50 damage. On a miss it brakes over another 256 units or stops at an obstacle. After a normal charge it lifts its horn for 10 ticks and rests for 35 more ticks (one second) before chasing or attacking again.
 - Crossing an active Rioter shout during the run turns it into a black silhouette inside the Swarmer’s violet field. It keeps its original destination and accelerates from 16 to 24 units per tick. Contact or arrival triggers a suicide blast instead of the usual hit. After six ticks of implosion the blast deals up to 128 damage with a 680-unit radius, twice the ordinary Swarmer blast. Killing it before impact prevents detonation.
 
 - The Rioter has 25 HP. Its shout emits for 104 ticks (2.97 seconds). Direct damage is halved from the prior version, with the original pressure distortion and synergy strength. Its scream skips monsters, and NEVERTARGET and NOINFIGHTING suppress ordinary monster retaliation in both directions. It can still take stray hits. Map scripts that force targets can bypass normal AI.

@@ -16,6 +16,7 @@ class TAARammer : Demon replaces Demon
 
     const RushSpeed = 16.0;
     const Runout = 256.0;
+    int recoverUntil;
     bool running, empowered;
     double heading, remaining;
     RammerField field;
@@ -218,12 +219,18 @@ class TAARammer : Demon replaces Demon
         RAMV ACEGIKMO 1;
         Loop;
     Recover:
-        RAML EDCBA 2;
+        RAML E 2 { recoverUntil = level.time + 45; }
+        RAML DCBA 2;
+        S3DI ABCDC 7 A_FaceTarget; // One second to recover before chasing or attacking.
         Goto See;
     Pain:
         S3DP A 2 A_Pain;
         S3DP B 5;
-        Goto See;
+    PainRecovery:
+        // Getting shot can interrupt the pose but cannot shorten the cooldown.
+        TNT1 A 0 A_JumpIf(level.time >= recoverUntil, "See");
+        S3DI A 1 A_FaceTarget;
+        Loop;
     Death.RammerBurst:
         // Keep the source valid through the six-tic implosion.
         TNT1 A 9 A_NoBlocking;

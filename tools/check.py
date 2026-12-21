@@ -1,5 +1,6 @@
 """Offline resource, timing and damage checks. Does not execute ZScript."""
 from pathlib import Path
+from vault import generate, ROOMS
 import io, wave, math, struct, zipfile, re
 root=Path(__file__).resolve().parents[1]
 with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
@@ -10,13 +11,19 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     magic, count, offset = struct.unpack_from('<4sII', wad)
     assert magic == b'PWAD' and count >= 3
     assert wad[offset+8:offset+16] == b'TESTMAP\0'
+    assert wad == generate(), 'Regenerate TESTMAP with python3 tools/vault.py'
+    assert wad.count(b'special = 160;') == len(ROOMS) == 10
+    for i in range(1,11):
+        assert f'textures/VVGT{i:02}.png' in names
+        assert f'special = 11; arg0 = {200+i};'.encode() in wad
+        assert wad.count(f'special = 11; arg0 = {300+i};'.encode()) == 4
     assert 'maps/map01.wad' not in {name.lower() for name in names}
     def read(k): return z.read(k).decode()
     files=re.findall(r'#include "([^"]+)"',read('ZSCRIPT'))
     s='\n'.join(read(k) for k in files)
     classes=set(re.findall(r'(?im)^(?:class|actor) (\w+)',s+'\n'+read('DECORATE')))
     assert {'TAASorcerer','TAASwarmer','TAARioter'}<=classes
-    assert set(re.findall(r'"(\w+)"',read('MAPINFO')))<=classes
+    assert set(re.findall(r'"(\w+)"',read('MAPINFO').split('map TESTMAP')[0]))<=classes
     for f in files:
         assert read(f).count('{')==read(f).count('}')
     assert all(t in s for t in ['+NEVERTARGET','+NOINFIGHTING','who.bIsMonster','A_Explode(64+extraPower,340','32.0*exposure','flightAge >= flightTicks','ArcPoint(flightAge+1)'])
@@ -30,6 +37,7 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     for i,c in enumerate('ABCDEFGHIJKLMNOP'):
         assert 'sprites/VQTL'+c+'0.png' in names and f'FrameIndex VQTL {c} 0 {i}' in read('MODELDEF')
     ram=read('actors/rammer.zs')
+    assert 'S3DI ABCDC 7 A_FaceTarget' in ram and 'recoverUntil = level.time + 45' in ram
     assert 'TAARammer : Demon replaces Demon' in ram and 'RushSpeed*1.5' in ram
     assert 'A_Explode(128,680' in s and "50,'RammerHorn'" in ram and 'Runout = 256.0' in ram
     for block in re.findall(r'Model TAARammer\s*\{([^}]+)\}',read('MODELDEF')):

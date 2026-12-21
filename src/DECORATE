@@ -283,3 +283,17 @@ actor S3GJet : Actor
 
 
 actor TAASwarmer : TAASwarmerBase replaces DoomImp {}
+
+// Mixed rooms keep their signature pair and reroll the flanking troops.
+actor VaultGround : RandomSpawner
+{
+    DropItem "TAARammer", 255, 3
+    DropItem "TAASwarmer", 255, 3
+    DropItem "TAASorcerer", 255, 1
+}
+actor VaultHigh : RandomSpawner
+{
+    DropItem "TAAPrism", 255, 2
+    DropItem "TAASorcerer", 255, 3
+    DropItem "TAASwarmer", 255, 2
+}
