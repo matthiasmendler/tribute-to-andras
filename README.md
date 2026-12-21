@@ -36,11 +36,24 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 
 Use the numbered shutters to advance. The first supply bay has weapons on both sides. Take the stairs along either wall to reach the bridges, or stay in the charge lanes underneath. Crossing the fifth row of each room releases two Rioters behind you.
 
-- **01–05** introduce Rioter, Swarmer, Sorcerer, Rammer and Prism in order. Rioters support each encounter.
-- **06–08** are Crossfire, Stampede and Feedback. The main threats are fixed and the flanking monsters reroll on a fresh map start.
-- **09–10** are Fusion and Blackout. Both pit all five monsters against you on two linked bridges and the floor below. Blackout has no room lights. Follow the exit switch at the far end to MAP01.
+The 154 monster slots include 23 fixed Rammers, 68 fixed Rioters and five Prisms. Two Prisms guard the shrine, one overlooks Stampede and one appears in each final arena. The 22 random flanking slots can add Rammers and Rioters. They never add Prisms.
 
-Run `python3 tools/vault.py` after editing the layout to regenerate the UDMF map and shutter textures. Rebuild the PK3 before testing.
+| Gate | Fight | Landmark |
+| --- | --- | --- |
+| 01 | Rioter | Ribbed stone vault with amber side galleries |
+| 02 | Swarmer | Twin channels under a staggered catwalk |
+| 03 | Sorcerer | Server aisles beneath a luminous ceiling slot |
+| 04 | Rammer | Open brick yard with a narrow bridge |
+| 05 | Prism | Marble shrine with reflecting pools and a raised crossing |
+| 06 | Crossfire | Stacked cargo and an overlooking platform |
+| 07 | Stampede | Lava channels flanking a long charge lane |
+| 08 | Feedback | Stepped hall with a ring walkway |
+| 09 | Fusion | Bright reactor arena with a square elevated circuit |
+| 10 | Blackout | Unlit crypt with a central spine and crossing galleries |
+
+The liquid channels are shallow and safe to cross. Both final arenas contain all five monsters. The switches at the far end of Blackout exit to MAP01.
+
+Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault.py` to check the generated map without building the PK3. The audit checks closed sector outlines, both faces of each shutter, spawn clearance and walkable paths with the gates open. Rebuild the PK3 before testing in-game.
 
 ## Design notes
 

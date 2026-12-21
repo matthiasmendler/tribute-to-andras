@@ -1,6 +1,7 @@
 """Offline resource, timing and damage checks. Does not execute ZScript."""
 from pathlib import Path
 from vault import generate, ROOMS
+from check_vault import check_vault
 import io, wave, math, struct, zipfile, re
 root=Path(__file__).resolve().parents[1]
 with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
@@ -11,6 +12,7 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     magic, count, offset = struct.unpack_from('<4sII', wad)
     assert magic == b'PWAD' and count >= 3
     assert wad[offset+8:offset+16] == b'TESTMAP\0'
+    check_vault(wad)
     assert wad == generate(), 'Regenerate TESTMAP with python3 tools/vault.py'
     assert wad.count(b'special = 160;') == len(ROOMS) == 10
     for i in range(1,11):
@@ -19,6 +21,8 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
         assert wad.count(f'special = 11; arg0 = {300+i};'.encode()) == 4
     assert 'maps/map01.wad' not in {name.lower() for name in names}
     def read(k): return z.read(k).decode()
+    spawners=read('DECORATE').split('actor VaultGround')[1]
+    assert 'TAAPrism' not in spawners and 'TAARammer' in spawners and 'TAARioter' in spawners
     files=re.findall(r'#include "([^"]+)"',read('ZSCRIPT'))
     s='\n'.join(read(k) for k in files)
     classes=set(re.findall(r'(?im)^(?:class|actor) (\w+)',s+'\n'+read('DECORATE')))

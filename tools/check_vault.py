@@ -1,0 +1,127 @@
+"""Audit the generated UDMF, independently of the layout builder."""
+from collections import Counter, defaultdict
+from pathlib import Path
+import re
+from vault import ROOMS, R, S, H, P, V, GROUND, HIGH
+
+
+def check_vault(wad):
+    records=defaultdict(list)
+    for row in wad[12:-48].decode('ascii').splitlines()[1:]:
+        kind,_,attrs=row.partition(' { ')
+        fields={}
+        for key,value in re.findall(r'(\w+) = ([^;]+);',attrs):
+            fields[key]=int(value) if value.lstrip('-').isdigit() else value.strip('"')
+        records[kind].append(fields)
+    vertices=[(p['x'],p['y']) for p in records['vertex']]
+    sides=records['sidedef']
+    sectors=records['sector']
+    assert len(set(vertices))==len(vertices)
+    balance=Counter()
+    edges=set()
+    spans=defaultdict(list)
+    shutters=defaultdict(list)
+    for line in records['linedef']:
+        a,b=vertices[line['v1']],vertices[line['v2']]
+        edge=tuple(sorted((a,b)))
+        assert a!=b and edge not in edges,edge
+        edges.add(edge)
+        front=sides[line['sidefront']]
+        if front['texturetop'].startswith('VVGT'):
+            shutters[front['texturetop'],a[1]].append((a[0],front['offsetx']))
+        for key,sign in [('sidefront',1),('sideback',-1)]:
+            if key not in line: continue
+            sector=sides[line[key]]['sector']
+            balance[sector,a]+=sign
+            balance[sector,b]-=sign
+        # Horizontal ray to the east finds the sector beneath each cell.
+        if a[1]!=b[1]:
+            assert abs(a[1]-b[1])<=128
+            west='sideback' if b[1]>a[1] else 'sidefront'
+            sector=sides[line[west]]['sector'] if west in line else None
+            spans[min(a[1],b[1])//128].append((a,b,sector))
+    assert not any(balance.values()),[p for p,v in balance.items() if v][:6]
+    assert len(shutters)==20
+    for (_,y),panels in shutters.items():
+        assert sorted(panels) in ([(-128,0),(0,128)],[(0,128),(128,0)]),panels
+
+    def locate(x,y):
+        best=float('inf')
+        found=None
+        for a,b,sec in spans[int(y//128)]:
+            if not min(a[1],b[1])<=y<max(a[1],b[1]): continue
+            cross=a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])
+            if x<cross<best: best,found=cross,sec
+        return None if found is None else sectors[found]
+
+    # Walk both levels of every tile after the normal doors have opened.
+    # A passable step is at most 24 units, with 56 units of headroom.
+    floors=defaultdict(set)
+    for j in spans:
+        for i in range(-18,18):
+            sec=locate(i*128+64,j*128+64)
+            if sec is None: continue
+            tag=sec['id']
+            if 201<=tag<=210: continue
+            lo,hi=sec['heightfloor'],sec['heightceiling']
+            if 301<=tag<=310: hi=124
+            if 101<=tag<=110:
+                assert lo<=48 and hi>=184
+                floors[i,j].add(128)
+            if hi-lo>=56: floors[i,j].add(lo)
+    seen=set()
+    todo=[(0,-121,0)]
+    while todo:
+        node=todo.pop()
+        if node in seen: continue
+        seen.add(node)
+        i,j,z=node
+        for key in [(i+1,j),(i-1,j),(i,j+1),(i,j-1)]:
+            for dest in floors.get(key,()):
+                if abs(dest-z)<=24: todo.append((*key,dest))
+    start=-116
+    monsters={R,S,H,P,V,GROUND,HIGH}
+    counts=Counter()
+    for num,(name,_,height,*_) in enumerate(ROOMS,1):
+        things=[p for p in records['thing'] if start<=p['y']/128<start+height]
+        types=Counter(p['type'] for p in things)
+        assert types[R]>=2 and bool(types[9800])==(num!=10)
+        if num>=9: assert all(types[k] for k in (R,S,H,P,V))
+        counts.update(types)
+        assert (0,start+height-1,0) in seen,name
+        for (i,j),levels in floors.items():
+            if start<=j<start+height and 128 in levels and len(levels)>1:
+                assert (i,j,128) in seen,(name,'inaccessible deck',i,j)
+        for p in things:
+            x,y=p['x'],p['y']
+            sec=locate(x+.01,y+.01)
+            assert sec,(name,p)
+            z=sec['heightfloor']+p['height']
+            assert z<sec['heightceiling'],(name,x,y,z)
+            if p['type']==9800: continue
+            if p['type'] not in monsters:
+                assert (x//128,y//128,z) in seen,(name,'inaccessible pickup',x,y)
+                continue
+            for dx in (-31,0,31):
+                for dy in (-31,0,31):
+                    near=locate(x+dx+.01,y+dy+.01)
+                    assert near and near['heightfloor']<=z+24 and near['heightceiling']>=z+64,(name,p,dx,dy)
+            for other in things:
+                if other is p or other['type'] not in monsters: continue
+                if max(abs(x-other['x']),abs(y-other['y']))<61:
+                    # An intentional stack is safe only on separate levels.
+                    floor=locate(other['x']+.01,other['y']+.01)['heightfloor']
+                    assert abs(z-other['height']-floor)>=64,(name,p,other)
+            cell=(x//128,y//128,z)
+            if y//128!=start: assert cell in seen,(name,cell)
+            if 101<=sec['id']<=110: assert z==128 or z+64<=104
+        start+=height+5
+    assert (0,start-5,0) in seen
+    assert (counts[P],counts[H],counts[R])==(5,23,68)
+    return len(seen),sum(counts[k] for k in monsters)
+
+
+if __name__=='__main__':
+    root=Path(__file__).resolve().parents[1]
+    nodes,actors=check_vault((root/'src/maps/TESTMAP.wad').read_bytes())
+    print(f'{nodes} reachable floor and bridge positions, {actors} monster slots')
