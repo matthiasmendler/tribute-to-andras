@@ -175,18 +175,18 @@ class TAASorcererAtlasShade : TAAAtlasShade
     }
     States
     {
-    ShaderPage0: N000 A -1; Stop;
-    ShaderPage1: N001 A -1; Stop;
-    ShaderPage2: N002 A -1; Stop;
-    ShaderPage3: N003 A -1; Stop;
-    ShaderPage4: N004 A -1; Stop;
-    ShaderPage5: N005 A -1; Stop;
-    ShaderPage6: N006 A -1; Stop;
-    ShaderPage7: N007 A -1; Stop;
-    ShaderPage8: N008 A -1; Stop;
-    ShaderPage9: N009 A -1; Stop;
-    ShaderPage10: N010 A -1; Stop;
-    ShaderPage11: N011 A -1; Stop;
-    ShaderPage12: N012 A -1; Stop;
+    ShaderPage0: N000 AB -1; Stop;
+    ShaderPage1: N001 AB -1; Stop;
+    ShaderPage2: N002 AB -1; Stop;
+    ShaderPage3: N003 AB -1; Stop;
+    ShaderPage4: N004 AB -1; Stop;
+    ShaderPage5: N005 AB -1; Stop;
+    ShaderPage6: N006 AB -1; Stop;
+    ShaderPage7: N007 AB -1; Stop;
+    ShaderPage8: N008 AB -1; Stop;
+    ShaderPage9: N009 AB -1; Stop;
+    ShaderPage10: N010 AB -1; Stop;
+    ShaderPage11: N011 AB -1; Stop;
+    ShaderPage12: N012 AB -1; Stop;
     }
 }

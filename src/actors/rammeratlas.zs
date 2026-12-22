@@ -211,17 +211,17 @@ class TAARammerAtlasShade : TAAAtlasShade
     }
     States
     {
-    ShaderPage0: U000 A -1; Stop;
-    ShaderPage1: U001 A -1; Stop;
-    ShaderPage2: U002 A -1; Stop;
-    ShaderPage3: U003 A -1; Stop;
-    ShaderPage4: U004 A -1; Stop;
-    ShaderPage5: U005 A -1; Stop;
-    ShaderPage6: U006 A -1; Stop;
-    ShaderPage7: U007 A -1; Stop;
-    ShaderPage8: U008 A -1; Stop;
-    ShaderPage9: U009 A -1; Stop;
-    ShaderPage10: U010 A -1; Stop;
-    ShaderPage11: U011 A -1; Stop;
+    ShaderPage0: U000 AB -1; Stop;
+    ShaderPage1: U001 AB -1; Stop;
+    ShaderPage2: U002 AB -1; Stop;
+    ShaderPage3: U003 AB -1; Stop;
+    ShaderPage4: U004 AB -1; Stop;
+    ShaderPage5: U005 AB -1; Stop;
+    ShaderPage6: U006 AB -1; Stop;
+    ShaderPage7: U007 AB -1; Stop;
+    ShaderPage8: U008 AB -1; Stop;
+    ShaderPage9: U009 AB -1; Stop;
+    ShaderPage10: U010 AB -1; Stop;
+    ShaderPage11: U011 AB -1; Stop;
     }
 }

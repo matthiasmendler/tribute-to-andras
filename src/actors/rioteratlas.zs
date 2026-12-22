@@ -255,25 +255,25 @@ class TAARioterAtlasShade : TAAAtlasShade
     }
     States
     {
-    ShaderPage0: L000 A -1; Stop;
-    ShaderPage1: L001 A -1; Stop;
-    ShaderPage2: L002 A -1; Stop;
-    ShaderPage3: L003 A -1; Stop;
-    ShaderPage4: L004 A -1; Stop;
-    ShaderPage5: L005 A -1; Stop;
-    ShaderPage6: L006 A -1; Stop;
-    ShaderPage7: L007 A -1; Stop;
-    ShaderPage8: L008 A -1; Stop;
-    ShaderPage9: L009 A -1; Stop;
-    ShaderPage10: L010 A -1; Stop;
-    ShaderPage11: L011 A -1; Stop;
-    ShaderPage12: L012 A -1; Stop;
-    ShaderPage13: L013 A -1; Stop;
-    ShaderPage14: L014 A -1; Stop;
-    ShaderPage15: L015 A -1; Stop;
-    ShaderPage16: L016 A -1; Stop;
-    ShaderPage17: L017 A -1; Stop;
-    ShaderPage18: L018 A -1; Stop;
-    ShaderPage19: L019 A -1; Stop;
+    ShaderPage0: L000 AB -1; Stop;
+    ShaderPage1: L001 AB -1; Stop;
+    ShaderPage2: L002 AB -1; Stop;
+    ShaderPage3: L003 AB -1; Stop;
+    ShaderPage4: L004 AB -1; Stop;
+    ShaderPage5: L005 AB -1; Stop;
+    ShaderPage6: L006 AB -1; Stop;
+    ShaderPage7: L007 AB -1; Stop;
+    ShaderPage8: L008 AB -1; Stop;
+    ShaderPage9: L009 AB -1; Stop;
+    ShaderPage10: L010 AB -1; Stop;
+    ShaderPage11: L011 AB -1; Stop;
+    ShaderPage12: L012 AB -1; Stop;
+    ShaderPage13: L013 AB -1; Stop;
+    ShaderPage14: L014 AB -1; Stop;
+    ShaderPage15: L015 AB -1; Stop;
+    ShaderPage16: L016 AB -1; Stop;
+    ShaderPage17: L017 AB -1; Stop;
+    ShaderPage18: L018 AB -1; Stop;
+    ShaderPage19: L019 AB -1; Stop;
     }
 }

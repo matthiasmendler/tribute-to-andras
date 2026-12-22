@@ -120,14 +120,14 @@ class TAAPrismAtlasShade : TAAAtlasShade
     }
     States
     {
-    ShaderPage0: J000 A -1; Stop;
-    ShaderPage1: J001 A -1; Stop;
-    ShaderPage2: J002 A -1; Stop;
-    ShaderPage3: J003 A -1; Stop;
-    ShaderPage4: J004 A -1; Stop;
-    ShaderPage5: J005 A -1; Stop;
-    ShaderPage6: J006 A -1; Stop;
-    ShaderPage7: J007 A -1; Stop;
-    ShaderPage8: J008 A -1; Stop;
+    ShaderPage0: J000 AB -1; Stop;
+    ShaderPage1: J001 AB -1; Stop;
+    ShaderPage2: J002 AB -1; Stop;
+    ShaderPage3: J003 AB -1; Stop;
+    ShaderPage4: J004 AB -1; Stop;
+    ShaderPage5: J005 AB -1; Stop;
+    ShaderPage6: J006 AB -1; Stop;
+    ShaderPage7: J007 AB -1; Stop;
+    ShaderPage8: J008 AB -1; Stop;
     }
 }

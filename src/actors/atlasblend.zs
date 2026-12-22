@@ -19,6 +19,9 @@ class TAAAtlasShade : TAAGroundShade
     Line receiver;
     Vector2 lastProbe, lastCast;
     int probeTime;
+    Line ledge;
+    Vector3 edgeSample;
+    int edgeExpiry, edgeCode;
 
     virtual class<Actor> AtlasPeerClass() { return null; }
 
@@ -38,6 +41,8 @@ class TAAAtlasShade : TAAGroundShade
     override void ResetAtlas(bool releasePeer)
     {
         ClearWall();
+        ledge = null;
+        edgeExpiry = 0;
         slotValid = false;
         SetShaderStyle(false);
         blendReady = false;
@@ -272,6 +277,75 @@ class TAAAtlasShade : TAAGroundShade
         return target;
     }
 
+    // Floors on both sides may share a base sector height while only one
+    // side carries the solid bridge deck. Ignore floors above our head.
+    double SupportAt(Sector sec, Vector2 point)
+    {
+        double support = sec.floorplane.ZatPoint(point);
+        for (int i=0; i<sec.Get3DFloorCount(); i++)
+        {
+            let slab = sec.Get3DFloor(i);
+            if ((slab.flags & 3) != 3) continue; // FF_EXISTS | FF_SOLID
+            double topZ = slab.top.ZatPoint(point);
+            if (topZ <= master.floorz+2) support = max(support,topZ);
+        }
+        return support;
+    }
+
+    void ClipLedge(Vector3 placement, double width, int heading, int reach)
+    {
+        edgeCode = 0;
+        if (wallCode || abs(pitch)>.01 || width<=0) return;
+        Vector3 here = (master.pos.x,master.pos.y,master.floorz);
+        if (level.time>=edgeExpiry || abs(here.z-edgeSample.z)>.5 ||
+            (here.xy-edgeSample.xy).Length()>12)
+        {
+            edgeSample = here;
+            edgeExpiry = level.time+12+(phase%5);
+            ledge = null;
+            double best = width*112+12;
+            let it = BlockLinesIterator.Create(master,best);
+            while (it.Next())
+            {
+                let ln = it.curLine;
+                if (!ln.frontsector || !ln.backsector || ln.frontsector==ln.backsector) continue;
+                double len = ln.delta.Length();
+                if (len<.01) continue;
+                Vector2 tangent = ln.delta/len;
+                Vector2 rel = here.xy-ln.v1.p;
+                double span = rel dot tangent;
+                if (span<-.01 || span>len+.01) continue;
+                Vector2 outward = (-tangent.y,tangent.x);
+                double d = -(rel dot outward);
+                if (abs(d)>=best) continue;
+                Vector2 point = ln.v1.p+tangent*span;
+                let nearSec = d>=0 ? ln.frontsector : ln.backsector;
+                let farSec = d>=0 ? ln.backsector : ln.frontsector;
+                if (abs(SupportAt(nearSec,point)-here.z)>1 ||
+                    SupportAt(farSec,point)>here.z-3) continue;
+                best = abs(d);
+                ledge = ln;
+            }
+        }
+        if (!ledge) return;
+        Vector2 along = ledge.delta.Unit();
+        double alongEdge = (here.xy-ledge.v1.p) dot along;
+        if (alongEdge<-.01 || alongEdge>ledge.delta.Length()+.01)
+        {
+            // Moving past the end of a bridge can put us on a wider deck.
+            edgeExpiry = 0;
+            return;
+        }
+        Vector2 n = (-along.y,along.x);
+        if (((ledge.v1.p-here.xy) dot n)<0) n = -n;
+        double distance = (ledge.v1.p-placement.xy) dot n;
+        if (distance>110*width) return;
+        int offset = clamp(int(floor(distance/(2.*width))),0,55);
+        double relAngle = deltaangle(master.angle,atan2(n.y,n.x));
+        int normal = (int(floor(relAngle*32./360.+.5))+32)%32;
+        edgeCode = 1+(((offset*32+normal)*16+(reach+8)/17)*64+((heading+2)/4)%64);
+    }
+
     void PlaceShaderSlot(TAAAtlasShade slot, double width, double opacity,
                          int heading, int reach, Vector3 placement, bool smoothMove)
     {
@@ -280,7 +354,9 @@ class TAAAtlasShade : TAAGroundShade
         {
             // Fixed RGB contains only independent shadow parameters, not
             // lighting. Fullbright keeps sector sprite color from changing it.
-            if (wallCode) slot.SetShade(color(PlaneColor(slot.shaderPoseID,wallCode)));
+            slot.frame = edgeCode ? 1 : 0;
+            if (edgeCode) slot.SetShade(color((edgeCode-1)*9+slot.shaderPoseID%9));
+            else if (wallCode) slot.SetShade(color(PlaneColor(slot.shaderPoseID,wallCode)));
             else slot.SetShade(color((heading<<16)|(reach<<8)|(slot.shaderPoseID%9)));
         }
         slot.alpha = slot.slotValid ? opacity : 0.;
@@ -307,6 +383,7 @@ class TAAAtlasShade : TAAGroundShade
         int heading = (int(floor(direction+0.5))%256+256)%256;
         int reach = int(clamp(drift.Length()/0.90,0.,1.)*255.+0.5);
         ProbeWall(placement,width,heading,reach);
+        ClipLedge(placement,width,heading,reach);
         PlaceShaderSlot(self,width,MaskAlpha(strength,1.-blendWeight),heading,reach,placement,smoothMove);
         PlaceShaderSlot(atlasPeer,width,MaskAlpha(strength,blendWeight),heading,reach,placement,smoothMove);
         wallA = WallSlot(wallA,self);

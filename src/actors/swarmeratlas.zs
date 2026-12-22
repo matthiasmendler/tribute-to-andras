@@ -79,10 +79,10 @@ class TAASwarmerAtlasShade : TAAAtlasShade
     }
     States
     {
-    ShaderPage0: K000 A -1; Stop;
-    ShaderPage1: K001 A -1; Stop;
-    ShaderPage2: K002 A -1; Stop;
-    ShaderPage3: K003 A -1; Stop;
-    ShaderPage4: K004 A -1; Stop;
+    ShaderPage0: K000 AB -1; Stop;
+    ShaderPage1: K001 AB -1; Stop;
+    ShaderPage2: K002 AB -1; Stop;
+    ShaderPage3: K003 AB -1; Stop;
+    ShaderPage4: K004 AB -1; Stop;
     }
 }
