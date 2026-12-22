@@ -106,7 +106,7 @@ All five monsters use the same four-sample GPU shader, pose crossfades, airborne
 
 Enter `map TESTMAP`, turn around and follow the passage to the shadow hub. Use the mixed bay to compare all five monsters or enter **WALLS / RAMPS**. Press Use on a figure to change pose. The south wall has a Prism and a corner Rammer. The north side has a Prism on a 1:8 ramp and a Rammer on a 1:4 ramp. Look down at the 24-unit block to see the shadow cross the front and top.
 
-On flat floors and solid 3D bridges, detailed shadows stop at the nearest detected drop. The controller caches the nearby boundary and recomputes its distance as the caster moves. A short fade just inside the edge softens the cut. This does not project the missing part onto the floor below. Only one edge is clipped at a time, wall and step projections take precedence, and blob shadows retain their simple oval.
+On flat floors and solid 3D bridges, detailed shadows stop at the nearest detected drop. The controller caches the nearby boundary and recomputes its distance as the caster moves. The shader antialiases the cut over at most one screen pixel. The encoded edge distance and angle are approximate. This does not project the missing part onto the floor below. Only one edge is clipped at a time, wall and step projections take precedence, and blob shadows retain their simple oval.
 
 The shader handles one wall or flat raised step at a time. Corners can switch faces, and narrow steps may show spill at the edges. Successive steps, drop-offs, portals and transitions between slope planes can clip the shadow.
 

@@ -44,8 +44,11 @@ vec4 ProcessTexel()
     float limit = float(bits/32)/112.0;
     vec2 localUV = vTexCoord.st-vec2(0.5);
     float inward = limit-dot(vec2(-localUV.y,localUV.x),vec2(cos(theta),sin(theta)));
+    // Antialias only the final pixel at the cut. A fixed UV fade left a
+    // bright strip several world units wide in close-up views.
+    float pixelWidth = clamp(fwidth(inward),0.00001,0.004);
     if (inward<=0.0) return vec4(0.0);
-    float wallFade = smoothstep(0.0,0.015,inward);
+    float wallFade = smoothstep(0.0,pixelWidth,inward);
     int h0 = int(floor(heading)) % 16;
     int h1 = (h0+1)%16;
     float u = fract(heading);

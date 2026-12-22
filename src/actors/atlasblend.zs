@@ -340,7 +340,9 @@ class TAAAtlasShade : TAAGroundShade
         if (((ledge.v1.p-here.xy) dot n)<0) n = -n;
         double distance = (ledge.v1.p-placement.xy) dot n;
         if (distance>110*width) return;
-        int offset = clamp(int(floor(distance/(2.*width))),0,55);
+        // Nearest bin avoids systematically pulling the silhouette back
+        // from the lip by up to two scaled map units.
+        int offset = clamp(int(floor(distance/(2.*width)+.5)),0,55);
         double relAngle = deltaangle(master.angle,atan2(n.y,n.x));
         int normal = (int(floor(relAngle*32./360.+.5))+32)%32;
         edgeCode = 1+(((offset*32+normal)*16+(reach+8)/17)*64+((heading+2)/4)%64);
