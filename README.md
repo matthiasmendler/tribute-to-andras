@@ -74,6 +74,14 @@ Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault
 
 All five monsters have separate gib deaths. Rioter, Rammer and Prism use overkill thresholds of 25, 65 and 100 HP respectively. Each scatters five model-specific pieces. The Rammer’s charged detonation still uses its own implosion. The Sorcerer’s head and the new fragments tumble until they reach the floor, bounce once when there is headroom, settle and fade. The Swarmer keeps its existing gibs.
 
+## Animated floor shadows
+
+All five monsters and 27 large fragments use a translucent flat sprite. The mask combines a soft silhouette projected slightly behind the body with darker contact around low geometry. It follows the current MD3 pose and facing, including death and recovery. The airborne part of the Rammer dive drops the tight contact layer.
+
+These shadows use a fixed projection relative to the body. They do not track lamps or project onto walls. Height fades the mask, and floor probes tilt it on ramps or shrink it near steps. A single flat sprite can still overhang narrow ledges. To check in TESTMAP, watch a Rammer dive across a lit floor, then look at monsters above and below a bridge.
+
+The PNG atlases and frame definitions are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` with NumPy and SciPy installed, then build normally. The regular build and checks need neither package.
+
 ## Editing
 
 `src/` is the PK3 root. Edit each monster under `src/actors/`. The Swarmer also uses `src/DECORATE` for its replacement and gibs. `MODELDEF`, `GLDEFS`, `MAPINFO` and `SNDINFO` connect the resources. Internal helper names and asset paths retain Sinew, Cantor and Vesper for continuity. Public actor names use a TAA prefix to reduce mod conflicts.

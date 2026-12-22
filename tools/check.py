@@ -1,10 +1,12 @@
 """Offline resource, timing and damage checks. Does not execute ZScript."""
 from pathlib import Path
+from shadows import check_shadows
 from vault import generate, ROOMS
 from check_vault import check_vault
 import io, wave, math, struct, zipfile, re
 root=Path(__file__).resolve().parents[1]
 with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
+    check_shadows(z)
     names=set(z.namelist())
     assert len(names)==len(z.infolist())==len(set(k.lower() for k in names))
     assert names=={p.relative_to(root/'src').as_posix() for p in (root/'src').rglob('*') if p.is_file()}
