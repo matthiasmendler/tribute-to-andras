@@ -34,7 +34,7 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 
 ## Violet Vault Resonance
 
-**Shadow lab** — Turn around at the player start and follow the short passage behind the supply bay to the central shadow hub. All five test bays have labeled entrances directly off this room; Rammer and Prism face one another across the hub. The short turns between bays preserve separate test lighting. Approach a frozen figure and press Use to alternate between idle and a held attack. These displays have no AI, damage, kill credit or weapon effects.
+**Shadow lab** — Turn around at the player start and follow the short passage behind the supply bay to the central shadow hub. All six test bays have labeled entrances directly off this room; Rammer and Prism face one another across the hub. The short turns between bays preserve separate test lighting. Approach a frozen figure and press Use to alternate between idle and a held attack. These displays have no AI, damage, kill credit or weapon effects.
 
 | Bay | Figures | Light motion |
 | --- | --- | --- |
@@ -43,6 +43,7 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 | 3 | All five | Opposing blue and orange lights with varying height |
 | 4 | Rammer only | Single warm lamp, circling wide/low to close/high every 10 seconds |
 | 5 | Prism only | Same lamp cycle and room dimensions as Rammer |
+| 6 | Walls / Ramps | Prism by a wall, Rammer in a corner, low block, two ramps with rotating lights |
 
 To investigate a hitch, start a fresh TESTMAP, watch one full orbit, then switch the same pose several times. Compare the first switch to repeats. The Rammer and Prism change MD3 files between poses. The other three use different frames within a single file. Restart the game before comparing against a cold run through the combat rooms.
 
@@ -106,6 +107,16 @@ Lighting checks are staggered across monsters. Point lamps use their map argumen
 
 For a comparison, start a fresh TESTMAP on each branch. Watch a monster moving past a fixed lamp, then let a Swarmer fire across its path. Check a Rammer diving under a bridge and a Prism collapsing. Compare frame times in the mixed arenas. Avoid reusing saves between branches.
 
+### Walls / Ramps
+
+Start a fresh TESTMAP and enter **WALLS / RAMPS** from the south end of the shadow hub. Set `taa_prism_shadow 4` and `taa_rammer_shadow 4` independently. Switch either to 3 to compare from the same spot. Press Use on a figure to change pose.
+
+The south wall has a Prism and a corner Rammer. Watch the floor seam from an angle as the lamps move. The north side has a Prism on a 1:8 ramp and a Rammer on a 1:4 ramp. Both slopes lead to level landings. The 24-unit block exposes the current step limitation.
+
+Mode 4 traces along the cast at close range. It clips the floor mask and reprojects it onto one nearby solid, one-sided wall using up to two reusable wall sprites for pose blending. The wall and floor share the same atlas. Packing the wall angle and distance into the sprite color reduces directional and elevation precision while a wall is active. The normal mode 3 path remains in use away from a wall and on continuous slopes. The existing distance fades still apply.
+
+This first pass can switch faces at corners. It does not split a shadow across two walls, across a ramp seam, over a ledge or up a low two-sided step. The finite wall endpoints, jumping past the wall plane and very shallow light angles can cause clipping or a brief pop. Moving geometry and portals are outside the test scope.
+
 ### Rammer directional shadow experiment
 
 The default close-range Rammer/LabRammer shadow uses at most two reusable floor sprites, with masks projected from the actual animated MD3 triangles. All 108 distinct poses have 81 masks: directly overhead, plus sixteen directions (22.5-degree steps) at each of five ray slopes. The charged rush/dive aliases share the same textures. The same staggered dominant-lamp visibility sampler feeds both sprites; the second sprite has no independent lighting or LOD logic.
@@ -119,12 +130,14 @@ taa_rammer_shadow 0
 taa_rammer_shadow 1
 taa_rammer_shadow 2
 taa_rammer_shadow 3
+taa_rammer_shadow 4
 ```
 
 - **0:** original three displaced animated bands.
 - **1:** denser directional atlas with two-sprite interpolation (default).
 - **2:** same denser atlas, nearest mask only, to distinguish the benefit of interpolation from the benefit of more samples.
 - **3:** experimental GPU four-mask interpolation (OpenGL/Vulkan hardware renderer with custom material shaders enabled). The frozen pose normally uses one visible sprite; the second is only visible during animation crossfades.
+- **4:** GPU blend with experimental single-wall projection. See Walls / Ramps above.
 
 Mode 3 uses a fullbright translucent stencil carrier for each pose page. The shader receives the independent light direction and slope encoded as 8-bit values and samples all four adjacent masks at their original world scales, with explicit bilinear texture filtering and mild contrast recovery. It continuously blends angle and elevation without choosing and discarding the two weaker neighbors. The shader uses the same staggered lamp sampler, the same airborne placement, and the same LODs as before. In UZDoom 5.0.3 the carrier also enables native interpolated alpha and angles: each 2-tic pose handoff is drawn smoothly between simulation tics. The previous slot remains valid through its final zero-opacity tic. Future light-direction targets still update at 35 Hz (not at display refresh), so this is not fully sub-tic light motion. GZDoom 4.14 lacks interpolated alpha, but it can run the four-mask shader with tic-based pose fades.
 
@@ -141,6 +154,7 @@ taa_prism_shadow 0  // original three-band approximation
 taa_prism_shadow 1  // two strongest directional masks
 taa_prism_shadow 2  // nearest mask only
 taa_prism_shadow 3  // full four-mask shader (default)
+taa_prism_shadow 4  // GPU + single wall
 ```
 
 This isolates silhouette interpolation from animation timing. The shader blends alpha masks rather than reconstructing continuous geometry: articulated limbs may still appear to morph or ghost between samples. A higher angular sampling rate or a geometry-aware morph would be a separate experiment. The additional atlas contains about 95 MiB of decoded tile data before page padding, sprite caching and mipmaps. Both atlas classes are in the precache list; with `gl_precache 1`, first-launch loading and VRAM use can increase. Other LOD thresholds are unchanged.

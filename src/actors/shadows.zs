@@ -172,7 +172,7 @@ class TAAGroundShade : TAAShadowBand
         bool needBands = detail > 0;
         bool needBlob = bodyShade && detail < 1;
         int shadowMode = AtlasMode();
-        bool atlasNow = shadowMode >= 1 && shadowMode <= 3;
+        bool atlasNow = shadowMode >= 1 && shadowMode <= 4;
         bool modeChanged = usingAtlas != atlasNow;
         bool needLayers = needBands && !atlasNow;
         if (modeChanged)

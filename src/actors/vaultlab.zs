@@ -122,6 +122,10 @@ class TAAVaultLamp : PointLight
             delta = (290*cos(t),145*sin(t),28*sin(t*2));
         else if (args[4] == 3)
             delta = (-290*cos(t),-145*sin(t),-28*sin(t*2));
+        else if (args[4] == 5)
+            delta = (108*sin(t),54*cos(t),40*sin(2*t));
+        else if (args[4] == 6)
+            delta = (85*cos(t),85*sin(t),28*sin(2*t));
         else
         {
             // Single-light atlas comparison bays: low/wide to high/near overhead.

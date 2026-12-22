@@ -75,6 +75,7 @@ LAB_SIGNS = {
     'VVLB03': ('ALL FIVE', (255,158,105)),
     'VVLB04': ('RAMMER', (255,211,148)),
     'VVLB05': ('PRISM', (255,211,148)),
+    'VVLB07': ('WALLS / RAMPS', (102,230,200)),
     'VVLB06': ('ARMORY', (193,206,255)),
 }
 
@@ -297,11 +298,15 @@ def generate():
     doors={}
     lab_headers={}
     def tile(x,y,z=0,top=320,flat='FLOOR4_8',ceil='CEIL3_5',level=110,
-             wall='METAL2',tag=0,trim='SUPPORT3',group=0):
-        key=(group,z,top,flat,ceil,level,tag)
+             wall='METAL2',tag=0,trim='SUPPORT3',group=0,grade=0):
+        key=(group,z,top,flat,ceil,level,tag,grade)
         if key not in sectors:
+            # The engine normalizes the normal independently of D.
+            unit=(1+grade*grade)**-.5
             sectors[key]=emit('sector',heightfloor=z,heightceiling=top,texturefloor=flat,
-                              textureceiling=ceil,lightlevel=level,id=tag)
+                              textureceiling=ceil,lightlevel=level,id=tag,
+                              **(dict(floorplane_a=0.0,floorplane_b=-grade*unit,floorplane_c=unit,
+                                      floorplane_d=-139*128*grade*unit) if grade else {}))
         cells[x,y]=(sectors[key],wall,trim)
         heights[sectors[key]]=z,top,tag
     def thing(t,x,y,z=0,a=270,**opts):
@@ -355,7 +360,7 @@ def generate():
         bays=(
             (-9,-124,3,'METAL2','FLOOR0_1','FLAT5_4',124),
             (9,-124,3,'TEKWALL4','FLAT5_4','FLOOR4_8',105),
-            (0,-137,4,'STONE2','FLOOR4_8','FLAT5_4',96),
+            (0,-138,4,'STONE2','FLOOR4_8','FLAT5_4',96),
             (-9,-131,3,'METAL4','FLOOR0_1','FLAT5_4',110),
             (9,-131,3,'METAL4','FLOOR0_1','FLAT5_4',110))
         for j,(cx,cy,w,wall,base,edge,light) in enumerate(bays):
@@ -372,10 +377,32 @@ def generate():
 
         passage(1,(-3,-125),[(-4,-125),(-5,-125),(-5,-124),(-6,-124)])
         passage(2,(2,-125),[(3,-125),(4,-125),(4,-124),(5,-124)])
-        passage(3,(0,-131),[(0,-132),(0,-133),(-1,-133),(-1,-134)])
+        passage(3,(0,-131),[(0,-132),(0,-133),(-1,-133),(-1,-134),(-1,-135)])
         passage(4,(-3,-129),[(-4,-129),(-5,-129),(-5,-130),(-6,-130)])
         passage(5,(2,-129),[(3,-129),(4,-129),(4,-130),(5,-130)])
         passage(6,(-1,-124),[(-1,-123),(-1,-122)])
+
+        passage(7,(-3,-131),[(-3,-132),(-4,-132),(-5,-132),(-5,-133),
+                             (-5,-134),(-5,-135),(-6,-135),(-6,-136),(-6,-137)])
+        # North end: two continuous ramps with flush landings. South end:
+        # flat wall, return corner and low block for receiver edge cases.
+        for x in range(-15,-6):
+            for y in range(-144,-135):
+                grade = .125 if x in (-14,-13) else .25 if x in (-10,-9) else 0
+                ramp = grade if -139<=y<-137 else 0
+                z = int(grade*256) if y==-137 else 0
+                if (x,y)==(-9,-142): z=24
+                assert (x,y) not in cells
+                tile(x,y,z,256,'FLAT5_4' if ramp else 'FLOOR4_8' if z else 'FLOOR0_1',
+                     'CEIL3_5',158,'SILVER1',group=1120,grade=ramp)
+        for t,x,y,a in [(30204,-11.5,-143.75,90),(30205,-14.75,-143.75,45),
+                        (30204,-13,-138,270),(30205,-9,-138,270),
+                        (30204,-8.5,-142.22,270)]:
+            thing(t,x,y,0,a)
+        # Keep the moving bulbs on the playable side of the solid walls.
+        for x,y,path in [(-11.5,-142.7,5),(-13.8,-142.8,6),(-13,-138,0),
+                         (-9,-138,0),(-8.5,-143,5)]:
+            thing(30206,x,y,115,0,arg0=255,arg1=220,arg2=175,arg3=190,arg4=path)
 
         # One orbit, a faster lateral pass, two opposed lights, then
         # two identical single-lamp bays for Rammer / Prism comparisons.

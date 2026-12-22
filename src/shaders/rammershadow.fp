@@ -34,6 +34,40 @@ vec4 ProcessTexel()
     float heading = encoded.r / 16.0;
     float reach = encoded.g * (0.90/255.0);
     int pose = clamp(int(encoded.b),0,8);
+    vec2 localUV = vTexCoord.st-vec2(0.5);
+    float wallFade = 1.0;
+    if (encoded.b >= 9.0)
+    {
+        int bits = (int(encoded.r)*256+int(encoded.g))*247+int(encoded.b)-9;
+        pose = bits%9;
+        bits /= 9;
+        bool vertical = (bits%2)!=0;
+        bits /= 2;
+        heading = float(bits%64)*0.25;
+        bits /= 64;
+        reach = float(bits%16)*0.06;
+        bits /= 16;
+        float theta = float(bits%32)*0.19634954085;
+        vec2 n = vec2(cos(theta),sin(theta));
+        float distanceUV = float(bits/32)/56.0;
+        if (vertical)
+        {
+            // Trace this surface point down the cast direction to the atlas.
+            float z = -localUV.y;
+            if (z<0.0) return vec4(0.0);
+            float phi = heading*0.3926990817;
+            vec2 castDir = reach*vec2(cos(phi),sin(phi));
+            vec2 xy = n*distanceUV + vec2(n.y,-n.x)*localUV.x + castDir*z;
+            localUV = vec2(xy.y,-xy.x);
+            wallFade = smoothstep(0.14,0.32,dot(castDir,n))*(1.0-smoothstep(0.40,0.50,z));
+        }
+        else
+        {
+            float beyond = dot(vec2(-localUV.y,localUV.x),n)-distanceUV;
+            if (beyond>0.012) return vec4(0.0);
+            wallFade = 1.0-smoothstep(0.0,0.012,beyond);
+        }
+    }
     int h0 = int(floor(heading)) % 16;
     int h1 = (h0+1)%16;
     float u = fract(heading);
@@ -41,7 +75,6 @@ vec4 ProcessTexel()
     for (int t = 1; t < 5; ++t) if (reach > taaSlopes[t]) low = t;
     int high = low+1;
     float v = clamp((reach-taaSlopes[low])/(taaSlopes[high]-taaSlopes[low]),0.0,1.0);
-    vec2 localUV = vTexCoord.st-vec2(0.5);
     float a = taaMask(pose,low,h0,localUV);
     if (low != 0 && u > 0.0) a = mix(a,taaMask(pose,low,h1,localUV),u);
     if (v > 0.0)
@@ -55,5 +88,5 @@ vec4 ProcessTexel()
     a = mix(a,0.9*smoothstep(0.0,0.9,a),0.18);
     // Increase shadow density without clipping the core or the penumbra.
     a += 0.40*a*(1.0-a);
-    return vec4(0.0,0.0,0.0,a);
+    return vec4(0.0,0.0,0.0,a*wallFade);
 }
