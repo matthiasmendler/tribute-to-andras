@@ -1,3 +1,3 @@
 // Server-side so shadow controller spawn choices agree in co-op.
-// 0: layered, 1: blended directional Rammer atlas, 2: nearest-mask diagnostic.
+// 0: layered, 1: blended directional Rammer atlas, 2: nearest-mask diagnostic, 3: GPU four-mask blend.
 server int taa_rammer_shadow = 1;

@@ -6,12 +6,15 @@ checked-in pages, texture definitions and state table; no rasterizer required.
 import math
 import re
 import struct
+import sys
 from shadows import src, mappings, surfaces, png
 
 MARKER = '// Directional Rammer atlas (tools/rammer_shadows.py)'
+SHADER_MARKER = '// Rammer GPU atlas (tools/rammer_shadows.py)'
+POSE_GRID = 9  # 9x9 directions/elevations in each pose
+POSES_PER_SIDE = 3  # nine poses per GPU atlas page
 SIZE = 64
-COLS = 16
-PAGE = SIZE * COLS
+GPU_PAGE = SIZE * POSE_GRID * POSES_PER_SIDE
 # A separate overhead tile plus sixteen azimuths for each of five ray slopes.
 # Scale is map units / pixel; the wider casts need a larger world-space tile.
 DIRECTIONS = 16
@@ -92,12 +95,51 @@ def render(geometry, variant, airborne):
     return mask
 
 
+def gpu_cell(pose_id, variant):
+    page, local = divmod(pose_id,POSES_PER_SIDE**2)
+    x = (local%POSES_PER_SIDE*POSE_GRID+variant%POSE_GRID)*SIZE
+    y = (local//POSES_PER_SIDE*POSE_GRID+variant//POSE_GRID)*SIZE
+    return page,x,y
+
+
+def gpu_bindings(cells, defs):
+    """One little carrier sprite per packed GPU page, all using one shader.
+
+    Pose indices are independent of sprite aliases and share the original baked
+    masks. The carrier is deliberately nearly transparent if shaders are off.
+    """
+    poses = list(dict.fromkeys((path, index) for path, index, _ in cells))
+    indexes = {pose: i for i, pose in enumerate(poses)}
+    pages = math.ceil(len(poses)/(POSES_PER_SIDE**2))
+    textures, materials, states, cases = [], [SHADER_MARKER], [], []
+    for page in range(pages):
+        code = f'U{page:03}'
+        textures.append(f'Sprite {code}A0, {SIZE}, {SIZE} {{ Offset {SIZE//2}, {SIZE//2} '
+                        'Patch "graphics/taa/rsbase.png", 0, 0 }')
+        materials.append(f'material sprite {code}A0 {{ shader "shaders/rammershadow.fp" '
+                         f'texture taaShadowAtlas "graphics/taa/rs{page:02}.png" disablealphatest nomipmap }}')
+        states.append(f'    ShaderPage{page}: {code} A -1; Stop;')
+    for sprite, frames in groups(defs).items():
+        cases.append(f"        if (master.sprite == GetSpriteIndex('{sprite}')) {{")
+        cases.append('            switch (master.frame) {')
+        for letter, pose in sorted(frames.items()):
+            cases.append(f'                case {ord(letter)-65}: return {indexes[pose]};')
+        cases.extend(('            }', '        }'))
+    methods = ('    override int ShaderPoseIndex()\n    {\n' + '\n'.join(cases)
+               + '\n        return -1;\n    }\n\n'
+               '    override bool SelectShaderPage(int page)\n    {\n        switch (page) {\n'
+               + '\n'.join(f'            case {page}: return SetStateLabel("ShaderPage{page}");' for page in range(pages))
+               + '\n        }\n        return false;\n    }\n')
+    return poses, textures, '\n'.join(materials)+'\n', methods, states
+
+
 def bindings(defs):
     """Deterministic texture and state tables; animation aliases reuse tiles."""
     poses = groups(defs)
     # Map (model path, frame, variant) to one packed cell.
     cells = {}
     textures = [MARKER]
+    tile_bindings = []
     cases = []
     states = []
     aliases = {}
@@ -117,12 +159,19 @@ def bindings(defs):
             states.append(f'    Atlas{code}: {code} {letters} -1; Stop;')
             for letter, (path, index) in frames.items():
                 key = (path, index, variant)
-                slot = cells.setdefault(key, len(cells))
-                page, tile = divmod(slot, COLS**2)
-                x, y = tile % COLS * SIZE, tile // COLS * SIZE
-                textures.append(f'Sprite {code}{letter}0, {SIZE}, {SIZE} {{ Offset {SIZE//2}, {SIZE//2} '
-                                f'Patch "graphics/taa/ra{page:02}.png", {-x}, {-y} }}')
+                cells.setdefault(key, len(cells))
+                tile_bindings.append((code,letter,key))
         cases.extend(('            }', '        }'))
+    unique, gpu_textures, _, gpu_methods, gpu_states = gpu_bindings(cells, defs)
+    indexes = {pose: i for i,pose in enumerate(unique)}
+    # The fallback sprites and the GPU shader now share exactly the same masks
+    # and PNG files, instead of keeping a second copy of the complete atlas.
+    for code, letter, (path,index,variant) in tile_bindings:
+        page,x,y = gpu_cell(indexes[path,index],variant)
+        textures.append(f'Sprite {code}{letter}0, {SIZE}, {SIZE} {{ Offset {SIZE//2}, {SIZE//2} '
+                        f'Patch "graphics/taa/rs{page:02}.png", {-x}, {-y} }}')
+    textures.extend(gpu_textures)
+    states.extend(gpu_states)
     script = MARKER + '''
 class TAARammerAtlasShade : TAARammerBlendShade
 {
@@ -143,6 +192,7 @@ class TAARammerAtlasShade : TAARammerBlendShade
         return false;
     }
 
+''' + gpu_methods + '''
     States
     {
 ''' + '\n'.join(states) + '''
@@ -152,34 +202,47 @@ class TAARammerAtlasShade : TAARammerBlendShade
     return cells, '\n'.join(textures)+'\n', script
 
 
+def write_bindings(textures, script, gldefs):
+    tex = src/'TEXTURES'
+    tex.write_text(tex.read_text().split(MARKER)[0].rstrip()+'\n\n'+textures)
+    (src/'actors/rammeratlas.zs').write_text(script)
+    gl = src/'GLDEFS'
+    gl.write_text(gl.read_text().split(SHADER_MARKER)[0].rstrip()+'\n\n'+gldefs)
+
+
 def bake():
     import numpy as np
     defs = (src/'MODELDEF').read_text()
     cells, textures, script = bindings(defs)
-    atlas = [np.zeros((PAGE, PAGE), 'uint8') for _ in range(math.ceil(len(cells)/COLS**2))]
-    last_pose = None
-    for (path, index, variant), slot in cells.items():
-        pose = path, index
-        if pose != last_pose:
-            geometry = pose_geometry(path, index)
-            last_pose = pose
-        airborne = path.endswith('/dive.md3') and 4 <= index <= 10
-        a = render(geometry, variant, airborne)
-        page, tile = divmod(slot, COLS**2)
-        x, y = tile % COLS * SIZE, tile // COLS * SIZE
-        atlas[page][y:y+SIZE, x:x+SIZE] = a
-        if slot % 250 == 0:
-            print(f'{slot+1}/{len(cells)} masks', flush=True)
+    poses, _, gldefs, _, _ = gpu_bindings(cells,defs)
+    pages = math.ceil(len(poses)/POSES_PER_SIDE**2)
     dest = src/'graphics/taa'
-    for page, a in enumerate(atlas):
-        (dest/f'ra{page:02}.png').write_bytes(png(a))
-    for stale in dest.glob('ra[0-9][0-9].png'):
-        if int(stale.stem[2:]) >= len(atlas):
+    for page in range(pages):
+        image = np.zeros((GPU_PAGE,GPU_PAGE),'uint8')
+        start = page*POSES_PER_SIDE**2
+        for pose_id, (path,index) in enumerate(poses[start:start+POSES_PER_SIDE**2],start):
+            geometry = pose_geometry(path,index)
+            airborne = path.endswith('/dive.md3') and 4 <= index <= 10
+            for variant in range(len(VARIANTS)):
+                _, x,y = gpu_cell(pose_id,variant)
+                image[y:y+SIZE,x:x+SIZE] = render(geometry,variant,airborne)
+        (dest/f'rs{page:02}.png').write_bytes(png(image))
+        print(f'{min((page+1)*POSES_PER_SIDE**2,len(poses))}/{len(poses)} poses',flush=True)
+    for stale in dest.glob('rs[0-9][0-9].png'):
+        if int(stale.stem[2:]) >= pages:
             stale.unlink()
-    tex = src/'TEXTURES'
-    tex.write_text(tex.read_text().split(MARKER)[0].rstrip()+'\n\n'+textures)
-    (src/'actors/rammeratlas.zs').write_text(script)
-    print(f'{len(cells)} masks, {len(atlas)} pages, {len(groups(defs))} sprite groups')
+    # Alpha 1/255 keeps a full-sized quad but is effectively invisible with
+    # material shaders disabled. No large colored carrier squares in fallback.
+    (dest/'rsbase.png').write_bytes(png(np.ones((SIZE,SIZE),'uint8')))
+    write_bindings(textures,script,gldefs)
+    print(f'{len(cells)} masks, {pages} pages of {GPU_PAGE}x{GPU_PAGE}, {len(groups(defs))} sprite groups')
+
+
+def bindings_only():
+    defs = (src/'MODELDEF').read_text()
+    cells, textures, script = bindings(defs)
+    _, _, gldefs, _, _ = gpu_bindings(cells,defs)
+    write_bindings(textures,script,gldefs)
 
 
 def check_atlas(archive):
@@ -189,13 +252,19 @@ def check_atlas(archive):
     actual = archive.read('TEXTURES').decode()
     assert actual[actual.index(MARKER):] == tex
     assert archive.read('actors/rammeratlas.zs').decode() == code
-    pages = math.ceil(len(cells)/COLS**2)
-    assert {n for n in archive.namelist() if re.fullmatch(r'graphics/taa/ra\d+\.png',n)} == {
-        f'graphics/taa/ra{page:02}.png' for page in range(pages)}
-    for page in range(pages):
-        raw = archive.read(f'graphics/taa/ra{page:02}.png')
+    assert not any(re.fullmatch(r'graphics/taa/ra\d+\.png',n) for n in archive.namelist())
+    poses, _, gl, _, _ = gpu_bindings(cells, defs)
+    actual_gl = archive.read('GLDEFS').decode()
+    assert actual_gl[actual_gl.index(SHADER_MARKER):] == gl
+    gpu_pages = math.ceil(len(poses)/POSES_PER_SIDE**2)
+    assert {n for n in archive.namelist() if re.fullmatch(r'graphics/taa/rs\d+\.png',n)} == {
+        f'graphics/taa/rs{page:02}.png' for page in range(gpu_pages)}
+    for page in range(gpu_pages):
+        raw = archive.read(f'graphics/taa/rs{page:02}.png')
         assert raw[:8] == b'\x89PNG\r\n\x1a\n'
-        assert struct.unpack_from('>IIBB',raw,16) == (PAGE, PAGE, 8, 6)
+        assert struct.unpack_from('>IIBB',raw,16) == (GPU_PAGE,GPU_PAGE,8,6)
+    assert struct.unpack_from('>IIBB',archive.read('graphics/taa/rsbase.png'),16) == (SIZE,SIZE,8,6)
+    assert 'shaders/rammershadow.fp' in archive.namelist()
     assert 'server int taa_rammer_shadow = 1;' in archive.read('CVARINFO').decode()
     assert 'actors/rammeratlas.zs' in archive.read('ZSCRIPT').decode()
     assert 'actors/atlasblend.zs' in archive.read('ZSCRIPT').decode()
@@ -205,4 +274,4 @@ def check_atlas(archive):
 
 
 if __name__ == '__main__':
-    bake()
+    bindings_only() if '--bindings-only' in sys.argv else bake()

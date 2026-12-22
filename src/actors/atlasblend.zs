@@ -14,6 +14,11 @@ class TAARammerBlendShade : TAAGroundShade
     int wantedA, wantedB;
     double wantedWeightA, wantedWeightB;
     int lastAtlasMode;
+    int shaderPoseID;
+    bool shaderConfigured;
+
+    virtual int ShaderPoseIndex() { return -1; }
+    virtual bool SelectShaderPage(int page) { return false; }
 
     virtual int AtlasDirections() { return 16; }
     virtual int AtlasElevations() { return 5; }
@@ -29,12 +34,14 @@ class TAARammerBlendShade : TAAGroundShade
     override void ResetAtlas(bool releasePeer)
     {
         slotValid = false;
+        SetShaderStyle(false);
         blendReady = false;
         blendWeight = 0;
         lockedDestination = -1;
         if (atlasPeer)
         {
             atlasPeer.alpha = 0;
+            atlasPeer.SetShaderStyle(false);
             atlasPeer.bInvisible = true;
             atlasPeer.slotValid = false;
             if (releasePeer)
@@ -257,15 +264,110 @@ class TAARammerBlendShade : TAAGroundShade
         }
     }
 
+    // UZDoom 5.0.3 interpolates Alpha and angles at render FPS when opted in.
+    // ChangeFlag keeps this experimental mode loadable on older GZDoom builds;
+    // these builds lack INTERPOLATEALPHA and only get tic-based fades.
+    void SetShaderStyle(bool enableShader)
+    {
+        if (shaderConfigured == enableShader) return;
+        shaderConfigured = enableShader;
+        bBright = enableShader;
+        bInterpolateAngles = enableShader;
+        A_ChangeFlag("INTERPOLATEALPHA",enableShader);
+        A_SetRenderStyle(alpha,enableShader ? STYLE_TranslucentStencil : STYLE_Translucent);
+        if (!enableShader) SetShade(0);
+    }
+
+    bool LoadShaderSlot(TAARammerBlendShade slot, int poseID)
+    {
+        if (!slot || poseID < 0 || !slot.SelectShaderPage(poseID/9)) return false;
+        slot.shaderPoseID = poseID;
+        slot.slotPose = master.sprite;
+        slot.slotFrame = master.frame;
+        slot.slotValid = true;
+        slot.SetShaderStyle(true);
+        return true;
+    }
+
+    bool AdvanceShaderPose(int poseID)
+    {
+        if (!blendReady)
+        {
+            if (!EnsurePeer() || !LoadShaderSlot(self,poseID)) return false;
+            atlasPeer.slotValid = false;
+            blendWeight = 0.;
+            lockedDestination = -1;
+            blendReady = true;
+            return true;
+        }
+        // Unlike the two-strongest path, both slots can independently render
+        // all four light samples. Reuse a slot only after it has spent a full
+        // tic at zero opacity, so native interpolation never shows a new pose
+        // with the alpha that belonged to the old one.
+        if (lockedDestination >= 0)
+        {
+            blendWeight = Approach(blendWeight,double(lockedDestination));
+            if (blendWeight == double(lockedDestination)) lockedDestination = -1;
+            return true;
+        }
+        bool peerActive = blendWeight >= 1.;
+        let active = peerActive ? atlasPeer : self;
+        if (active.shaderPoseID == poseID) return true;
+        let spare = peerActive ? self : atlasPeer;
+        if (!LoadShaderSlot(spare,poseID)) return false;
+        lockedDestination = peerActive ? 0 : 1;
+        blendWeight = Approach(blendWeight,double(lockedDestination));
+        return true;
+    }
+
+    void PlaceShaderSlot(TAARammerBlendShade slot, double width, double opacity,
+                         int heading, int reach, Vector3 placement, bool smoothMove)
+    {
+        if (!slot) return;
+        if (slot.slotValid)
+        {
+            // Fixed RGB contains only independent shadow parameters, not
+            // lighting. Fullbright keeps sector sprite color from changing it.
+            slot.SetShade(color((heading<<16)|(reach<<8)|(slot.shaderPoseID%9)));
+        }
+        slot.alpha = slot.slotValid ? opacity : 0.;
+        // UZDoom decides visibility from its interpolated alpha, not from
+        // current-tic alpha. Don't set INVISIBLE on a slot still fading out.
+        slot.bInvisible = !slot.slotValid;
+        double sizeNow = width*AtlasScale(80);
+        slot.scale = (sizeNow,sizeNow);
+        if (slot != self)
+        {
+            slot.angle = angle;
+            slot.pitch = pitch;
+            slot.roll = roll;
+            slot.SetOrigin(placement+(0,0,.025),smoothMove);
+        }
+    }
+
+    bool RenderShaderAtlas(double width, double strength, Vector3 placement, bool smoothMove)
+    {
+        int poseID = ShaderPoseIndex();
+        if (poseID < 0 || !AdvanceShaderPose(poseID)) return false;
+        double direction = (atan2(drift.y,drift.x)-master.angle)*256./360.;
+        int heading = (int(floor(direction+0.5))%256+256)%256;
+        int reach = int(clamp(drift.Length()/AtlasSlope(AtlasElevations()),0.,1.)*255.+0.5);
+        PlaceShaderSlot(self,width,MaskAlpha(strength,1.-blendWeight),heading,reach,placement,smoothMove);
+        PlaceShaderSlot(atlasPeer,width,MaskAlpha(strength,blendWeight),heading,reach,placement,smoothMove);
+        return true;
+    }
+
     override bool RenderAtlas(double width, double strength, Vector3 placement, bool smoothMove)
     {
-        PickTargets(drift);
         int mode = taa_rammer_shadow;
         if (lastAtlasMode != mode)
         {
             ResetAtlas(false);
             lastAtlasMode = mode;
         }
+
+        if (mode == 3) return RenderShaderAtlas(width,strength,placement,smoothMove);
+        PickTargets(drift);
 
         // Mode 2 is a diagnostic: same denser atlas, without interpolation.
         if (mode == 2)

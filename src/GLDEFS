@@ -201,3 +201,17 @@ material "models/rammer/hide.png"
  ao "materials/rammer/ao.png"
 }
 object RammerField { frame VXOR { light SinewFlight } }
+
+// Rammer GPU atlas (tools/rammer_shadows.py)
+material sprite U000A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs00.png" disablealphatest nomipmap }
+material sprite U001A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs01.png" disablealphatest nomipmap }
+material sprite U002A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs02.png" disablealphatest nomipmap }
+material sprite U003A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs03.png" disablealphatest nomipmap }
+material sprite U004A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs04.png" disablealphatest nomipmap }
+material sprite U005A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs05.png" disablealphatest nomipmap }
+material sprite U006A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs06.png" disablealphatest nomipmap }
+material sprite U007A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs07.png" disablealphatest nomipmap }
+material sprite U008A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs08.png" disablealphatest nomipmap }
+material sprite U009A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs09.png" disablealphatest nomipmap }
+material sprite U010A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs10.png" disablealphatest nomipmap }
+material sprite U011A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs11.png" disablealphatest nomipmap }

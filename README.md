@@ -117,15 +117,19 @@ To A/B test in the **fourth shadow-lab bay**, use the same frozen Rammer, viewin
 taa_rammer_shadow 0
 taa_rammer_shadow 1
 taa_rammer_shadow 2
+taa_rammer_shadow 3
 ```
 
 - **0:** original three displaced animated bands.
 - **1:** denser directional atlas with two-sprite interpolation (default).
 - **2:** same denser atlas, nearest mask only, to distinguish the benefit of interpolation from the benefit of more samples.
+- **3:** experimental GPU four-mask interpolation (OpenGL/Vulkan hardware renderer with custom material shaders enabled). The frozen pose normally uses one visible sprite; the second is only visible during animation crossfades.
 
-The 8,748 64-pixel masks occupy 35 packed PNG pages; decoded RGBA tile data alone is about 137 MiB, before engine caching or mipmaps. The Rammer atlas class remains in the map precache list so `gl_precache 1` may front-load the masks. Compare cold launches with the same precache settings as well as warmed frame times. The 2-sprite limit is an approximation to full four-mask bilinear interpolation: some silhouette ghosting or residual steps may remain, especially during fast pose changes or strong shifts in light. A shader-based interpolation is a separate future experiment. These floor sprites still cannot wrap onto walls or clip correctly across ledges. Other creatures and medium/far LODs are unchanged.
+Mode 3 uses a fullbright translucent stencil carrier for each pose page. The shader receives the independent light direction and slope encoded as 8-bit values and samples all four adjacent masks at their original world scales, with explicit bilinear texture filtering and mild contrast recovery. It continuously blends angle and elevation without choosing and discarding the two weaker neighbors. The shader uses the same staggered lamp sampler, the same airborne placement, and the same LODs as before. In UZDoom 5.0.3 the carrier also enables native interpolated alpha and angles: each 2-tic pose handoff is drawn smoothly between simulation tics. The previous slot remains valid through its final zero-opacity tic. Future light-direction targets still update at 35 Hz (not at display refresh), so this is not fully sub-tic light motion. GZDoom 4.14 lacks interpolated alpha, but it can run the four-mask shader with tic-based pose fades.
 
-The PNG atlases and frame definitions are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` and, for Rammer changes, `python3 tools/rammer_shadows.py` with NumPy, SciPy and Pillow installed, then build normally. The regular build and checks need none of these packages.
+The 8,748 64-pixel masks have been repacked into twelve 1728×1728 PNG pages (about 5 MB compressed). All original sprite bindings and GPU material layers reference the same pages, and the mask pixels are identical to the previous atlas. Decoded RGBA mask data is about 137 MiB; separately cached composite sprite textures and GPU page textures can still increase working memory. The Rammer atlas class remains in the map precache list so `gl_precache 1` may front-load the masks. Compare cold launches with the same precache settings as well as warmed frame times: mode 3 has fewer visible draws in a held pose but up to sixteen texel fetches per shaded pixel, and may be more GPU-intensive up close. Mode 1 deliberately stays the default until testing on actual UZDoom hardware confirms the look and performance. With shaders unsupported or disabled, choose mode 1 instead. These floor sprites still cannot wrap onto walls or clip correctly across ledges. Other creatures and medium/far LODs are unchanged.
+
+The PNG atlases, material definitions and frame bindings are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` and, for Rammer changes, `python3 tools/rammer_shadows.py` with NumPy, SciPy and Pillow installed, then build normally. `python3 tools/rammer_shadows.py --bindings-only` regenerates definitions from the current MODELDEF and already-baked pose pages (only when the pose ordering and geometry are unchanged). The regular build and checks need none of these packages.
 
 ## Editing
 

@@ -170,7 +170,7 @@ class TAAGroundShade : TAAShadowBand
         double fade = clamp((FadeEnd-rangeNow)/(FadeEnd-FadeStart),0.0,1.0);
         bool needBands = detail > 0;
         bool needBlob = bodyShade && detail < 1;
-        bool atlasNow = rammerShade && (taa_rammer_shadow == 1 || taa_rammer_shadow == 2);
+        bool atlasNow = rammerShade && (taa_rammer_shadow >= 1 && taa_rammer_shadow <= 3);
         bool modeChanged = usingAtlas != atlasNow;
         bool needLayers = needBands && !atlasNow;
         if (modeChanged)
