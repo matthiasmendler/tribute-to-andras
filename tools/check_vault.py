@@ -81,9 +81,9 @@ def check_vault(wad):
                 if abs(dest-z)<=24: todo.append((*key,dest))
     # The optional laboratory must be reachable before any shutter opens.
     lab=[p for p in records['thing'] if 30201<=p['type']<=30206]
-    assert len(lab)==14
+    assert len(lab)==16
     from math import cos,sin,tau
-    for cy,figures,paths in [(-128,[1],[0]),(-138,[2,3],[1]),(-148,[1,2,3,4,5],[2,3]),(-158,[5],[4])]:
+    for cy,figures,paths in [(-128,[1],[0]),(-138,[2,3],[1]),(-148,[1,2,3,4,5],[2,3]),(-158,[5],[4]),(-168,[4],[4])]:
         bay=[p for p in lab if abs(p['y']/128-cy)<3]
         assert sorted(p['type']-30200 for p in bay if p['type']!=30206)==figures
         lamps=[p for p in bay if p['type']==30206]

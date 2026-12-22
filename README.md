@@ -93,7 +93,7 @@ Shadow distance follows the nearest player pawn in 3D, shared in co-op. Threshol
 
 | Range | Shadow | Lighting checks |
 | --- | --- | --- |
-| 0–512 | Rammer directional atlas, other monsters three animated layers | Up to two visibility traces every 3 tics |
+| 0–512 | Rammer/Prism directional atlas (selected by mode), other monsters three animated layers | Up to two visibility traces every 3 tics |
 | 512–640 | Blend to a soft oval | Same as close range |
 | 640–1152 | Static oval centered under the body | None |
 | 1152–1408 | Centered oval fades out | None |
@@ -127,9 +127,31 @@ taa_rammer_shadow 3
 
 Mode 3 uses a fullbright translucent stencil carrier for each pose page. The shader receives the independent light direction and slope encoded as 8-bit values and samples all four adjacent masks at their original world scales, with explicit bilinear texture filtering and mild contrast recovery. It continuously blends angle and elevation without choosing and discarding the two weaker neighbors. The shader uses the same staggered lamp sampler, the same airborne placement, and the same LODs as before. In UZDoom 5.0.3 the carrier also enables native interpolated alpha and angles: each 2-tic pose handoff is drawn smoothly between simulation tics. The previous slot remains valid through its final zero-opacity tic. Future light-direction targets still update at 35 Hz (not at display refresh), so this is not fully sub-tic light motion. GZDoom 4.14 lacks interpolated alpha, but it can run the four-mask shader with tic-based pose fades.
 
-The 8,748 64-pixel masks have been repacked into twelve 1728×1728 PNG pages (about 5 MB compressed). All original sprite bindings and GPU material layers reference the same pages, and the mask pixels are identical to the previous atlas. Decoded RGBA mask data is about 137 MiB; separately cached composite sprite textures and GPU page textures can still increase working memory. The Rammer atlas class remains in the map precache list so `gl_precache 1` may front-load the masks. Compare cold launches with the same precache settings as well as warmed frame times: mode 3 has fewer visible draws in a held pose but up to sixteen texel fetches per shaded pixel, and may be more GPU-intensive up close. Mode 1 deliberately stays the default until testing on actual UZDoom hardware confirms the look and performance. With shaders unsupported or disabled, choose mode 1 instead. These floor sprites still cannot wrap onto walls or clip correctly across ledges. Other creatures and medium/far LODs are unchanged.
+The 8,748 64-pixel masks have been repacked into twelve 1728×1728 PNG pages (about 5 MB compressed). All original sprite bindings and GPU material layers reference the same pages, and the mask pixels are identical to the previous atlas. Decoded RGBA mask data is about 137 MiB; separately cached composite sprite textures and GPU page textures can still increase working memory. The Rammer atlas class remains in the map precache list so `gl_precache 1` may front-load the masks. Compare cold launches with the same precache settings as well as warmed frame times: mode 3 has fewer visible draws in a held pose but up to sixteen texel fetches per shaded pixel, and may be more GPU-intensive up close. Mode 1 deliberately stays the default until testing on actual UZDoom hardware confirms the look and performance. With shaders unsupported or disabled, choose mode 1 instead. These floor sprites still cannot wrap onto walls or clip correctly across ledges. Other creatures and medium/far LODs are unchanged except for the independent Prism experiment described below.
 
-The PNG atlases, material definitions and frame bindings are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` and, for Rammer changes, `python3 tools/rammer_shadows.py` with NumPy, SciPy and Pillow installed, then build normally. `python3 tools/rammer_shadows.py --bindings-only` regenerates definitions from the current MODELDEF and already-baked pose pages (only when the pose ordering and geometry are unchanged). The regular build and checks need none of these packages.
+### Prism directional shadow comparison
+
+The Prism (including the frozen LabPrism) now uses the same four-sample GPU material, with the same sixteen azimuths, five ray slopes, overhead mask, density correction and pose crossfade as the Rammer. Its 75 unique MD3 poses cover idle, walking, punch, casting (including the separate locked charge pose) and death. Each has 81 projected masks, for 6,075 masks in nine packed pages (about 3.3 MB compressed). The original three-band shadow and both sprite-atlas comparison modes use those same pixels. The two monsters have independent mode settings; the Prism uses mode 3 by default, while the Rammer default stays 1.
+
+The **fifth shadow-lab bay**, south of the isolated Rammer, holds a single Prism with exactly the same ten-second moving lamp cycle and room dimensions as bay four. Press Use to change between idle and held casting. Switch live:
+
+```
+taa_prism_shadow 0  // original three-band approximation
+taa_prism_shadow 1  // two strongest directional masks
+taa_prism_shadow 2  // nearest mask only
+taa_prism_shadow 3  // full four-mask shader (default)
+```
+
+This isolates silhouette interpolation from animation timing. The shader blends alpha masks rather than reconstructing continuous geometry: articulated limbs may still appear to morph or ghost between samples. A higher angular sampling rate or a geometry-aware morph would be a separate experiment. The additional atlas contains about 95 MiB of decoded tile data before page padding, sprite caching and mipmaps. Both atlas classes are in the precache list; with `gl_precache 1`, first-launch loading and VRAM use can increase. Other LOD thresholds are unchanged.
+
+The PNG atlases, material definitions and frame bindings are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` and the relevant directional baker with NumPy, SciPy and Pillow installed:
+
+```
+python3 tools/rammer_shadows.py           # Rammer
+python3 tools/rammer_shadows.py --prism   # Prism
+```
+
+`--bindings-only` regenerates definitions from the current MODELDEF and already-baked pose pages (only when the pose ordering and geometry are unchanged). The regular build and checks need none of these packages.
 
 ## Editing
 

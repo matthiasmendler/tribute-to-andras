@@ -215,3 +215,14 @@ material sprite U008A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas
 material sprite U009A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs09.png" disablealphatest nomipmap }
 material sprite U010A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs10.png" disablealphatest nomipmap }
 material sprite U011A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/rs11.png" disablealphatest nomipmap }
+
+// Prism GPU atlas (tools/rammer_shadows.py)
+material sprite J000A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps00.png" disablealphatest nomipmap }
+material sprite J001A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps01.png" disablealphatest nomipmap }
+material sprite J002A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps02.png" disablealphatest nomipmap }
+material sprite J003A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps03.png" disablealphatest nomipmap }
+material sprite J004A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps04.png" disablealphatest nomipmap }
+material sprite J005A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps05.png" disablealphatest nomipmap }
+material sprite J006A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps06.png" disablealphatest nomipmap }
+material sprite J007A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps07.png" disablealphatest nomipmap }
+material sprite J008A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/ps08.png" disablealphatest nomipmap }

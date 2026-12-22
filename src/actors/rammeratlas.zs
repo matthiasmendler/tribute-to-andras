@@ -1,6 +1,10 @@
 // Directional Rammer atlas (tools/rammer_shadows.py)
 class TAARammerAtlasShade : TAARammerBlendShade
 {
+    override int AtlasMode() { return taa_rammer_shadow; }
+    override class<Actor> AtlasPeerClass() { return "TAARammerAtlasShade"; }
+
+
     override double AtlasScale(int variant)
     {
         if (variant <= 0) return 1.65;

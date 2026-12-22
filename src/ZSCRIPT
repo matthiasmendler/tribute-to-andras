@@ -11,3 +11,5 @@ version "4.10"
 #include "actors/shadows.zs"
 #include "actors/atlasblend.zs"
 #include "actors/rammeratlas.zs"
+
+#include "actors/prismatlas.zs"

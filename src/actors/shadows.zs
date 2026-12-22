@@ -37,7 +37,7 @@ class TAAGroundShade : TAAShadowBand
     const FadeStart = 1152.0;
     const FadeEnd = 1408.0;
     bool bodyShade, detailed;
-    bool rammerShade, usingAtlas;
+    bool usingAtlas;
     bool atlasPeerOnly;
     TAAGroundShade atlasPeerOwner;
     int atlasVariant;
@@ -116,8 +116,9 @@ class TAAGroundShade : TAAShadowBand
         upper = null;
     }
 
-    // The Rammer subclass owns the generated atlas states. Other monsters,
-    // blobs and fragments never inherit that large extra sprite table.
+    // Directional subclasses own their generated atlas states; ordinary
+    // shadows, blobs and fragments do not inherit either large sprite table.
+    virtual int AtlasMode() { return 0; }
     virtual double AtlasScale(int variant) { return 1.0; }
     virtual bool SelectAtlas(int variant) { return false; }
 
@@ -148,7 +149,7 @@ class TAAGroundShade : TAAShadowBand
     {
         Super.Tick();
         if (!master) return;
-        // The second Rammer sprite shares the generated state table but
+        // The second atlas sprite shares the generated state table but
         // has no light sampling, distance checks, or shadow-controller AI.
         if (atlasPeerOnly)
         {
@@ -170,7 +171,8 @@ class TAAGroundShade : TAAShadowBand
         double fade = clamp((FadeEnd-rangeNow)/(FadeEnd-FadeStart),0.0,1.0);
         bool needBands = detail > 0;
         bool needBlob = bodyShade && detail < 1;
-        bool atlasNow = rammerShade && (taa_rammer_shadow >= 1 && taa_rammer_shadow <= 3);
+        int shadowMode = AtlasMode();
+        bool atlasNow = shadowMode >= 1 && shadowMode <= 3;
         bool modeChanged = usingAtlas != atlasNow;
         bool needLayers = needBands && !atlasNow;
         if (modeChanged)
@@ -326,11 +328,11 @@ class TAAShadowHandler : EventHandler
         if (!TAAShadowFrames.Supports(kind)) return;
         class<Actor> shadeClass = "TAAGroundShade";
         if (kind == 'TAARammer') shadeClass = "TAARammerAtlasShade";
+        else if (kind == 'TAAPrism') shadeClass = "TAAPrismAtlasShade";
         let shade = TAAGroundShade(Actor.Spawn(shadeClass,body.pos));
         if (!shade) return;
         shade.master = body;
         shade.phase = serial++ % 36;
-        shade.rammerShade = kind == 'TAARammer';
         shade.bodyShade = kind == 'TAASwarmer' || kind == 'TAARioter' ||
             kind == 'TAASorcerer' || kind == 'TAAPrism' || kind == 'TAARammer';
     }

@@ -1,3 +1,6 @@
 // Server-side so shadow controller spawn choices agree in co-op.
-// 0: layered, 1: blended directional Rammer atlas, 2: nearest-mask diagnostic, 3: GPU four-mask blend.
+// 0: layered, 1: blended directional atlas, 2: nearest-mask diagnostic, 3: GPU four-mask blend.
 server int taa_rammer_shadow = 1;
+
+// Independent Prism experiment; same modes as Rammer, GPU by default.
+server int taa_prism_shadow = 3;

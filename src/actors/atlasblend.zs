@@ -1,4 +1,4 @@
-// The dense Rammer atlas uses two reusable actors, not one actor per mask.
+// The dense directional atlas uses two reusable actors, not one actor per mask.
 // In a stable pose we blend the strongest two of four bilinear samples.
 // When either sample changes, retire it at zero opacity before replacing it.
 class TAARammerBlendShade : TAAGroundShade
@@ -16,6 +16,8 @@ class TAARammerBlendShade : TAAGroundShade
     int lastAtlasMode;
     int shaderPoseID;
     bool shaderConfigured;
+
+    virtual class<Actor> AtlasPeerClass() { return null; }
 
     virtual int ShaderPoseIndex() { return -1; }
     virtual bool SelectShaderPage(int page) { return false; }
@@ -120,7 +122,7 @@ class TAARammerBlendShade : TAAGroundShade
     bool EnsurePeer()
     {
         if (atlasPeer) return true;
-        atlasPeer = TAARammerBlendShade(Actor.Spawn("TAARammerAtlasShade",pos));
+        atlasPeer = TAARammerBlendShade(Actor.Spawn(AtlasPeerClass(),pos));
         if (!atlasPeer) return false;
         atlasPeer.master = master;
         atlasPeer.atlasPeerOnly = true;
@@ -359,7 +361,7 @@ class TAARammerBlendShade : TAAGroundShade
 
     override bool RenderAtlas(double width, double strength, Vector3 placement, bool smoothMove)
     {
-        int mode = taa_rammer_shadow;
+        int mode = AtlasMode();
         if (lastAtlasMode != mode)
         {
             ResetAtlas(false);
