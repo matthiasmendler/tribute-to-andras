@@ -53,5 +53,7 @@ vec4 ProcessTexel()
     // Modest edge contrast recovery compensates for the softness of mixing
     // silhouettes, without pushing the core beyond the original mask values.
     a = mix(a,0.9*smoothstep(0.0,0.9,a),0.18);
+    // Increase shadow density without clipping the core or the penumbra.
+    a += 0.40*a*(1.0-a);
     return vec4(0.0,0.0,0.0,a);
 }
