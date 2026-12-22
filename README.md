@@ -107,19 +107,23 @@ For a comparison, start a fresh TESTMAP on each branch. Watch a monster moving p
 
 ### Rammer directional shadow experiment
 
-The default close-range Rammer/LabRammer shadow is now one floor sprite, a union of the actual animated MD3 triangle projections. All 108 distinct poses have 25 masks: directly overhead, plus eight directions at each of three light elevations. The masks have prefiltered edges and baked foot-contact darkness. The charged rush/dive aliases share the same textures. The atlas picks the strongest unobstructed tracked lamp with hysteresis at lamp and direction changes; it samples at the same staggered cadence as the old method. The shape updates with the animation frame. A bounded offset follows the airborne dive. With no lamp it uses the overhead mask.
+The default close-range Rammer/LabRammer shadow uses at most two reusable floor sprites, with masks projected from the actual animated MD3 triangles. All 108 distinct poses have 81 masks: directly overhead, plus sixteen directions (22.5-degree steps) at each of five ray slopes. The charged rush/dive aliases share the same textures. The same staggered dominant-lamp visibility sampler feeds both sprites; the second sprite has no independent lighting or LOD logic.
 
-To A/B test in the **fourth shadow-lab bay**, use the same frozen Rammer, viewing position and full 10-second lamp cycle. Press Use to hold the windup pose, then enter either console command (changes live):
+The continuous cast vector selects the two strongest of four neighboring angle/elevation samples and normalizes their weights. The two sprites track those weights during steady motion. When a different mask or pose is needed, the less visible slot fades to zero before it is reused; a full pose handoff takes two tics (up to three including slot retirement). In a fast animation the committed handoff finishes, then catches up to the latest pose rather than repeatedly restarting. Alpha compensation reduces darkening/brightening pulses where masks overlap. A bounded airborne offset still follows the diving Rammer. With no lamp it uses the overhead mask.
+
+To A/B test in the **fourth shadow-lab bay**, use the same frozen Rammer, viewing position and full 10-second lamp cycle. Press Use to hold the windup pose, then enter one of the console commands (changes live):
 
 ```
 taa_rammer_shadow 0
 taa_rammer_shadow 1
+taa_rammer_shadow 2
 ```
 
 - **0:** original three displaced animated bands.
-- **1:** single directional atlas (default). Other creatures and the medium/far LODs are identical in the two modes.
+- **1:** denser directional atlas with two-sprite interpolation (default).
+- **2:** same denser atlas, nearest mask only, to distinguish the benefit of interpolation from the benefit of more samples.
 
-The 64-pixel masks are packed into eleven PNG pages (about 1.7 MB on disk). They may require substantially more decoded texture/cache memory. The Rammer atlas class is explicitly included in the existing map precache list so `gl_precache 1` can front-load the masks. Compare cold launches with the same precache settings as well as warmed frame times: less close-range sprite work does not guarantee fewer texture-upload hitches. Light-direction steps may be visible, especially at grazing angles. The projection is directional rather than a mathematically exact point-source shadow and still does not clip correctly across walls/ledges. Wall projections and the other monsters' directional atlases are not part of this experiment.
+The 8,748 64-pixel masks occupy 35 packed PNG pages; decoded RGBA tile data alone is about 137 MiB, before engine caching or mipmaps. The Rammer atlas class remains in the map precache list so `gl_precache 1` may front-load the masks. Compare cold launches with the same precache settings as well as warmed frame times. The 2-sprite limit is an approximation to full four-mask bilinear interpolation: some silhouette ghosting or residual steps may remain, especially during fast pose changes or strong shifts in light. A shader-based interpolation is a separate future experiment. These floor sprites still cannot wrap onto walls or clip correctly across ledges. Other creatures and medium/far LODs are unchanged.
 
 The PNG atlases and frame definitions are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` and, for Rammer changes, `python3 tools/rammer_shadows.py` with NumPy, SciPy and Pillow installed, then build normally. The regular build and checks need none of these packages.
 

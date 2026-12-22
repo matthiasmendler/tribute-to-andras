@@ -12,11 +12,13 @@ MARKER = '// Directional Rammer atlas (tools/rammer_shadows.py)'
 SIZE = 64
 COLS = 16
 PAGE = SIZE * COLS
-# A separate overhead tile plus eight azimuths for each of three ray slopes.
+# A separate overhead tile plus sixteen azimuths for each of five ray slopes.
 # Scale is map units / pixel; the wider casts need a larger world-space tile.
-TIERS = ((0.0, 1.65), (0.18, 1.9), (0.43, 2.45), (0.90, 3.5))
-VARIANTS = ((0, 0),) + tuple((tier, direction) for tier in range(1, 4)
-                            for direction in range(8))
+DIRECTIONS = 16
+TIERS = ((0.0, 1.65), (0.12, 1.85), (0.28, 2.15), (0.45, 2.5),
+         (0.68, 3.0), (0.90, 3.5))
+VARIANTS = ((0, 0),) + tuple((tier, direction) for tier in range(1, len(TIERS))
+                            for direction in range(DIRECTIONS))
 
 
 def groups(defs):
@@ -25,7 +27,9 @@ def groups(defs):
 
 
 def sprite_code(group, variant):
-    return f'Q{group * len(VARIANTS) + variant:03}'
+    number = group * len(VARIANTS) + variant
+    assert number < 1000, 'Directional atlas sprite-name namespace exhausted'
+    return f'Q{number:03}'
 
 
 def pose_geometry(path, index):
@@ -42,7 +46,7 @@ def render(geometry, variant, airborne):
 
     tier, direction = VARIANTS[variant]
     cast, units = TIERS[tier]
-    heading = math.tau * direction / 8
+    heading = math.tau * direction / DIRECTIONS
     dx, dy = cast * math.cos(heading), cast * math.sin(heading)
     high = SIZE * 2
     canvas = Image.new('L', (high, high))
@@ -120,15 +124,18 @@ def bindings(defs):
                                 f'Patch "graphics/taa/ra{page:02}.png", {-x}, {-y} }}')
         cases.extend(('            }', '        }'))
     script = MARKER + '''
-class TAARammerAtlasShade : TAAGroundShade
+class TAARammerAtlasShade : TAARammerBlendShade
 {
     override double AtlasScale(int variant)
     {
-        if (variant == 0) return 1.65;
-        if (variant <= 8) return 1.9;
-        if (variant <= 16) return 2.45;
-        return 3.5;
-    }
+''' + '\n'.join(f'        if (variant <= {tier*DIRECTIONS}) return {units};' for tier, (_, units) in enumerate(TIERS[:-1])) + f'\n        return {TIERS[-1][1]};\n' + '''    }
+
+    override int AtlasDirections() { return ''' + str(DIRECTIONS) + '''; }
+    override int AtlasElevations() { return ''' + str(len(TIERS)-1) + '''; }
+
+    override double AtlasSlope(int tier)
+    {
+''' + '\n'.join(f'        if (tier == {tier}) return {slope};' for tier, (slope, _) in enumerate(TIERS[:-1])) + f'\n        return {TIERS[-1][0]};\n' + '''    }
 
     override bool SelectAtlas(int variant)
     {
@@ -191,6 +198,9 @@ def check_atlas(archive):
         assert struct.unpack_from('>IIBB',raw,16) == (PAGE, PAGE, 8, 6)
     assert 'server int taa_rammer_shadow = 1;' in archive.read('CVARINFO').decode()
     assert 'actors/rammeratlas.zs' in archive.read('ZSCRIPT').decode()
+    assert 'actors/atlasblend.zs' in archive.read('ZSCRIPT').decode()
+    unique_poses = {pose for frames in groups(defs).values() for pose in frames.values()}
+    assert len(VARIANTS) == 81 and len(cells) == len(unique_poses)*len(VARIANTS)
     assert '"TAARammerAtlasShade"' in archive.read('MAPINFO').decode()
 
 
