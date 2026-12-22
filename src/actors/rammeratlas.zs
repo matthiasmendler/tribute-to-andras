@@ -1,0 +1,560 @@
+// Directional Rammer atlas (tools/rammer_shadows.py)
+class TAARammerAtlasShade : TAAGroundShade
+{
+    override double AtlasScale(int variant)
+    {
+        if (variant == 0) return 1.65;
+        if (variant <= 8) return 1.9;
+        if (variant <= 16) return 2.45;
+        return 3.5;
+    }
+
+    override bool SelectAtlas(int variant)
+    {
+        if (master.sprite == GetSpriteIndex('S3DI')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ000");
+                case 1: return SetStateLabel("AtlasQ001");
+                case 2: return SetStateLabel("AtlasQ002");
+                case 3: return SetStateLabel("AtlasQ003");
+                case 4: return SetStateLabel("AtlasQ004");
+                case 5: return SetStateLabel("AtlasQ005");
+                case 6: return SetStateLabel("AtlasQ006");
+                case 7: return SetStateLabel("AtlasQ007");
+                case 8: return SetStateLabel("AtlasQ008");
+                case 9: return SetStateLabel("AtlasQ009");
+                case 10: return SetStateLabel("AtlasQ010");
+                case 11: return SetStateLabel("AtlasQ011");
+                case 12: return SetStateLabel("AtlasQ012");
+                case 13: return SetStateLabel("AtlasQ013");
+                case 14: return SetStateLabel("AtlasQ014");
+                case 15: return SetStateLabel("AtlasQ015");
+                case 16: return SetStateLabel("AtlasQ016");
+                case 17: return SetStateLabel("AtlasQ017");
+                case 18: return SetStateLabel("AtlasQ018");
+                case 19: return SetStateLabel("AtlasQ019");
+                case 20: return SetStateLabel("AtlasQ020");
+                case 21: return SetStateLabel("AtlasQ021");
+                case 22: return SetStateLabel("AtlasQ022");
+                case 23: return SetStateLabel("AtlasQ023");
+                case 24: return SetStateLabel("AtlasQ024");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('S3DA')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ025");
+                case 1: return SetStateLabel("AtlasQ026");
+                case 2: return SetStateLabel("AtlasQ027");
+                case 3: return SetStateLabel("AtlasQ028");
+                case 4: return SetStateLabel("AtlasQ029");
+                case 5: return SetStateLabel("AtlasQ030");
+                case 6: return SetStateLabel("AtlasQ031");
+                case 7: return SetStateLabel("AtlasQ032");
+                case 8: return SetStateLabel("AtlasQ033");
+                case 9: return SetStateLabel("AtlasQ034");
+                case 10: return SetStateLabel("AtlasQ035");
+                case 11: return SetStateLabel("AtlasQ036");
+                case 12: return SetStateLabel("AtlasQ037");
+                case 13: return SetStateLabel("AtlasQ038");
+                case 14: return SetStateLabel("AtlasQ039");
+                case 15: return SetStateLabel("AtlasQ040");
+                case 16: return SetStateLabel("AtlasQ041");
+                case 17: return SetStateLabel("AtlasQ042");
+                case 18: return SetStateLabel("AtlasQ043");
+                case 19: return SetStateLabel("AtlasQ044");
+                case 20: return SetStateLabel("AtlasQ045");
+                case 21: return SetStateLabel("AtlasQ046");
+                case 22: return SetStateLabel("AtlasQ047");
+                case 23: return SetStateLabel("AtlasQ048");
+                case 24: return SetStateLabel("AtlasQ049");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('S3DP')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ050");
+                case 1: return SetStateLabel("AtlasQ051");
+                case 2: return SetStateLabel("AtlasQ052");
+                case 3: return SetStateLabel("AtlasQ053");
+                case 4: return SetStateLabel("AtlasQ054");
+                case 5: return SetStateLabel("AtlasQ055");
+                case 6: return SetStateLabel("AtlasQ056");
+                case 7: return SetStateLabel("AtlasQ057");
+                case 8: return SetStateLabel("AtlasQ058");
+                case 9: return SetStateLabel("AtlasQ059");
+                case 10: return SetStateLabel("AtlasQ060");
+                case 11: return SetStateLabel("AtlasQ061");
+                case 12: return SetStateLabel("AtlasQ062");
+                case 13: return SetStateLabel("AtlasQ063");
+                case 14: return SetStateLabel("AtlasQ064");
+                case 15: return SetStateLabel("AtlasQ065");
+                case 16: return SetStateLabel("AtlasQ066");
+                case 17: return SetStateLabel("AtlasQ067");
+                case 18: return SetStateLabel("AtlasQ068");
+                case 19: return SetStateLabel("AtlasQ069");
+                case 20: return SetStateLabel("AtlasQ070");
+                case 21: return SetStateLabel("AtlasQ071");
+                case 22: return SetStateLabel("AtlasQ072");
+                case 23: return SetStateLabel("AtlasQ073");
+                case 24: return SetStateLabel("AtlasQ074");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('S3DD')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ075");
+                case 1: return SetStateLabel("AtlasQ076");
+                case 2: return SetStateLabel("AtlasQ077");
+                case 3: return SetStateLabel("AtlasQ078");
+                case 4: return SetStateLabel("AtlasQ079");
+                case 5: return SetStateLabel("AtlasQ080");
+                case 6: return SetStateLabel("AtlasQ081");
+                case 7: return SetStateLabel("AtlasQ082");
+                case 8: return SetStateLabel("AtlasQ083");
+                case 9: return SetStateLabel("AtlasQ084");
+                case 10: return SetStateLabel("AtlasQ085");
+                case 11: return SetStateLabel("AtlasQ086");
+                case 12: return SetStateLabel("AtlasQ087");
+                case 13: return SetStateLabel("AtlasQ088");
+                case 14: return SetStateLabel("AtlasQ089");
+                case 15: return SetStateLabel("AtlasQ090");
+                case 16: return SetStateLabel("AtlasQ091");
+                case 17: return SetStateLabel("AtlasQ092");
+                case 18: return SetStateLabel("AtlasQ093");
+                case 19: return SetStateLabel("AtlasQ094");
+                case 20: return SetStateLabel("AtlasQ095");
+                case 21: return SetStateLabel("AtlasQ096");
+                case 22: return SetStateLabel("AtlasQ097");
+                case 23: return SetStateLabel("AtlasQ098");
+                case 24: return SetStateLabel("AtlasQ099");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RAML')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ100");
+                case 1: return SetStateLabel("AtlasQ101");
+                case 2: return SetStateLabel("AtlasQ102");
+                case 3: return SetStateLabel("AtlasQ103");
+                case 4: return SetStateLabel("AtlasQ104");
+                case 5: return SetStateLabel("AtlasQ105");
+                case 6: return SetStateLabel("AtlasQ106");
+                case 7: return SetStateLabel("AtlasQ107");
+                case 8: return SetStateLabel("AtlasQ108");
+                case 9: return SetStateLabel("AtlasQ109");
+                case 10: return SetStateLabel("AtlasQ110");
+                case 11: return SetStateLabel("AtlasQ111");
+                case 12: return SetStateLabel("AtlasQ112");
+                case 13: return SetStateLabel("AtlasQ113");
+                case 14: return SetStateLabel("AtlasQ114");
+                case 15: return SetStateLabel("AtlasQ115");
+                case 16: return SetStateLabel("AtlasQ116");
+                case 17: return SetStateLabel("AtlasQ117");
+                case 18: return SetStateLabel("AtlasQ118");
+                case 19: return SetStateLabel("AtlasQ119");
+                case 20: return SetStateLabel("AtlasQ120");
+                case 21: return SetStateLabel("AtlasQ121");
+                case 22: return SetStateLabel("AtlasQ122");
+                case 23: return SetStateLabel("AtlasQ123");
+                case 24: return SetStateLabel("AtlasQ124");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RAMR') || master.sprite == GetSpriteIndex('RAMV')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ125");
+                case 1: return SetStateLabel("AtlasQ126");
+                case 2: return SetStateLabel("AtlasQ127");
+                case 3: return SetStateLabel("AtlasQ128");
+                case 4: return SetStateLabel("AtlasQ129");
+                case 5: return SetStateLabel("AtlasQ130");
+                case 6: return SetStateLabel("AtlasQ131");
+                case 7: return SetStateLabel("AtlasQ132");
+                case 8: return SetStateLabel("AtlasQ133");
+                case 9: return SetStateLabel("AtlasQ134");
+                case 10: return SetStateLabel("AtlasQ135");
+                case 11: return SetStateLabel("AtlasQ136");
+                case 12: return SetStateLabel("AtlasQ137");
+                case 13: return SetStateLabel("AtlasQ138");
+                case 14: return SetStateLabel("AtlasQ139");
+                case 15: return SetStateLabel("AtlasQ140");
+                case 16: return SetStateLabel("AtlasQ141");
+                case 17: return SetStateLabel("AtlasQ142");
+                case 18: return SetStateLabel("AtlasQ143");
+                case 19: return SetStateLabel("AtlasQ144");
+                case 20: return SetStateLabel("AtlasQ145");
+                case 21: return SetStateLabel("AtlasQ146");
+                case 22: return SetStateLabel("AtlasQ147");
+                case 23: return SetStateLabel("AtlasQ148");
+                case 24: return SetStateLabel("AtlasQ149");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RMWA')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ150");
+                case 1: return SetStateLabel("AtlasQ151");
+                case 2: return SetStateLabel("AtlasQ152");
+                case 3: return SetStateLabel("AtlasQ153");
+                case 4: return SetStateLabel("AtlasQ154");
+                case 5: return SetStateLabel("AtlasQ155");
+                case 6: return SetStateLabel("AtlasQ156");
+                case 7: return SetStateLabel("AtlasQ157");
+                case 8: return SetStateLabel("AtlasQ158");
+                case 9: return SetStateLabel("AtlasQ159");
+                case 10: return SetStateLabel("AtlasQ160");
+                case 11: return SetStateLabel("AtlasQ161");
+                case 12: return SetStateLabel("AtlasQ162");
+                case 13: return SetStateLabel("AtlasQ163");
+                case 14: return SetStateLabel("AtlasQ164");
+                case 15: return SetStateLabel("AtlasQ165");
+                case 16: return SetStateLabel("AtlasQ166");
+                case 17: return SetStateLabel("AtlasQ167");
+                case 18: return SetStateLabel("AtlasQ168");
+                case 19: return SetStateLabel("AtlasQ169");
+                case 20: return SetStateLabel("AtlasQ170");
+                case 21: return SetStateLabel("AtlasQ171");
+                case 22: return SetStateLabel("AtlasQ172");
+                case 23: return SetStateLabel("AtlasQ173");
+                case 24: return SetStateLabel("AtlasQ174");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RMWB')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ175");
+                case 1: return SetStateLabel("AtlasQ176");
+                case 2: return SetStateLabel("AtlasQ177");
+                case 3: return SetStateLabel("AtlasQ178");
+                case 4: return SetStateLabel("AtlasQ179");
+                case 5: return SetStateLabel("AtlasQ180");
+                case 6: return SetStateLabel("AtlasQ181");
+                case 7: return SetStateLabel("AtlasQ182");
+                case 8: return SetStateLabel("AtlasQ183");
+                case 9: return SetStateLabel("AtlasQ184");
+                case 10: return SetStateLabel("AtlasQ185");
+                case 11: return SetStateLabel("AtlasQ186");
+                case 12: return SetStateLabel("AtlasQ187");
+                case 13: return SetStateLabel("AtlasQ188");
+                case 14: return SetStateLabel("AtlasQ189");
+                case 15: return SetStateLabel("AtlasQ190");
+                case 16: return SetStateLabel("AtlasQ191");
+                case 17: return SetStateLabel("AtlasQ192");
+                case 18: return SetStateLabel("AtlasQ193");
+                case 19: return SetStateLabel("AtlasQ194");
+                case 20: return SetStateLabel("AtlasQ195");
+                case 21: return SetStateLabel("AtlasQ196");
+                case 22: return SetStateLabel("AtlasQ197");
+                case 23: return SetStateLabel("AtlasQ198");
+                case 24: return SetStateLabel("AtlasQ199");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RMDV') || master.sprite == GetSpriteIndex('RMVX')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ200");
+                case 1: return SetStateLabel("AtlasQ201");
+                case 2: return SetStateLabel("AtlasQ202");
+                case 3: return SetStateLabel("AtlasQ203");
+                case 4: return SetStateLabel("AtlasQ204");
+                case 5: return SetStateLabel("AtlasQ205");
+                case 6: return SetStateLabel("AtlasQ206");
+                case 7: return SetStateLabel("AtlasQ207");
+                case 8: return SetStateLabel("AtlasQ208");
+                case 9: return SetStateLabel("AtlasQ209");
+                case 10: return SetStateLabel("AtlasQ210");
+                case 11: return SetStateLabel("AtlasQ211");
+                case 12: return SetStateLabel("AtlasQ212");
+                case 13: return SetStateLabel("AtlasQ213");
+                case 14: return SetStateLabel("AtlasQ214");
+                case 15: return SetStateLabel("AtlasQ215");
+                case 16: return SetStateLabel("AtlasQ216");
+                case 17: return SetStateLabel("AtlasQ217");
+                case 18: return SetStateLabel("AtlasQ218");
+                case 19: return SetStateLabel("AtlasQ219");
+                case 20: return SetStateLabel("AtlasQ220");
+                case 21: return SetStateLabel("AtlasQ221");
+                case 22: return SetStateLabel("AtlasQ222");
+                case 23: return SetStateLabel("AtlasQ223");
+                case 24: return SetStateLabel("AtlasQ224");
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RMUP')) {
+            switch (variant) {
+                case 0: return SetStateLabel("AtlasQ225");
+                case 1: return SetStateLabel("AtlasQ226");
+                case 2: return SetStateLabel("AtlasQ227");
+                case 3: return SetStateLabel("AtlasQ228");
+                case 4: return SetStateLabel("AtlasQ229");
+                case 5: return SetStateLabel("AtlasQ230");
+                case 6: return SetStateLabel("AtlasQ231");
+                case 7: return SetStateLabel("AtlasQ232");
+                case 8: return SetStateLabel("AtlasQ233");
+                case 9: return SetStateLabel("AtlasQ234");
+                case 10: return SetStateLabel("AtlasQ235");
+                case 11: return SetStateLabel("AtlasQ236");
+                case 12: return SetStateLabel("AtlasQ237");
+                case 13: return SetStateLabel("AtlasQ238");
+                case 14: return SetStateLabel("AtlasQ239");
+                case 15: return SetStateLabel("AtlasQ240");
+                case 16: return SetStateLabel("AtlasQ241");
+                case 17: return SetStateLabel("AtlasQ242");
+                case 18: return SetStateLabel("AtlasQ243");
+                case 19: return SetStateLabel("AtlasQ244");
+                case 20: return SetStateLabel("AtlasQ245");
+                case 21: return SetStateLabel("AtlasQ246");
+                case 22: return SetStateLabel("AtlasQ247");
+                case 23: return SetStateLabel("AtlasQ248");
+                case 24: return SetStateLabel("AtlasQ249");
+            }
+        }
+        return false;
+    }
+
+    States
+    {
+    AtlasQ000: Q000 ABCD -1; Stop;
+    AtlasQ001: Q001 ABCD -1; Stop;
+    AtlasQ002: Q002 ABCD -1; Stop;
+    AtlasQ003: Q003 ABCD -1; Stop;
+    AtlasQ004: Q004 ABCD -1; Stop;
+    AtlasQ005: Q005 ABCD -1; Stop;
+    AtlasQ006: Q006 ABCD -1; Stop;
+    AtlasQ007: Q007 ABCD -1; Stop;
+    AtlasQ008: Q008 ABCD -1; Stop;
+    AtlasQ009: Q009 ABCD -1; Stop;
+    AtlasQ010: Q010 ABCD -1; Stop;
+    AtlasQ011: Q011 ABCD -1; Stop;
+    AtlasQ012: Q012 ABCD -1; Stop;
+    AtlasQ013: Q013 ABCD -1; Stop;
+    AtlasQ014: Q014 ABCD -1; Stop;
+    AtlasQ015: Q015 ABCD -1; Stop;
+    AtlasQ016: Q016 ABCD -1; Stop;
+    AtlasQ017: Q017 ABCD -1; Stop;
+    AtlasQ018: Q018 ABCD -1; Stop;
+    AtlasQ019: Q019 ABCD -1; Stop;
+    AtlasQ020: Q020 ABCD -1; Stop;
+    AtlasQ021: Q021 ABCD -1; Stop;
+    AtlasQ022: Q022 ABCD -1; Stop;
+    AtlasQ023: Q023 ABCD -1; Stop;
+    AtlasQ024: Q024 ABCD -1; Stop;
+    AtlasQ025: Q025 ABCDEFGH -1; Stop;
+    AtlasQ026: Q026 ABCDEFGH -1; Stop;
+    AtlasQ027: Q027 ABCDEFGH -1; Stop;
+    AtlasQ028: Q028 ABCDEFGH -1; Stop;
+    AtlasQ029: Q029 ABCDEFGH -1; Stop;
+    AtlasQ030: Q030 ABCDEFGH -1; Stop;
+    AtlasQ031: Q031 ABCDEFGH -1; Stop;
+    AtlasQ032: Q032 ABCDEFGH -1; Stop;
+    AtlasQ033: Q033 ABCDEFGH -1; Stop;
+    AtlasQ034: Q034 ABCDEFGH -1; Stop;
+    AtlasQ035: Q035 ABCDEFGH -1; Stop;
+    AtlasQ036: Q036 ABCDEFGH -1; Stop;
+    AtlasQ037: Q037 ABCDEFGH -1; Stop;
+    AtlasQ038: Q038 ABCDEFGH -1; Stop;
+    AtlasQ039: Q039 ABCDEFGH -1; Stop;
+    AtlasQ040: Q040 ABCDEFGH -1; Stop;
+    AtlasQ041: Q041 ABCDEFGH -1; Stop;
+    AtlasQ042: Q042 ABCDEFGH -1; Stop;
+    AtlasQ043: Q043 ABCDEFGH -1; Stop;
+    AtlasQ044: Q044 ABCDEFGH -1; Stop;
+    AtlasQ045: Q045 ABCDEFGH -1; Stop;
+    AtlasQ046: Q046 ABCDEFGH -1; Stop;
+    AtlasQ047: Q047 ABCDEFGH -1; Stop;
+    AtlasQ048: Q048 ABCDEFGH -1; Stop;
+    AtlasQ049: Q049 ABCDEFGH -1; Stop;
+    AtlasQ050: Q050 AB -1; Stop;
+    AtlasQ051: Q051 AB -1; Stop;
+    AtlasQ052: Q052 AB -1; Stop;
+    AtlasQ053: Q053 AB -1; Stop;
+    AtlasQ054: Q054 AB -1; Stop;
+    AtlasQ055: Q055 AB -1; Stop;
+    AtlasQ056: Q056 AB -1; Stop;
+    AtlasQ057: Q057 AB -1; Stop;
+    AtlasQ058: Q058 AB -1; Stop;
+    AtlasQ059: Q059 AB -1; Stop;
+    AtlasQ060: Q060 AB -1; Stop;
+    AtlasQ061: Q061 AB -1; Stop;
+    AtlasQ062: Q062 AB -1; Stop;
+    AtlasQ063: Q063 AB -1; Stop;
+    AtlasQ064: Q064 AB -1; Stop;
+    AtlasQ065: Q065 AB -1; Stop;
+    AtlasQ066: Q066 AB -1; Stop;
+    AtlasQ067: Q067 AB -1; Stop;
+    AtlasQ068: Q068 AB -1; Stop;
+    AtlasQ069: Q069 AB -1; Stop;
+    AtlasQ070: Q070 AB -1; Stop;
+    AtlasQ071: Q071 AB -1; Stop;
+    AtlasQ072: Q072 AB -1; Stop;
+    AtlasQ073: Q073 AB -1; Stop;
+    AtlasQ074: Q074 AB -1; Stop;
+    AtlasQ075: Q075 ABCDEFGH -1; Stop;
+    AtlasQ076: Q076 ABCDEFGH -1; Stop;
+    AtlasQ077: Q077 ABCDEFGH -1; Stop;
+    AtlasQ078: Q078 ABCDEFGH -1; Stop;
+    AtlasQ079: Q079 ABCDEFGH -1; Stop;
+    AtlasQ080: Q080 ABCDEFGH -1; Stop;
+    AtlasQ081: Q081 ABCDEFGH -1; Stop;
+    AtlasQ082: Q082 ABCDEFGH -1; Stop;
+    AtlasQ083: Q083 ABCDEFGH -1; Stop;
+    AtlasQ084: Q084 ABCDEFGH -1; Stop;
+    AtlasQ085: Q085 ABCDEFGH -1; Stop;
+    AtlasQ086: Q086 ABCDEFGH -1; Stop;
+    AtlasQ087: Q087 ABCDEFGH -1; Stop;
+    AtlasQ088: Q088 ABCDEFGH -1; Stop;
+    AtlasQ089: Q089 ABCDEFGH -1; Stop;
+    AtlasQ090: Q090 ABCDEFGH -1; Stop;
+    AtlasQ091: Q091 ABCDEFGH -1; Stop;
+    AtlasQ092: Q092 ABCDEFGH -1; Stop;
+    AtlasQ093: Q093 ABCDEFGH -1; Stop;
+    AtlasQ094: Q094 ABCDEFGH -1; Stop;
+    AtlasQ095: Q095 ABCDEFGH -1; Stop;
+    AtlasQ096: Q096 ABCDEFGH -1; Stop;
+    AtlasQ097: Q097 ABCDEFGH -1; Stop;
+    AtlasQ098: Q098 ABCDEFGH -1; Stop;
+    AtlasQ099: Q099 ABCDEFGH -1; Stop;
+    AtlasQ100: Q100 ABCDE -1; Stop;
+    AtlasQ101: Q101 ABCDE -1; Stop;
+    AtlasQ102: Q102 ABCDE -1; Stop;
+    AtlasQ103: Q103 ABCDE -1; Stop;
+    AtlasQ104: Q104 ABCDE -1; Stop;
+    AtlasQ105: Q105 ABCDE -1; Stop;
+    AtlasQ106: Q106 ABCDE -1; Stop;
+    AtlasQ107: Q107 ABCDE -1; Stop;
+    AtlasQ108: Q108 ABCDE -1; Stop;
+    AtlasQ109: Q109 ABCDE -1; Stop;
+    AtlasQ110: Q110 ABCDE -1; Stop;
+    AtlasQ111: Q111 ABCDE -1; Stop;
+    AtlasQ112: Q112 ABCDE -1; Stop;
+    AtlasQ113: Q113 ABCDE -1; Stop;
+    AtlasQ114: Q114 ABCDE -1; Stop;
+    AtlasQ115: Q115 ABCDE -1; Stop;
+    AtlasQ116: Q116 ABCDE -1; Stop;
+    AtlasQ117: Q117 ABCDE -1; Stop;
+    AtlasQ118: Q118 ABCDE -1; Stop;
+    AtlasQ119: Q119 ABCDE -1; Stop;
+    AtlasQ120: Q120 ABCDE -1; Stop;
+    AtlasQ121: Q121 ABCDE -1; Stop;
+    AtlasQ122: Q122 ABCDE -1; Stop;
+    AtlasQ123: Q123 ABCDE -1; Stop;
+    AtlasQ124: Q124 ABCDE -1; Stop;
+    AtlasQ125: Q125 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ126: Q126 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ127: Q127 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ128: Q128 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ129: Q129 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ130: Q130 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ131: Q131 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ132: Q132 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ133: Q133 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ134: Q134 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ135: Q135 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ136: Q136 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ137: Q137 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ138: Q138 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ139: Q139 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ140: Q140 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ141: Q141 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ142: Q142 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ143: Q143 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ144: Q144 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ145: Q145 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ146: Q146 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ147: Q147 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ148: Q148 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ149: Q149 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ150: Q150 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ151: Q151 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ152: Q152 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ153: Q153 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ154: Q154 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ155: Q155 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ156: Q156 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ157: Q157 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ158: Q158 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ159: Q159 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ160: Q160 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ161: Q161 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ162: Q162 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ163: Q163 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ164: Q164 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ165: Q165 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ166: Q166 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ167: Q167 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ168: Q168 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ169: Q169 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ170: Q170 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ171: Q171 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ172: Q172 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ173: Q173 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ174: Q174 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ175: Q175 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ176: Q176 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ177: Q177 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ178: Q178 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ179: Q179 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ180: Q180 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ181: Q181 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ182: Q182 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ183: Q183 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ184: Q184 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ185: Q185 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ186: Q186 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ187: Q187 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ188: Q188 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ189: Q189 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ190: Q190 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ191: Q191 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ192: Q192 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ193: Q193 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ194: Q194 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ195: Q195 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ196: Q196 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ197: Q197 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ198: Q198 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ199: Q199 ABCDEFGHIJKLMNOP -1; Stop;
+    AtlasQ200: Q200 ABCDEFGHIJK -1; Stop;
+    AtlasQ201: Q201 ABCDEFGHIJK -1; Stop;
+    AtlasQ202: Q202 ABCDEFGHIJK -1; Stop;
+    AtlasQ203: Q203 ABCDEFGHIJK -1; Stop;
+    AtlasQ204: Q204 ABCDEFGHIJK -1; Stop;
+    AtlasQ205: Q205 ABCDEFGHIJK -1; Stop;
+    AtlasQ206: Q206 ABCDEFGHIJK -1; Stop;
+    AtlasQ207: Q207 ABCDEFGHIJK -1; Stop;
+    AtlasQ208: Q208 ABCDEFGHIJK -1; Stop;
+    AtlasQ209: Q209 ABCDEFGHIJK -1; Stop;
+    AtlasQ210: Q210 ABCDEFGHIJK -1; Stop;
+    AtlasQ211: Q211 ABCDEFGHIJK -1; Stop;
+    AtlasQ212: Q212 ABCDEFGHIJK -1; Stop;
+    AtlasQ213: Q213 ABCDEFGHIJK -1; Stop;
+    AtlasQ214: Q214 ABCDEFGHIJK -1; Stop;
+    AtlasQ215: Q215 ABCDEFGHIJK -1; Stop;
+    AtlasQ216: Q216 ABCDEFGHIJK -1; Stop;
+    AtlasQ217: Q217 ABCDEFGHIJK -1; Stop;
+    AtlasQ218: Q218 ABCDEFGHIJK -1; Stop;
+    AtlasQ219: Q219 ABCDEFGHIJK -1; Stop;
+    AtlasQ220: Q220 ABCDEFGHIJK -1; Stop;
+    AtlasQ221: Q221 ABCDEFGHIJK -1; Stop;
+    AtlasQ222: Q222 ABCDEFGHIJK -1; Stop;
+    AtlasQ223: Q223 ABCDEFGHIJK -1; Stop;
+    AtlasQ224: Q224 ABCDEFGHIJK -1; Stop;
+    AtlasQ225: Q225 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ226: Q226 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ227: Q227 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ228: Q228 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ229: Q229 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ230: Q230 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ231: Q231 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ232: Q232 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ233: Q233 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ234: Q234 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ235: Q235 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ236: Q236 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ237: Q237 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ238: Q238 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ239: Q239 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ240: Q240 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ241: Q241 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ242: Q242 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ243: Q243 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ244: Q244 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ245: Q245 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ246: Q246 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ247: Q247 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ248: Q248 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    AtlasQ249: Q249 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    }
+}

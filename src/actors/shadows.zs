@@ -37,6 +37,9 @@ class TAAGroundShade : TAAShadowBand
     const FadeStart = 1152.0;
     const FadeEnd = 1408.0;
     bool bodyShade, detailed;
+    bool rammerShade, usingAtlas;
+    int atlasVariant;
+    Actor atlasLamp;
     TAASoftShade blob;
     TAAShadowBand middle, upper;
     Vector2 goalDrift, drift;
@@ -111,6 +114,38 @@ class TAAGroundShade : TAAShadowBand
         upper = null;
     }
 
+    // The Rammer subclass owns the generated atlas states. Other monsters,
+    // blobs and fragments never inherit that large extra sprite table.
+    virtual double AtlasScale(int variant) { return 1.0; }
+    virtual bool SelectAtlas(int variant) { return false; }
+
+    // Cast vector length is the horizontal travel per unit of model height.
+    // Quantize relative to the monster rather than to the map axes. A little
+    // hysteresis at each boundary keeps a slow-moving lamp from flickering.
+    int PickAtlas(Vector2 cast)
+    {
+        double reach = cast.Length();
+        int oldTier = atlasVariant > 0 ? 1+(atlasVariant-1)/8 : 0;
+        int tier = reach < 0.09 ? 0 : (reach < 0.30 ? 1 : (reach < 0.66 ? 2 : 3));
+        if (detailed && usingAtlas)
+        {
+            if (oldTier == 0 && reach < 0.12) tier = 0;
+            if (oldTier == 1 && reach > 0.06 && reach < 0.34) tier = 1;
+            if (oldTier == 2 && reach > 0.26 && reach < 0.71) tier = 2;
+            if (oldTier == 3 && reach > 0.61) tier = 3;
+        }
+        if (tier == 0) return 0;
+        double relative = atan2(cast.y,cast.x)-master.angle;
+        int heading = int(floor((relative+22.5)/45.0));
+        heading = (heading%8+8)%8;
+        if (detailed && usingAtlas && oldTier == tier && atlasVariant > 0)
+        {
+            int oldHeading = (atlasVariant-1)%8;
+            if (cos(relative-45.0*oldHeading) >= cos(27.0)) heading = oldHeading;
+        }
+        return 1+(tier-1)*8+heading;
+    }
+
     void SleepShade()
     {
         alpha = 0;
@@ -120,6 +155,9 @@ class TAAGroundShade : TAAShadowBand
         blob = null;
         started = false;
         detailed = false;
+        usingAtlas = false;
+        atlasVariant = 0;
+        atlasLamp = null;
         drift = (0,0);
         goalDrift = (0,0);
     }
@@ -143,7 +181,18 @@ class TAAGroundShade : TAAShadowBand
         double fade = clamp((FadeEnd-rangeNow)/(FadeEnd-FadeStart),0.0,1.0);
         bool needBands = detail > 0;
         bool needBlob = bodyShade && detail < 1;
-        if (bodyShade && needBands && !middle)
+        bool atlasNow = rammerShade && taa_rammer_shadow == 1;
+        bool modeChanged = usingAtlas != atlasNow;
+        bool needLayers = needBands && !atlasNow;
+        if (modeChanged)
+        {
+            DropBands();
+            atlasLamp = null;
+            atlasVariant = 0;
+            drift = (0,0);
+            goalDrift = (0,0);
+        }
+        if (bodyShade && needLayers && !middle)
         {
             middle = TAAShadowBand(Actor.Spawn("TAAShadowBand",master.pos));
             upper = TAAShadowBand(Actor.Spawn("TAAShadowBand",master.pos));
@@ -163,7 +212,7 @@ class TAAGroundShade : TAAShadowBand
             blob = TAASoftShade(Actor.Spawn("TAASoftShade",master.pos));
             if (blob) blob.master = master;
         }
-        if (needBands && (!detailed || previousPose != master.sprite))
+        if (needLayers && (!detailed || modeChanged || previousPose != master.sprite))
         {
             previousPose = master.sprite;
             Name kind = master.GetClassName();
@@ -189,14 +238,34 @@ class TAAGroundShade : TAAShadowBand
         double width = master.scale.x*coverage;
         if (bodyShade && needBands)
         {
-            if (!detailed || (level.time+phase)%3 == 0)
+            if (!detailed || modeChanged || (level.time+phase)%3 == 0)
             {
                 let tracker = TAAShadowHandler(EventHandler.Find("TAAShadowHandler"));
-                if (tracker) goalDrift = tracker.Projection(master);
+                if (tracker)
+                {
+                    if (atlasNow) goalDrift = tracker.Projection(master,self);
+                    else goalDrift = tracker.Projection(master);
+                }
             }
-            if (!detailed) drift = goalDrift;
+            if (!detailed || modeChanged) drift = goalDrift;
             else drift += (goalDrift-drift)*0.38;
         }
+        if (needBands && atlasNow)
+        {
+            int nextVariant = PickAtlas(drift);
+            if (!detailed || modeChanged || previousPose != master.sprite || nextVariant != atlasVariant)
+            {
+                if (!SelectAtlas(nextVariant))
+                {
+                    SleepShade();
+                    return;
+                }
+                atlasVariant = nextVariant;
+                previousPose = master.sprite;
+            }
+        }
+        else if (!needBands) atlasLamp = null;
+
         double gap = max(0.0,master.pos.z-master.floorz);
         double density = master.alpha*coverage*clamp(1.0-gap/110.0,0.0,1.0)*fade;
         bool smoothMove = started && abs(pos.z-here.z)<8 && (here.xy-pos.xy).Length()<48;
@@ -206,7 +275,8 @@ class TAAGroundShade : TAAShadowBand
         if (needBands)
         {
             frame = master.frame;
-            double sizeNow = bodyShade ? width/0.875 : width;
+            double sizeNow = atlasNow ? width*AtlasScale(atlasVariant) :
+                (bodyShade ? width/0.875 : width);
             scale = (sizeNow,sizeNow);
             PlaceBand(middle,26,here,smoothMove && detailed);
             PlaceBand(upper,50,here,smoothMove && detailed);
@@ -228,9 +298,19 @@ class TAAGroundShade : TAAShadowBand
             blob.SetOrigin(here+(0,0,0.07),smoothMove && !freshBlob);
         }
         else if (blob) blob.alpha = 0;
-        SetOrigin(here,smoothMove);
+        Vector3 placement = here;
+        if (atlasNow && needBands)
+        {
+            // Airborne monsters project farther away from the source. Keep
+            // this bounded on cliff edges and fade with the normal height rule.
+            Vector2 castOffset = drift*min(gap,48.0)*coverage*coverage;
+            placement += (castOffset.x,castOffset.y,
+                          gradientX*castOffset.x+gradientY*castOffset.y);
+        }
+        SetOrigin(placement,smoothMove);
         started = true;
         detailed = needBands;
+        usingAtlas = atlasNow;
     }
 }
 
@@ -255,10 +335,13 @@ class TAAShadowHandler : EventHandler
         }
         if (TAAVaultFigure(body)) kind = TAAVaultFigure(body).ShadowKind();
         if (!TAAShadowFrames.Supports(kind)) return;
-        let shade = TAAGroundShade(Actor.Spawn("TAAGroundShade",body.pos));
+        class<Actor> shadeClass = "TAAGroundShade";
+        if (kind == 'TAARammer') shadeClass = "TAARammerAtlasShade";
+        let shade = TAAGroundShade(Actor.Spawn(shadeClass,body.pos));
         if (!shade) return;
         shade.master = body;
         shade.phase = serial++ % 36;
+        shade.rammerShade = kind == 'TAARammer';
         shade.bodyShade = kind == 'TAASwarmer' || kind == 'TAARioter' ||
             kind == 'TAASorcerer' || kind == 'TAAPrism' || kind == 'TAARammer';
     }
@@ -285,7 +368,7 @@ class TAAShadowHandler : EventHandler
         return 172;
     }
 
-    Vector2 Projection(Actor body)
+    Vector2 Projection(Actor body, TAAGroundShade atlasCaster = null)
     {
         Vector3 hub = body.pos + (0,0,24);
         Actor first = null, second = null;
@@ -318,6 +401,18 @@ class TAAShadowHandler : EventHandler
             }
         }
 
+        // The atlas uses one visible lamp. Keep the previous lamp while it
+        // is within 82% of the strongest candidate to avoid rapid flips.
+        if (atlasCaster && second && atlasCaster.atlasLamp == second && runner >= best*0.82)
+        {
+            Actor swap = first;
+            first = second;
+            second = swap;
+            double powerSwap = best;
+            best = runner;
+            runner = powerSwap;
+        }
+
         // Bound occlusion work to two rays per update. A signed vector blend
         // shortens the cast between opposing lamps, avoiding angle flips.
         Vector2 drift = (0,0);
@@ -328,15 +423,25 @@ class TAAShadowHandler : EventHandler
             if (!source) continue;
             Vector3 ray = source.pos-hub;
             double span = ray.xy.Length();
-            if (span<1) continue;
-            if (body.LineTrace(atan2(ray.y,ray.x),max(0.1,ray.Length()-1),
+            if (span<1 && !atlasCaster) continue;
+            if (body.LineTrace(span < 1 ? 0 : atan2(ray.y,ray.x),max(0.1,ray.Length()-1),
                 -atan2(ray.z,span),TRF_ABSPOSITION|TRF_THRUACTORS,hub.z,hub.x,hub.y)) continue;
             double weight = j==0 ? best : runner;
+            if (atlasCaster)
+            {
+                atlasCaster.atlasLamp = source;
+                // The atlas is a bounded directional approximation, not a
+                // point-light shadow map. Very low lamps cannot cast to infinity.
+                if (span < 1) return (0,0);
+                double ratio = min(0.90,span/max(42.0,ray.z));
+                return ray.xy*(-ratio*min(1.0,weight*3.0)/span);
+            }
             weight *= weight;
             double extension = min(0.64,span/max(55.0,ray.z+24));
             drift -= ray.xy*(weight*extension/span);
             total += weight;
         }
+        if (atlasCaster) atlasCaster.atlasLamp = null;
         return drift/max(0.045,total);
     }
 }

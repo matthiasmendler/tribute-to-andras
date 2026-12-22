@@ -1,0 +1,3 @@
+// Server-side so shadow controller spawn choices agree in co-op.
+// 0: original layered shadow, 1: directional Rammer atlas.
+server int taa_rammer_shadow = 1;

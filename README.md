@@ -41,6 +41,7 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 | 1 | Swarmer | Warm orbit every 10 seconds |
 | 2 | Rioter and Sorcerer | Cool sweep every 5 seconds |
 | 3 | All five | Opposing blue and orange lights with varying height |
+| 4 | Rammer only | Single warm lamp, circling wide/low to close/high every 10 seconds |
 
 To investigate a hitch, start a fresh TESTMAP, watch one full orbit, then switch the same pose several times. Compare the first switch to repeats. The Rammer and Prism change MD3 files between poses. The other three use different frames within a single file. Restart the game before comparing against a cold run through the combat rooms.
 
@@ -86,13 +87,13 @@ All five monsters have separate gib deaths. Rioter, Rammer and Prism use overkil
 
 ## Dynamic floor shadows (test branch)
 
-Each of the five monsters uses three height bands baked from the animated MD3. The lower band anchors the feet. The middle and upper bands slide away from nearby lights, up to 32 units for the upper band on a unit-scale model. The airborne part of the Rammer dive drops the tight contact layer. The 27 large fragments retain their single shadow.
+The original close-range method uses three height bands baked from the animated MD3. The lower band anchors the feet. The middle and upper bands slide away from nearby lights, up to 32 units for the upper band on a unit-scale model. The airborne part of the Rammer dive drops the tight contact layer. The 27 large fragments retain their single shadow.
 
 Shadow distance follows the nearest player pawn in 3D, shared in co-op. Thresholds in `TAAGroundShade` are in map units.
 
 | Range | Shadow | Lighting checks |
 | --- | --- | --- |
-| 0–512 | Three animated layers | Up to two visibility traces every 3 tics |
+| 0–512 | Rammer directional atlas, other monsters three animated layers | Up to two visibility traces every 3 tics |
 | 512–640 | Blend to a soft oval | Same as close range |
 | 640–1152 | Static oval centered under the body | None |
 | 1152–1408 | Centered oval fades out | None |
@@ -100,11 +101,27 @@ Shadow distance follows the nearest player pawn in 3D, shared in co-op. Threshol
 
 Large fragments fade out between 512 and 640. The helper actors use a 64-unit buffer around the blend to avoid repeated respawns. In the third lab bay, back away diagonally from the Rammer to see the blend. The long arena sightlines are better for checking the far fade. The baked masks have increased density with less change at already-dark foot contacts.
 
-Lighting checks are staggered across monsters. Point lamps use their map arguments. Selected attack effects, including Swarmer spheres, Sorcerer beam lights, Rioter flares and Prism pulses, use approximate light ranges. This works independently of renderer light settings. With no source the layers settle directly underneath. Opposing lamps can cancel out. These sprites do not project onto walls, and may overhang ledges or show gaps between bands.
+Lighting checks are staggered across monsters. Point lamps use their map arguments. Selected attack effects, including Swarmer spheres, Sorcerer beam lights, Rioter flares and Prism pulses, use approximate light ranges. This works independently of renderer light settings. With no source the layers settle directly underneath. Opposing lamps can cancel out in the original layered method. These sprites do not project onto walls, and may overhang ledges or show gaps between bands.
 
 For a comparison, start a fresh TESTMAP on each branch. Watch a monster moving past a fixed lamp, then let a Swarmer fire across its path. Check a Rammer diving under a bridge and a Prism collapsing. Compare frame times in the mixed arenas. Avoid reusing saves between branches.
 
-The PNG atlases and frame definitions are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` with NumPy and SciPy installed, then build normally. The regular build and checks need neither package.
+### Rammer directional shadow experiment
+
+The default close-range Rammer/LabRammer shadow is now one floor sprite, a union of the actual animated MD3 triangle projections. All 108 distinct poses have 25 masks: directly overhead, plus eight directions at each of three light elevations. The masks have prefiltered edges and baked foot-contact darkness. The charged rush/dive aliases share the same textures. The atlas picks the strongest unobstructed tracked lamp with hysteresis at lamp and direction changes; it samples at the same staggered cadence as the old method. The shape updates with the animation frame. A bounded offset follows the airborne dive. With no lamp it uses the overhead mask.
+
+To A/B test in the **fourth shadow-lab bay**, use the same frozen Rammer, viewing position and full 10-second lamp cycle. Press Use to hold the windup pose, then enter either console command (changes live):
+
+```
+taa_rammer_shadow 0
+taa_rammer_shadow 1
+```
+
+- **0:** original three displaced animated bands.
+- **1:** single directional atlas (default). Other creatures and the medium/far LODs are identical in the two modes.
+
+The 64-pixel masks are packed into eleven PNG pages (about 1.7 MB on disk). They may require substantially more decoded texture/cache memory. The Rammer atlas class is explicitly included in the existing map precache list so `gl_precache 1` can front-load the masks. Compare cold launches with the same precache settings as well as warmed frame times: less close-range sprite work does not guarantee fewer texture-upload hitches. Light-direction steps may be visible, especially at grazing angles. The projection is directional rather than a mathematically exact point-source shadow and still does not clip correctly across walls/ledges. Wall projections and the other monsters' directional atlases are not part of this experiment.
+
+The PNG atlases and frame definitions are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` and, for Rammer changes, `python3 tools/rammer_shadows.py` with NumPy, SciPy and Pillow installed, then build normally. The regular build and checks need none of these packages.
 
 ## Editing
 

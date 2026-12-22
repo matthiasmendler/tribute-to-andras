@@ -120,8 +120,14 @@ class TAAVaultLamp : PointLight
             delta = (232*sin(t*2),0,0);
         else if (args[4] == 2)
             delta = (290*cos(t),145*sin(t),28*sin(t*2));
-        else
+        else if (args[4] == 3)
             delta = (-290*cos(t),-145*sin(t),-28*sin(t*2));
+        else
+        {
+            // Single-light Rammer atlas bay: low/wide to high/near overhead.
+            double radiusNow = 95+70*cos(t*2);
+            delta = (radiusNow*cos(t),radiusNow*sin(t),-65*cos(t*2));
+        }
         SetOrigin(anchorPos+delta,true);
     }
 }

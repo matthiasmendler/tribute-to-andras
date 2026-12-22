@@ -81,9 +81,9 @@ def check_vault(wad):
                 if abs(dest-z)<=24: todo.append((*key,dest))
     # The optional laboratory must be reachable before any shutter opens.
     lab=[p for p in records['thing'] if 30201<=p['type']<=30206]
-    assert len(lab)==12
+    assert len(lab)==14
     from math import cos,sin,tau
-    for cy,figures,paths in [(-128,[1],[0]),(-138,[2,3],[1]),(-148,[1,2,3,4,5],[2,3])]:
+    for cy,figures,paths in [(-128,[1],[0]),(-138,[2,3],[1]),(-148,[1,2,3,4,5],[2,3]),(-158,[5],[4])]:
         bay=[p for p in lab if abs(p['y']/128-cy)<3]
         assert sorted(p['type']-30200 for p in bay if p['type']!=30206)==figures
         lamps=[p for p in bay if p['type']==30206]
@@ -95,7 +95,8 @@ def check_vault(wad):
                 t=tau*tic/350
                 dx,dy,dz=[(156*cos(t),156*sin(t),0),(232*sin(2*t),0,0),
                           (290*cos(t),145*sin(t),28*sin(2*t)),
-                          (-290*cos(t),-145*sin(t),-28*sin(2*t))][p['arg4']]
+                          (-290*cos(t),-145*sin(t),-28*sin(2*t)),
+                          ((95+70*cos(2*t))*cos(t),(95+70*cos(2*t))*sin(t),-65*cos(2*t))][p['arg4']]
                 sec=locate(p['x']+dx+.01,p['y']+dy+.01)
                 assert sec and sec['heightfloor']<p['height']+dz<sec['heightceiling']
     start=-116

@@ -161,7 +161,10 @@ def bake():
     (src/'sprites').mkdir(exist_ok=True)
     (src/'sprites/TBLBA0.png').write_bytes(blob_sprite())
     tex=src/'TEXTURES'
-    tex.write_text(tex.read_text().split(marker)[0].rstrip()+'\n\n'+'\n'.join(textures)+'\n')
+    old = tex.read_text()
+    directional = '// Directional Rammer atlas (tools/rammer_shadows.py)'
+    suffix = ('\n'+directional+old.split(directional,1)[1]) if directional in old else ''
+    tex.write_text(old.split(marker)[0].rstrip()+'\n\n'+'\n'.join(textures)+'\n'+suffix)
     code=marker+"""
 class TAAShadowFrames : Actor
 {

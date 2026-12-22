@@ -293,7 +293,8 @@ def generate():
         for j,(cy,w,wall,base,edge,light) in enumerate((
                 (-128,3,'METAL2','FLOOR0_1','FLAT5_4',124),
                 (-138,3,'TEKWALL4','FLAT5_4','FLOOR4_8',105),
-                (-148,4,'STONE2','FLOOR4_8','FLAT5_4',96))):
+                (-148,4,'STONE2','FLOOR4_8','FLAT5_4',96),
+                (-158,3,'METAL4','FLOOR0_1','FLAT5_4',110))):
             for x in range(-w,w):
                 for dy in range(-3,3):
                     rim = x in (-w,w-1) or dy in (-3,2)
@@ -302,7 +303,7 @@ def generate():
                          light-20 if rim else light,wall,group=1100+j)
                     if x in (-w,w-1) and dy in (-2,1):
                         frames[x,cy+dy]=('SUPPORT3',2)
-            # Four rows of turning passage. One, two and three ceiling
+            # Four rows of turning passage. One to four ceiling
             # strips identify the next bay without additional assets.
             sign = 1 if j!=1 else -1
             for row in range(4):
@@ -316,7 +317,8 @@ def generate():
                 (-128,0,(255,225,182),185,98),
                 (-138,1,(132,215,255),195,64),
                 (-148,2,(255,114,54),236,110),
-                (-148,3,(92,152,255),236,110)):
+                (-148,3,(92,152,255),236,110),
+                (-158,4,(255,211,148),240,132)):
             thing(30206,0,cy,z,0,arg0=color[0],arg1=color[1],arg2=color[2],
                   arg3=power,arg4=path)
         thing(30201,0,-128,0,90)
@@ -325,6 +327,7 @@ def generate():
         for k,x,dy,a in ((1,-2,0,45),(2,-1,-1,65),(4,0,-1.25,90),
                          (3,1,-1,115),(5,2,0,135)):
             thing(30200+k,x,-148+dy,0,a)
+        thing(30205,0,-158,0,90)
     laboratory()
     origin=-116
     for i,(name,w,h,mid,wall,flat,tint,pair,upper) in enumerate(ROOMS,1):
