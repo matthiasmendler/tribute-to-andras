@@ -287,6 +287,45 @@ def generate():
         for x in (-1,0):
             tile(x,y+4,top=0,wall='DOORTRAK',tag=300+i,group=-i)
             doors[x,y+4]=i
+    # Optional wing south of the starts. Stagger the short passages so a
+    # viewer in the armory cannot see the models in the next chamber.
+    def laboratory():
+        for j,(cy,w,wall,base,edge,light) in enumerate((
+                (-128,3,'METAL2','FLOOR0_1','FLAT5_4',124),
+                (-138,3,'TEKWALL4','FLAT5_4','FLOOR4_8',105),
+                (-148,4,'STONE2','FLOOR4_8','FLAT5_4',96))):
+            for x in range(-w,w):
+                for dy in range(-3,3):
+                    rim = x in (-w,w-1) or dy in (-3,2)
+                    tile(x,cy+dy,0,256,edge if rim else base,
+                         'CEIL5_2' if rim else 'CEIL3_5',
+                         light-20 if rim else light,wall,group=1100+j)
+                    if x in (-w,w-1) and dy in (-2,1):
+                        frames[x,cy+dy]=('SUPPORT3',2)
+            # Four rows of turning passage. One, two and three ceiling
+            # strips identify the next bay without additional assets.
+            sign = 1 if j!=1 else -1
+            for row in range(4):
+                for n in ((0,) if row==3 else (2,) if row==0 else (0,1,2)):
+                    x=n if sign>0 else -n-1
+                    tile(x,cy+3+row,0,128,'FLAT5_5',
+                         'TLITE6_5' if row<=j else 'CEIL5_2',
+                         164 if row<=j else 112,'METAL2',group=1110+j)
+        # One orbit, a faster lateral pass, then two opposed moving lights.
+        for cy,path,color,power,z in (
+                (-128,0,(255,225,182),185,98),
+                (-138,1,(132,215,255),195,64),
+                (-148,2,(255,114,54),236,110),
+                (-148,3,(92,152,255),236,110)):
+            thing(30206,0,cy,z,0,arg0=color[0],arg1=color[1],arg2=color[2],
+                  arg3=power,arg4=path)
+        thing(30201,0,-128,0,90)
+        thing(30202,-1,-138.5,0,60)
+        thing(30203,1,-138.5,0,120)
+        for k,x,dy,a in ((1,-2,0,45),(2,-1,-1,65),(4,0,-1.25,90),
+                         (3,1,-1,115),(5,2,0,135)):
+            thing(30200+k,x,-148+dy,0,a)
+    laboratory()
     origin=-116
     for i,(name,w,h,mid,wall,flat,tint,pair,upper) in enumerate(ROOMS,1):
         supply(origin-5,i)

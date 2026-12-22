@@ -79,6 +79,25 @@ def check_vault(wad):
         for key in [(i+1,j),(i-1,j),(i,j+1),(i,j-1)]:
             for dest in floors.get(key,()):
                 if abs(dest-z)<=24: todo.append((*key,dest))
+    # The optional laboratory must be reachable before any shutter opens.
+    lab=[p for p in records['thing'] if 30201<=p['type']<=30206]
+    assert len(lab)==12
+    from math import cos,sin,tau
+    for cy,figures,paths in [(-128,[1],[0]),(-138,[2,3],[1]),(-148,[1,2,3,4,5],[2,3])]:
+        bay=[p for p in lab if abs(p['y']/128-cy)<3]
+        assert sorted(p['type']-30200 for p in bay if p['type']!=30206)==figures
+        lamps=[p for p in bay if p['type']==30206]
+        assert sorted(p['arg4'] for p in lamps)==paths
+        for p in bay:
+            assert (p['x']//128,p['y']//128,0) in seen
+        for p in lamps:
+            for tic in range(350):
+                t=tau*tic/350
+                dx,dy,dz=[(156*cos(t),156*sin(t),0),(232*sin(2*t),0,0),
+                          (290*cos(t),145*sin(t),28*sin(2*t)),
+                          (-290*cos(t),-145*sin(t),-28*sin(2*t))][p['arg4']]
+                sec=locate(p['x']+dx+.01,p['y']+dy+.01)
+                assert sec and sec['heightfloor']<p['height']+dz<sec['heightceiling']
     start=-116
     monsters={R,S,H,P,V,GROUND,HIGH}
     counts=Counter()

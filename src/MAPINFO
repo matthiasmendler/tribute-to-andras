@@ -18,4 +18,10 @@ DoomEdNums
 {
     30191 = VaultGround
     30192 = VaultHigh
+    30201 = LabSwarmer
+    30202 = LabRioter
+    30203 = LabSorcerer
+    30204 = LabPrism
+    30205 = LabRammer
+    30206 = TAAVaultLamp
 }

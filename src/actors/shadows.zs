@@ -84,6 +84,7 @@ class TAAGroundShade : TAAShadowBand
         {
             previousPose = master.sprite;
             Name kind = master.GetClassName();
+            if (TAAVaultFigure(master)) kind = TAAVaultFigure(master).ShadowKind();
             mapped = SelectMask(kind,0);
             if (middle) middle.SelectMask(kind,1);
             if (upper) upper.SelectMask(kind,2);
@@ -149,6 +150,7 @@ class TAAShadowHandler : EventHandler
             bulbs.Push(body);
             return;
         }
+        if (TAAVaultFigure(body)) kind = TAAVaultFigure(body).ShadowKind();
         if (!TAAShadowFrames.Supports(kind)) return;
         let shade = TAAGroundShade(Actor.Spawn("TAAGroundShade",body.pos));
         if (!shade) return;

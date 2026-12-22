@@ -34,6 +34,16 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 
 ## Violet Vault Resonance
 
+**Shadow lab** — Turn around at the player start and follow the offset passage behind the supply bay. Approach a frozen figure and press Use to alternate between idle and a held attack. These displays have no AI, damage, kill credit or weapon effects.
+
+| Bay | Figures | Light motion |
+| --- | --- | --- |
+| 1 | Swarmer | Warm orbit every 10 seconds |
+| 2 | Rioter and Sorcerer | Cool sweep every 5 seconds |
+| 3 | All five | Opposing blue and orange lights with varying height |
+
+To investigate a hitch, start a fresh TESTMAP, watch one full orbit, then switch the same pose several times. Compare the first switch to repeats. The Rammer and Prism change MD3 files between poses. The other three use different frames within a single file. Restart the game before comparing against a cold run through the combat rooms.
+
 Use the numbered shutters to advance. The first supply bay has weapons on both sides. Take the stairs along either wall to reach the bridges, or stay in the charge lanes underneath. Crossing the fifth row of each room releases two Rioters behind you.
 
 The 154 monster slots include 23 fixed Rammers, 68 fixed Rioters and five Prisms. Two Prisms guard the shrine, one overlooks Stampede and one appears in each final arena. The 22 random flanking slots can add Rammers and Rioters. They never add Prisms.
