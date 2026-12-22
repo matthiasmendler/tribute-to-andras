@@ -1,5 +1,5 @@
 """Audit the generated UDMF, independently of the layout builder."""
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 import re
 from vault import ROOMS, R, S, H, P, V, GROUND, HIGH
@@ -21,12 +21,24 @@ def check_vault(wad):
     edges=set()
     spans=defaultdict(list)
     shutters=defaultdict(list)
+    lab_headers=Counter()
     for line in records['linedef']:
         a,b=vertices[line['v1']],vertices[line['v2']]
         edge=tuple(sorted((a,b)))
         assert a!=b and edge not in edges,edge
         edges.add(edge)
         front=sides[line['sidefront']]
+        for key in ('sidefront','sideback'):
+            if key not in line: continue
+            tex=sides[line[key]]['texturetop']
+            if tex.startswith('VVLB'):
+                lab_headers[tex]+=1
+                assert abs(a[0]-b[0])+abs(a[1]-b[1])==128
+                assert 'sideback' in line
+                sky=sectors[sides[line[key]]['sector']]['heightceiling']
+                opposite='sideback' if key=='sidefront' else 'sidefront'
+                low=sectors[sides[line[opposite]]['sector']]['heightceiling']
+                assert (sky,low)==(192,128)
         if front['texturetop'].startswith('VVGT'):
             shutters[front['texturetop'],a[1]].append((a[0],front['offsetx']))
         for key,sign in [('sidefront',1),('sideback',-1)]:
@@ -41,6 +53,7 @@ def check_vault(wad):
             sector=sides[line[west]]['sector'] if west in line else None
             spans[min(a[1],b[1])//128].append((a,b,sector))
     assert not any(balance.values()),[p for p,v in balance.items() if v][:6]
+    assert lab_headers=={f"VVLB{i:02}":1 for i in range(1,7)}
     assert len(shutters)==20
     for (_,y),panels in shutters.items():
         assert sorted(panels) in ([(-128,0),(0,128)],[(0,128),(128,0)]),panels
@@ -83,13 +96,47 @@ def check_vault(wad):
     lab=[p for p in records['thing'] if 30201<=p['type']<=30206]
     assert len(lab)==16
     from math import cos,sin,tau
-    for cy,figures,paths in [(-128,[1],[0]),(-138,[2,3],[1]),(-148,[1,2,3,4,5],[2,3]),(-158,[5],[4]),(-168,[4],[4])]:
-        bay=[p for p in lab if abs(p['y']/128-cy)<3]
+    # Hub tests are independent of laboratory()'s route definitions.
+    hub={(x,y) for x in range(-3,3) for y in range(-131,-123)}
+    assert all((*cell,0) in seen for cell in hub)
+    lab_floor={node[:2] for node in seen if node[1]<-121 and node[2]==0}
+    def adjacent(cell):
+        x,y=cell
+        return {(x-1,y),(x+1,y),(x,y-1),(x,y+1)}
+    def distances(start,allowed):
+        queue=deque([(start,0)])
+        dist={}
+        while queue:
+            node,d=queue.popleft()
+            if node in dist: continue
+            dist[node]=d
+            queue.extend((n,d+1) for n in adjacent(node)&allowed if n not in dist)
+        return dist
+    # Five self-contained labs plus the separate armory passage. Each has
+    # exactly one boundary edge to the hub and no shortcut to another bay.
+    components=[]
+    remaining=lab_floor-hub
+    while remaining:
+        component=set(distances(next(iter(remaining)),remaining))
+        components.append(component)
+        remaining-=component
+    assert len(components)==6
+    assert all(sum(len(adjacent(c)&hub) for c in part)==1 for part in components)
+    walk=distances((0,-127),lab_floor)
+    for cx,cy,w,figures,paths in [
+            (-9,-124,3,[1],[0]),(9,-124,3,[2,3],[1]),
+            (0,-137,4,[1,2,3,4,5],[2,3]),
+            (-9,-131,3,[5],[4]),(9,-131,3,[4],[4])]:
+        bay=[p for p in lab if cx-w<=p['x']/128<cx+w and cy-3<=p['y']/128<cy+3]
         assert sorted(p['type']-30200 for p in bay if p['type']!=30206)==figures
         lamps=[p for p in bay if p['type']==30206]
         assert sorted(p['arg4'] for p in lamps)==paths
+        component=next(part for part in components if (cx,cy) in part)
+        assert all((cx+x,cy+y) in component for x in range(-w,w) for y in range(-3,3))
         for p in bay:
-            assert (p['x']//128,p['y']//128,0) in seen
+            cell=p['x']//128,p['y']//128
+            assert (*cell,0) in seen and cell in component
+            assert walk[cell]<=14,('too far from hub',p,walk[cell])
         for p in lamps:
             for tic in range(350):
                 t=tau*tic/350
@@ -97,7 +144,9 @@ def check_vault(wad):
                           (290*cos(t),145*sin(t),28*sin(2*t)),
                           (-290*cos(t),-145*sin(t),-28*sin(2*t)),
                           ((95+70*cos(2*t))*cos(t),(95+70*cos(2*t))*sin(t),-65*cos(2*t))][p['arg4']]
-                sec=locate(p['x']+dx+.01,p['y']+dy+.01)
+                x,y=p['x']+dx+.01,p['y']+dy+.01
+                assert cx-w<=x/128<cx+w and cy-3<=y/128<cy+3
+                sec=locate(x,y)
                 assert sec and sec['heightfloor']<p['height']+dz<sec['heightceiling']
     start=-116
     monsters={R,S,H,P,V,GROUND,HIGH}

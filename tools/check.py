@@ -2,7 +2,7 @@
 from pathlib import Path
 from shadows import check_shadows
 from rammer_shadows import check_atlas, PRISM
-from vault import generate, ROOMS
+from vault import generate, ROOMS, LAB_SIGNS, lab_sign
 from check_vault import check_vault
 import io, wave, math, struct, zipfile, re
 root=Path(__file__).resolve().parents[1]
@@ -19,6 +19,8 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert wad[offset+8:offset+16] == b'TESTMAP\0'
     check_vault(wad)
     assert wad == generate(), 'Regenerate TESTMAP with python3 tools/vault.py'
+    for name,(label,tint) in LAB_SIGNS.items():
+        assert z.read(f'textures/{name}.png') == lab_sign(label,tint)
     assert wad.count(b'special = 160;') == len(ROOMS) == 10
     for i in range(1,11):
         assert f'textures/VVGT{i:02}.png' in names

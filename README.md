@@ -34,7 +34,7 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 
 ## Violet Vault Resonance
 
-**Shadow lab** — Turn around at the player start and follow the offset passage behind the supply bay. Approach a frozen figure and press Use to alternate between idle and a held attack. These displays have no AI, damage, kill credit or weapon effects.
+**Shadow lab** — Turn around at the player start and follow the short passage behind the supply bay to the central shadow hub. All five test bays have labeled entrances directly off this room; Rammer and Prism face one another across the hub. The short turns between bays preserve separate test lighting. Approach a frozen figure and press Use to alternate between idle and a held attack. These displays have no AI, damage, kill credit or weapon effects.
 
 | Bay | Figures | Light motion |
 | --- | --- | --- |
@@ -42,6 +42,7 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 | 2 | Rioter and Sorcerer | Cool sweep every 5 seconds |
 | 3 | All five | Opposing blue and orange lights with varying height |
 | 4 | Rammer only | Single warm lamp, circling wide/low to close/high every 10 seconds |
+| 5 | Prism only | Same lamp cycle and room dimensions as Rammer |
 
 To investigate a hitch, start a fresh TESTMAP, watch one full orbit, then switch the same pose several times. Compare the first switch to repeats. The Rammer and Prism change MD3 files between poses. The other three use different frames within a single file. Restart the game before comparing against a cold run through the combat rooms.
 
@@ -133,7 +134,7 @@ The 8,748 64-pixel masks have been repacked into twelve 1728×1728 PNG pages (ab
 
 The Prism (including the frozen LabPrism) now uses the same four-sample GPU material, with the same sixteen azimuths, five ray slopes, overhead mask, density correction and pose crossfade as the Rammer. Its 75 unique MD3 poses cover idle, walking, punch, casting (including the separate locked charge pose) and death. Each has 81 projected masks, for 6,075 masks in nine packed pages (about 3.3 MB compressed). The original three-band shadow and both sprite-atlas comparison modes use those same pixels. The two monsters have independent mode settings; the Prism uses mode 3 by default, while the Rammer default stays 1.
 
-The **fifth shadow-lab bay**, south of the isolated Rammer, holds a single Prism with exactly the same ten-second moving lamp cycle and room dimensions as bay four. Press Use to change between idle and held casting. Switch live:
+The **fifth shadow-lab bay**, opposite the isolated Rammer across the hub, holds a single Prism with exactly the same ten-second moving lamp cycle and room dimensions as bay four. Press Use to change between idle and held casting. Switch live:
 
 ```
 taa_prism_shadow 0  // original three-band approximation
