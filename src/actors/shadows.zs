@@ -187,16 +187,15 @@ class TAAGroundShade : TAAShadowBand
         pitch = -atan2(slope,1.0);
         roll = master.angle-angle;
         double width = master.scale.x*coverage;
-        if (bodyShade)
+        if (bodyShade && needBands)
         {
-            int period = needBands ? 3 : 9;
-            if (!started || (level.time+phase)%period == 0)
+            if (!detailed || (level.time+phase)%3 == 0)
             {
                 let tracker = TAAShadowHandler(EventHandler.Find("TAAShadowHandler"));
-                if (tracker) goalDrift = tracker.Projection(master,needBands);
+                if (tracker) goalDrift = tracker.Projection(master);
             }
-            if (!started) drift = goalDrift;
-            else drift += (goalDrift-drift)*(needBands ? 0.38 : 0.19);
+            if (!detailed) drift = goalDrift;
+            else drift += (goalDrift-drift)*0.38;
         }
         double gap = max(0.0,master.pos.z-master.floorz);
         double density = master.alpha*coverage*clamp(1.0-gap/110.0,0.0,1.0)*fade;
@@ -219,15 +218,14 @@ class TAAGroundShade : TAAShadowBand
         }
         if (needBlob && blob)
         {
-            Vector2 shiftXY = drift*(14*width*coverage);
-            double dz = gradientX*shiftXY.x+gradientY*shiftXY.y;
+            // Keep the oval anchored to the floor, independent of light and facing.
             double extent = width*clamp(master.radius/20.0,0.95,1.42);
             blob.scale = (extent,extent);
-            blob.angle = angle;
+            blob.angle = slope > 0.001 ? angle : 0;
             blob.pitch = pitch;
-            blob.roll = roll;
+            blob.roll = 0;
             blob.alpha = density*(1.0-detail);
-            blob.SetOrigin(here+(shiftXY.x,shiftXY.y,dz+0.07),smoothMove && !freshBlob);
+            blob.SetOrigin(here+(0,0,0.07),smoothMove && !freshBlob);
         }
         else if (blob) blob.alpha = 0;
         SetOrigin(here,smoothMove);
@@ -287,7 +285,7 @@ class TAAShadowHandler : EventHandler
         return 172;
     }
 
-    Vector2 Projection(Actor body, bool fullDetail)
+    Vector2 Projection(Actor body)
     {
         Vector3 hub = body.pos + (0,0,24);
         Actor first = null, second = null;
@@ -324,7 +322,7 @@ class TAAShadowHandler : EventHandler
         // shortens the cast between opposing lamps, avoiding angle flips.
         Vector2 drift = (0,0);
         double total = 0;
-        for (int j=0; j<(fullDetail ? 2 : 1); j++)
+        for (int j=0; j<2; j++)
         {
             Actor source = j==0 ? first : second;
             if (!source) continue;

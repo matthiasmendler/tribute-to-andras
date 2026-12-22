@@ -94,8 +94,8 @@ Shadow distance follows the nearest player pawn in 3D, shared in co-op. Threshol
 | --- | --- | --- |
 | 0–512 | Three animated layers | Up to two visibility traces every 3 tics |
 | 512–640 | Blend to a soft oval | Same as close range |
-| 640–1152 | One oval, shifted up to about 9 units at unit scale | One trace every 9 tics |
-| 1152–1408 | Oval fades out | Same as medium range |
+| 640–1152 | Static oval centered under the body | None |
+| 1152–1408 | Centered oval fades out | None |
 | 1408+ | Hidden | Distance check every 4 tics only |
 
 Large fragments fade out between 512 and 640. The helper actors use a 64-unit buffer around the blend to avoid repeated respawns. In the third lab bay, back away diagonally from the Rammer to see the blend. The long arena sightlines are better for checking the far fade. The baked masks have increased density with less change at already-dark foot contacts.
