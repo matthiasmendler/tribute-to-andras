@@ -88,7 +88,19 @@ All five monsters have separate gib deaths. Rioter, Rammer and Prism use overkil
 
 Each of the five monsters uses three height bands baked from the animated MD3. The lower band anchors the feet. The middle and upper bands slide away from nearby lights, up to 32 units for the upper band on a unit-scale model. The airborne part of the Rammer dive drops the tight contact layer. The 27 large fragments retain their single shadow.
 
-The two strongest nearby candidates get visibility traces every third tic, staggered across monsters. Point lamps use their map arguments. Selected attack effects, including Swarmer spheres, Sorcerer beam lights, Rioter flares and Prism pulses, use approximate light ranges. This works independently of renderer light settings. With no source the layers settle directly underneath. Opposing lamps can cancel out. These sprites do not project onto walls, and may overhang ledges or show gaps between bands.
+Shadow distance follows the nearest player pawn in 3D, shared in co-op. Thresholds in `TAAGroundShade` are in map units.
+
+| Range | Shadow | Lighting checks |
+| --- | --- | --- |
+| 0–512 | Three animated layers | Up to two visibility traces every 3 tics |
+| 512–640 | Blend to a soft oval | Same as close range |
+| 640–1152 | One oval, shifted up to about 9 units at unit scale | One trace every 9 tics |
+| 1152–1408 | Oval fades out | Same as medium range |
+| 1408+ | Hidden | Distance check every 4 tics only |
+
+Large fragments fade out between 512 and 640. The helper actors use a 64-unit buffer around the blend to avoid repeated respawns. In the third lab bay, back away diagonally from the Rammer to see the blend. The long arena sightlines are better for checking the far fade. The baked masks have increased density with less change at already-dark foot contacts.
+
+Lighting checks are staggered across monsters. Point lamps use their map arguments. Selected attack effects, including Swarmer spheres, Sorcerer beam lights, Rioter flares and Prism pulses, use approximate light ranges. This works independently of renderer light settings. With no source the layers settle directly underneath. Opposing lamps can cancel out. These sprites do not project onto walls, and may overhang ledges or show gaps between bands.
 
 For a comparison, start a fresh TESTMAP on each branch. Watch a monster moving past a fixed lamp, then let a Swarmer fire across its path. Check a Rammer diving under a bridge and a Prism collapsing. Compare frame times in the mixed arenas. Avoid reusing saves between branches.
 

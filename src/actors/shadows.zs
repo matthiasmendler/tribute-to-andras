@@ -20,13 +20,29 @@ class TAAShadowBand : TAAShadowFrames
     }
 }
 
+class TAASoftShade : TAAShadowBand
+{
+    States
+    {
+    Spawn:
+        TBLB A -1;
+        Stop;
+    }
+}
+
 class TAAGroundShade : TAAShadowBand
 {
+    const FullEnd = 512.0;
+    const BlendEnd = 640.0;
+    const FadeStart = 1152.0;
+    const FadeEnd = 1408.0;
+    bool bodyShade, detailed;
+    TAASoftShade blob;
     TAAShadowBand middle, upper;
     Vector2 goalDrift, drift;
     int phase;
     SpriteID previousPose;
-    bool started, mapped;
+    bool started;
     Vector3 sampledAt;
     double gradientX, gradientY, coverage;
 
@@ -75,32 +91,95 @@ class TAAGroundShade : TAAShadowBand
         piece.SetOrigin(here+(offsetXY.x,offsetXY.y,dz+lift*0.001),interpolate);
     }
 
+    // Use the nearest player pawn so co-op peers make identical spawn choices.
+    double PlayerRange()
+    {
+        double nearest = FadeEnd;
+        for (int i=0; i<MAXPLAYERS; i++)
+        {
+            if (!playeringame[i] || !players[i].mo) continue;
+            nearest = min(nearest,master.Vec3To(players[i].mo).Length());
+        }
+        return nearest;
+    }
+
+    void DropBands()
+    {
+        if (middle) middle.Destroy();
+        if (upper) upper.Destroy();
+        middle = null;
+        upper = null;
+    }
+
+    void SleepShade()
+    {
+        alpha = 0;
+        bInvisible = true;
+        DropBands();
+        if (blob) blob.Destroy();
+        blob = null;
+        started = false;
+        detailed = false;
+        drift = (0,0);
+        goalDrift = (0,0);
+    }
+
     override void Tick()
     {
         Super.Tick();
         if (!master) return;
+        // Sleeping controllers check distance every four tics. They do no
+        // lighting, ground traces, pose selection or sprite movement.
+        if (!started && (level.time+phase)%4 != 0) return;
+        double rangeNow = PlayerRange();
+        if (rangeNow >= FadeEnd || (!bodyShade && rangeNow >= BlendEnd) ||
+            master.bInvisible || master.sprite == GetSpriteIndex('TNT1'))
+        {
+            if (started) SleepShade();
+            return;
+        }
 
-        if (!started || previousPose != master.sprite)
+        double detail = clamp((BlendEnd-rangeNow)/(BlendEnd-FullEnd),0.0,1.0);
+        double fade = clamp((FadeEnd-rangeNow)/(FadeEnd-FadeStart),0.0,1.0);
+        bool needBands = detail > 0;
+        bool needBlob = bodyShade && detail < 1;
+        if (bodyShade && needBands && !middle)
+        {
+            middle = TAAShadowBand(Actor.Spawn("TAAShadowBand",master.pos));
+            upper = TAAShadowBand(Actor.Spawn("TAAShadowBand",master.pos));
+            if (middle) middle.master = master;
+            if (upper) upper.master = master;
+        }
+        // Keep hidden helpers over a short buffer to avoid spawn churn.
+        if (rangeNow > BlendEnd+64 && middle) DropBands();
+        if (rangeNow < FullEnd-64 && blob)
+        {
+            blob.Destroy();
+            blob = null;
+        }
+        bool freshBlob = needBlob && !blob;
+        if (freshBlob)
+        {
+            blob = TAASoftShade(Actor.Spawn("TAASoftShade",master.pos));
+            if (blob) blob.master = master;
+        }
+        if (needBands && (!detailed || previousPose != master.sprite))
         {
             previousPose = master.sprite;
             Name kind = master.GetClassName();
             if (TAAVaultFigure(master)) kind = TAAVaultFigure(master).ShadowKind();
-            mapped = SelectMask(kind,0);
+            if (!SelectMask(kind,0))
+            {
+                SleepShade();
+                return;
+            }
             if (middle) middle.SelectMask(kind,1);
             if (upper) upper.SelectMask(kind,2);
         }
-        if (!mapped || master.bInvisible)
-        {
-            alpha = 0;
-            if (middle) middle.alpha = 0;
-            if (upper) upper.alpha = 0;
-            started = false;
-            return;
-        }
 
-        frame = master.frame;
-        Vector3 here = (master.pos.x, master.pos.y, master.floorz+0.35);
-        if (!started || abs(here.z-sampledAt.z)>2 || (here.xy-sampledAt.xy).Length()>6)
+        Vector3 here = (master.pos.x,master.pos.y,master.floorz+0.35);
+        if (!started || abs(here.z-sampledAt.z)>2 ||
+            (here.xy-sampledAt.xy).Length()>(needBands ? 6.0 : 24.0))
             SampleGround(here);
 
         double slope = sqrt(gradientX*gradientX + gradientY*gradientY);
@@ -108,26 +187,52 @@ class TAAGroundShade : TAAShadowBand
         pitch = -atan2(slope,1.0);
         roll = master.angle-angle;
         double width = master.scale.x*coverage;
-        if (middle)
+        if (bodyShade)
         {
-            width /= 0.875;
-            if (!started || level.time%3 == phase)
+            int period = needBands ? 3 : 9;
+            if (!started || (level.time+phase)%period == 0)
             {
                 let tracker = TAAShadowHandler(EventHandler.Find("TAAShadowHandler"));
-                if (tracker) goalDrift = tracker.Projection(master);
+                if (tracker) goalDrift = tracker.Projection(master,needBands);
             }
             if (!started) drift = goalDrift;
-            else drift += (goalDrift-drift)*0.38;
+            else drift += (goalDrift-drift)*(needBands ? 0.38 : 0.19);
         }
-        scale = (width,width);
         double gap = max(0.0,master.pos.z-master.floorz);
-        alpha = master.alpha*coverage*clamp(1.0-gap/110.0,0.0,1.0);
-
+        double density = master.alpha*coverage*clamp(1.0-gap/110.0,0.0,1.0)*fade;
         bool smoothMove = started && abs(pos.z-here.z)<8 && (here.xy-pos.xy).Length()<48;
-        PlaceBand(middle,26,here,smoothMove);
-        PlaceBand(upper,50,here,smoothMove);
+
+        bInvisible = !needBands;
+        alpha = density*detail;
+        if (needBands)
+        {
+            frame = master.frame;
+            double sizeNow = bodyShade ? width/0.875 : width;
+            scale = (sizeNow,sizeNow);
+            PlaceBand(middle,26,here,smoothMove && detailed);
+            PlaceBand(upper,50,here,smoothMove && detailed);
+        }
+        else if (detailed)
+        {
+            if (middle) middle.alpha = 0;
+            if (upper) upper.alpha = 0;
+        }
+        if (needBlob && blob)
+        {
+            Vector2 shiftXY = drift*(14*width*coverage);
+            double dz = gradientX*shiftXY.x+gradientY*shiftXY.y;
+            double extent = width*clamp(master.radius/20.0,0.95,1.42);
+            blob.scale = (extent,extent);
+            blob.angle = angle;
+            blob.pitch = pitch;
+            blob.roll = roll;
+            blob.alpha = density*(1.0-detail);
+            blob.SetOrigin(here+(shiftXY.x,shiftXY.y,dz+0.07),smoothMove && !freshBlob);
+        }
+        else if (blob) blob.alpha = 0;
         SetOrigin(here,smoothMove);
         started = true;
+        detailed = needBands;
     }
 }
 
@@ -155,15 +260,9 @@ class TAAShadowHandler : EventHandler
         let shade = TAAGroundShade(Actor.Spawn("TAAGroundShade",body.pos));
         if (!shade) return;
         shade.master = body;
-        if (kind == 'TAASwarmer' || kind == 'TAARioter' || kind == 'TAASorcerer' ||
-            kind == 'TAAPrism' || kind == 'TAARammer')
-        {
-            shade.phase = serial++ % 3;
-            shade.middle = TAAShadowBand(Actor.Spawn("TAAShadowBand",body.pos));
-            shade.upper = TAAShadowBand(Actor.Spawn("TAAShadowBand",body.pos));
-            if (shade.middle) shade.middle.master = body;
-            if (shade.upper) shade.upper.master = body;
-        }
+        shade.phase = serial++ % 36;
+        shade.bodyShade = kind == 'TAASwarmer' || kind == 'TAARioter' ||
+            kind == 'TAASorcerer' || kind == 'TAAPrism' || kind == 'TAARammer';
     }
 
     override void WorldTick()
@@ -188,7 +287,7 @@ class TAAShadowHandler : EventHandler
         return 172;
     }
 
-    Vector2 Projection(Actor body)
+    Vector2 Projection(Actor body, bool fullDetail)
     {
         Vector3 hub = body.pos + (0,0,24);
         Actor first = null, second = null;
@@ -225,7 +324,7 @@ class TAAShadowHandler : EventHandler
         // shortens the cast between opposing lamps, avoiding angle flips.
         Vector2 drift = (0,0);
         double total = 0;
-        for (int j=0; j<2; j++)
+        for (int j=0; j<(fullDetail ? 2 : 1); j++)
         {
             Actor source = j==0 ? first : second;
             if (!source) continue;

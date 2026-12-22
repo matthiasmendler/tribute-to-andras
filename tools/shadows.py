@@ -27,7 +27,7 @@ def mappings(defs):
     return groups
 
 
-def png(alpha):
+def png(alpha, center=False):
     def chunk(tag,data):
         return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
     h,w=alpha.shape
@@ -35,6 +35,7 @@ def png(alpha):
     rgba=np.zeros((h,w,4),'uint8')
     rgba[:,:,3]=alpha
     return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+
+            (chunk(b'grAb',struct.pack('>ii',w//2,h//2)) if center else b'')+
             chunk(b'IDAT',zlib.compress(b''.join(b'\0'+row.tobytes() for row in rgba),9))+
             chunk(b'IEND',b''))
 
@@ -97,8 +98,18 @@ def render(path,index,small,air,band):
         broad*=.70
         ambient*=.70
     mask=1-(1-broad)*(1-ambient)*(1-tight)
+    # Extra density through the penumbra, limited gain on dense foot contacts.
+    mask=1-(1-mask)**1.28
     mask[:2]=mask[-2:]=mask[:,:2]=mask[:,-2:]=0
     return np.rint(mask*255).astype('uint8')
+
+
+def blob_sprite():
+    import numpy as np
+    y,x=np.mgrid[-31.5:32,-31.5:32]
+    r2=(x/26)**2+(y/21)**2
+    mask=np.exp(-1.6*r2)*np.clip((1.36-r2)/.52,0,1)
+    return png(np.rint(165*mask).astype('uint8'),center=True)
 
 
 def bake():
@@ -147,6 +158,8 @@ def bake():
     for stale in dest.glob('sh[0-9][0-9].png'):
         if int(stale.stem[2:])>=len(atlas):
             stale.unlink()
+    (src/'sprites').mkdir(exist_ok=True)
+    (src/'sprites/TBLBA0.png').write_bytes(blob_sprite())
     tex=src/'TEXTURES'
     tex.write_text(tex.read_text().split(marker)[0].rstrip()+'\n\n'+'\n'.join(textures)+'\n')
     code=marker+"""
@@ -183,6 +196,10 @@ def check_shadows(archive):
         return archive.read(name).decode()
     groups=mappings(read('MODELDEF'))
     assert set(bodies)<=set(actor for actor,_ in groups)
+    sprite=archive.read('sprites/TBLBA0.png')
+    assert struct.unpack_from('>II',sprite,16)==(64,64)
+    assert b'grAb'+struct.pack('>ii',32,32) in sprite
+    assert 'TBLB A -1' in read('actors/shadows.zs')
     script=read('actors/shadowframes.zs')
     assert '"TAAShadowHandler"' in read('MAPINFO')
     assert 'actors/shadows.zs' in read('ZSCRIPT')
