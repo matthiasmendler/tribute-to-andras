@@ -16,7 +16,10 @@ class TAARammerBlendShade : TAAGroundShade
     int lastAtlasMode;
     int shaderPoseID;
     bool shaderConfigured;
-    TAARammerBlendShade wallA, wallB;
+    TAARammerBlendShade wallA, wallB, capA, capB;
+    Vector3 capOrigin;
+    int capCode, faceCode;
+    double faceScale;
     Vector3 wallOrigin;
     double wallFacing;
     int wallCode;
@@ -335,10 +338,17 @@ class TAARammerBlendShade : TAAGroundShade
     {
         if (wallA) wallA.Destroy();
         if (wallB) wallB.Destroy();
+        if (capA) capA.Destroy();
+        if (capB) capB.Destroy();
+        capA = null;
+        capB = null;
         wallA = null;
         wallB = null;
         receiver = null;
         wallCode = 0;
+        capCode = 0;
+        faceCode = 0;
+        faceScale = 1.;
         probeTime = 0;
     }
 
@@ -347,6 +357,9 @@ class TAARammerBlendShade : TAAGroundShade
     void ProbeWall(Vector3 placement, double width, int heading, int reach)
     {
         wallCode = 0;
+        capCode = 0;
+        faceCode = 0;
+        faceScale = 1.;
         if (width <= 0 || reach < 56 || abs(pitch) > .01 || coverage < .99) return;
         if (probeTime <= level.time || (master.pos.xy-lastProbe).Length()>5 ||
             (lastCast-drift).Length()>.10)
@@ -357,8 +370,8 @@ class TAARammerBlendShade : TAAGroundShade
             probeTime = level.time+3;
             FLineTraceData probe;
             if (master.LineTrace(atan2(drift.y,drift.x),145*width,0,
-                TRF_ABSPOSITION|TRF_THRUACTORS,master.floorz+8,lastProbe.x,lastProbe.y,probe)
-                && probe.HitLine && !probe.HitLine.backsector && !probe.NumPortals)
+                TRF_ABSPOSITION|TRF_THRUACTORS,master.floorz+4,lastProbe.x,lastProbe.y,probe)
+                && probe.HitLine && !probe.NumPortals && !probe.Hit3DFloor)
                 receiver = probe.HitLine;
         }
         if (!receiver) return;
@@ -377,21 +390,56 @@ class TAARammerBlendShade : TAAGroundShade
         double rel = deltaangle(master.angle,wallFacing+180);
         int normalBin = (int(floor(rel*32./360.+.5))+32)%32;
         int offsetBin = int(clamp(dist/(4.*width)+.5,0.,25.));
-        // Radix packing leaves blue 0..8 reserved for the original GPU path.
+        // A hit is always in the forward half-circle of the normal.
+        // Store relative heading to make room for a third receiving plane.
         int h = ((heading+2)/4)%64;
-        int r = (reach+8)/17;
-        wallCode = 1+(((offsetBin*32+normalBin)*16+r)*64+h);
+        int relative = (h-normalBin*2+64+16)%64;
+        if (relative >= 32) return;
+        int r = clamp((reach+8)/17,3,15);
+        int sampleCode = ((normalBin*13+r-3)*32+relative);
+        int faceBin = 26+offsetBin;
+        if (receiver.backsector)
+        {
+            // Accept only a real, flat floor rise, never a closed door,
+            // midtexture or ceiling. Check both sides in either line order.
+            let high = receiver.frontsector;
+            let low = receiver.backsector;
+            if (high.floorplane.ZatPoint(foot) < low.floorplane.ZatPoint(foot))
+            {
+                high = receiver.backsector;
+                low = receiver.frontsector;
+            }
+            double topZ = high.floorplane.ZatPoint(foot);
+            double rise = topZ-master.floorz;
+            if (abs(low.floorplane.ZatPoint(foot)-master.floorz)>.1 ||
+                abs(high.floorplane.normal.z-1.)>.0001 ||
+                high.ceilingplane.ZatPoint(foot)<=topZ ||
+                rise<8. || rise>32.*width || offsetBin>13) return;
+            int heightBin = clamp(int(rise/(8.*width)+.5),1,4);
+            faceBin = 78+(heightBin-1)*14+offsetBin;
+            faceScale = rise/(8.*width*heightBin);
+            // At height z the same ray lands z*cast closer to the lamp.
+            // Use the rounded values that the fragment shader will decode.
+            double phi = master.angle+h*360./64.;
+            Vector2 shift = (cos(phi),sin(phi))*(r*.06*rise);
+            capOrigin = placement+(-shift.x,-shift.y,rise);
+            int capBin = int(clamp((dist+(shift dot n))/(4.*width)+.5,0.,25.));
+            capCode = 1+((52+capBin)*13312+sampleCode);
+        }
+        wallCode = 1+offsetBin*13312+sampleCode;
+        faceCode = 1+faceBin*13312+sampleCode;
     }
 
-    int PlaneColor(int poseID, bool vertical)
+    int PlaneColor(int poseID, int planeCode)
     {
-        int bits = ((wallCode-1)*2+int(vertical))*9+poseID%9;
+        int bits = (planeCode-1)*9+poseID%9;
         return ((bits/247)<<8) | (9+bits%247);
     }
 
-    TAARammerBlendShade WallSlot(TAARammerBlendShade target, TAARammerBlendShade source)
+    TAARammerBlendShade WallSlot(TAARammerBlendShade target, TAARammerBlendShade source, bool cap = false)
     {
-        if (!source || !source.slotValid || !wallCode)
+        int code = cap ? capCode : faceCode;
+        if (!source || !source.slotValid || !code)
         {
             if (target) { target.alpha=0; target.bInvisible=true; }
             return target;
@@ -403,19 +451,20 @@ class TAARammerBlendShade : TAAGroundShade
             target.master = master;
             target.atlasPeerOnly = true;
             target.atlasPeerOwner = self;
-            target.bFlatSprite = false;
-            target.bWallSprite = true;
+            target.bFlatSprite = cap;
+            target.bWallSprite = !cap;
             target.SetShaderStyle(true);
             target.bInterpolateAngles = false;
         }
         target.sprite = source.sprite;
         target.frame = source.frame;
         target.scale = source.scale;
-        target.angle = wallFacing;
+        if (!cap) target.scale.y *= faceScale;
+        target.angle = cap ? angle : wallFacing;
         target.pitch = 0;
         target.roll = 0;
-        target.SetOrigin(wallOrigin,false);
-        target.SetShade(color(PlaneColor(source.shaderPoseID,true)));
+        target.SetOrigin(cap ? capOrigin : wallOrigin,false);
+        target.SetShade(color(PlaneColor(source.shaderPoseID,code)));
         target.alpha = source.alpha;
         target.bInvisible = false;
         return target;
@@ -429,7 +478,7 @@ class TAARammerBlendShade : TAAGroundShade
         {
             // Fixed RGB contains only independent shadow parameters, not
             // lighting. Fullbright keeps sector sprite color from changing it.
-            if (wallCode) slot.SetShade(color(PlaneColor(slot.shaderPoseID,false)));
+            if (wallCode) slot.SetShade(color(PlaneColor(slot.shaderPoseID,wallCode)));
             else slot.SetShade(color((heading<<16)|(reach<<8)|(slot.shaderPoseID%9)));
         }
         slot.alpha = slot.slotValid ? opacity : 0.;
@@ -461,6 +510,8 @@ class TAARammerBlendShade : TAAGroundShade
         {
             wallA = WallSlot(wallA,self);
             wallB = WallSlot(wallB,atlasPeer);
+            capA = WallSlot(capA,self,true);
+            capB = WallSlot(capB,atlasPeer,true);
         }
         return true;
     }

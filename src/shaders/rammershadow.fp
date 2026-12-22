@@ -41,20 +41,24 @@ vec4 ProcessTexel()
         int bits = (int(encoded.r)*256+int(encoded.g))*247+int(encoded.b)-9;
         pose = bits%9;
         bits /= 9;
-        bool vertical = (bits%2)!=0;
-        bits /= 2;
-        heading = float(bits%64)*0.25;
-        bits /= 64;
-        reach = float(bits%16)*0.06;
-        bits /= 16;
-        float theta = float(bits%32)*0.19634954085;
+        // 32 relative headings x 13 reaches x 32 wall normals.
+        int relative = bits%32-16;
+        bits /= 32;
+        reach = float(3+bits%13)*0.06;
+        bits /= 13;
+        int normalBin = bits%32;
+        heading = float((normalBin*2+relative+64)%64)*0.25;
+        float theta = float(normalBin)*0.19634954085;
         vec2 n = vec2(cos(theta),sin(theta));
-        float distanceUV = float(bits/32)/56.0;
-        if (vertical)
+        int plane = bits/32;
+        bool cap = plane>=52 && plane<78;
+        bool stepFace = plane>=78;
+        float distanceUV = float(stepFace ? (plane-78)%14 : plane%26)/56.0;
+        if (stepFace || (plane>=26 && !cap))
         {
-            // Trace this surface point down the cast direction to the atlas.
             float z = -localUV.y;
             if (z<0.0) return vec4(0.0);
+            if (stepFace && z>float(1+(plane-78)/14)/28.0) return vec4(0.0);
             float phi = heading*0.3926990817;
             vec2 castDir = reach*vec2(cos(phi),sin(phi));
             vec2 xy = n*distanceUV + vec2(n.y,-n.x)*localUV.x + castDir*z;
@@ -64,6 +68,7 @@ vec4 ProcessTexel()
         else
         {
             float beyond = dot(vec2(-localUV.y,localUV.x),n)-distanceUV;
+            if (cap) beyond = -beyond;
             if (beyond>0.012) return vec4(0.0);
             wallFade = 1.0-smoothstep(0.0,0.012,beyond);
         }

@@ -111,11 +111,11 @@ For a comparison, start a fresh TESTMAP on each branch. Watch a monster moving p
 
 Start a fresh TESTMAP and enter **WALLS / RAMPS** from the south end of the shadow hub. Set `taa_prism_shadow 4` and `taa_rammer_shadow 4` independently. Switch either to 3 to compare from the same spot. Press Use on a figure to change pose.
 
-The south wall has a Prism and a corner Rammer. Watch the floor seam from an angle as the lamps move. The north side has a Prism on a 1:8 ramp and a Rammer on a 1:4 ramp. Both slopes lead to level landings. The 24-unit block exposes the current step limitation.
+The south wall has a Prism and a corner Rammer. Watch the floor seam from an angle as the lamps move. The north side has a Prism on a 1:8 ramp and a Rammer on a 1:4 ramp. Both slopes lead to level landings. At the 24-unit block, look down from the side as the light moves behind the Prism. The shadow should climb the front and continue onto the top when the projected silhouette reaches that high.
 
-Mode 4 traces along the cast at close range. It clips the floor mask and reprojects it onto one nearby solid, one-sided wall using up to two reusable wall sprites for pose blending. The wall and floor share the same atlas. Packing the wall angle and distance into the sprite color reduces directional and elevation precision while a wall is active. The normal mode 3 path remains in use away from a wall and on continuous slopes. The existing distance fades still apply.
+Mode 4 traces along the cast at close range. It clips the floor mask and reprojects it onto one nearby solid, one-sided wall using up to two reusable wall sprites for pose blending. On a nearby flat step (8–32 units at normal scale), the front projection stops at the lip and a second pair of reusable sprites projects onto the raised floor. Its offset depends on the rise and light direction. All three surfaces share the same atlas. Packing the wall angle and distance into the sprite color reduces directional and elevation precision while a wall is active. The normal mode 3 path remains in use away from a wall and on continuous slopes. The existing distance fades still apply.
 
-This first pass can switch faces at corners. It does not split a shadow across two walls, across a ramp seam, over a ledge or up a low two-sided step. The finite wall endpoints, jumping past the wall plane and very shallow light angles can cause clipping or a brief pop. Moving geometry and portals are outside the test scope.
+This first pass can switch faces at corners. It does not split a shadow across two walls, across a ramp seam, down a ledge or across successive steps. The raised surface is approximated as a plane beyond the front edge, so narrow blocks may show spill at the sides or back. The finite wall endpoints, jumping past the wall plane and very shallow light angles can cause clipping or a brief pop. Moving geometry and portals are outside the test scope.
 
 ### Rammer directional shadow experiment
 
