@@ -74,11 +74,13 @@ Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault
 
 All five monsters have separate gib deaths. Rioter, Rammer and Prism use overkill thresholds of 25, 65 and 100 HP respectively. Each scatters five model-specific pieces. The Rammer’s charged detonation still uses its own implosion. The Sorcerer’s head and the new fragments tumble until they reach the floor, bounce once when there is headroom, settle and fade. The Swarmer keeps its existing gibs.
 
-## Animated floor shadows
+## Dynamic floor shadows (test branch)
 
-All five monsters and 27 large fragments use a translucent flat sprite. The mask combines a soft silhouette projected slightly behind the body with darker contact around low geometry. It follows the current MD3 pose and facing, including death and recovery. The airborne part of the Rammer dive drops the tight contact layer.
+Each of the five monsters uses three height bands baked from the animated MD3. The lower band anchors the feet. The middle and upper bands slide away from nearby lights, up to 32 units for the upper band on a unit-scale model. The airborne part of the Rammer dive drops the tight contact layer. The 27 large fragments retain their single shadow.
 
-These shadows use a fixed projection relative to the body. They do not track lamps or project onto walls. Height fades the mask, and floor probes tilt it on ramps or shrink it near steps. A single flat sprite can still overhang narrow ledges. To check in TESTMAP, watch a Rammer dive across a lit floor, then look at monsters above and below a bridge.
+The two strongest nearby candidates get visibility traces every third tic, staggered across monsters. Point lamps use their map arguments. Selected attack effects, including Swarmer spheres, Sorcerer beam lights, Rioter flares and Prism pulses, use approximate light ranges. This works independently of renderer light settings. With no source the layers settle directly underneath. Opposing lamps can cancel out. These sprites do not project onto walls, and may overhang ledges or show gaps between bands.
+
+For a comparison, start a fresh TESTMAP on each branch. Watch a monster moving past a fixed lamp, then let a Swarmer fire across its path. Check a Rammer diving under a bridge and a Prism collapsing. Compare frame times in the mixed arenas. Avoid reusing saves between branches.
 
 The PNG atlases and frame definitions are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` with NumPy and SciPy installed, then build normally. The regular build and checks need neither package.
 

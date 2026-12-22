@@ -37,217 +37,517 @@ class TAAShadowFrames : Actor
             kind == 'TAAGibGauntlet';
     }
 
-    bool SelectMask(Name kind)
+    bool SelectMask(Name kind, int band)
     {
         if (kind == 'S3GHead' && master.sprite == GetSpriteIndex('SGHD'))
-            return SetStateLabel("Mask000");
+        {
+            if (band == 0) return SetStateLabel("MaskZ000");
+        }
         if (kind == 'S3GClaw' && master.sprite == GetSpriteIndex('SGCL'))
-            return SetStateLabel("Mask001");
+        {
+            if (band == 0) return SetStateLabel("MaskZ001");
+        }
         if (kind == 'S3GHeap' && master.sprite == GetSpriteIndex('SGHP'))
-            return SetStateLabel("Mask002");
+        {
+            if (band == 0) return SetStateLabel("MaskZ002");
+        }
         if (kind == 'S3GShin' && master.sprite == GetSpriteIndex('SXSN'))
-            return SetStateLabel("Mask003");
+        {
+            if (band == 0) return SetStateLabel("MaskZ003");
+        }
         if (kind == 'S3GArm' && master.sprite == GetSpriteIndex('SXAR'))
-            return SetStateLabel("Mask004");
+        {
+            if (band == 0) return SetStateLabel("MaskZ004");
+        }
         if (kind == 'S3GRib' && master.sprite == GetSpriteIndex('SXRB'))
-            return SetStateLabel("Mask005");
+        {
+            if (band == 0) return SetStateLabel("MaskZ005");
+        }
         if (kind == 'TAASwarmer' && master.sprite == GetSpriteIndex('S3DI'))
-            return SetStateLabel("Mask006");
+        {
+            if (band == 0) return SetStateLabel("MaskZ006");
+            if (band == 1) return SetStateLabel("MaskY006");
+            if (band == 2) return SetStateLabel("MaskX006");
+        }
         if (kind == 'TAASwarmer' && master.sprite == GetSpriteIndex('S3DW'))
-            return SetStateLabel("Mask007");
+        {
+            if (band == 0) return SetStateLabel("MaskZ007");
+            if (band == 1) return SetStateLabel("MaskY007");
+            if (band == 2) return SetStateLabel("MaskX007");
+        }
         if (kind == 'TAASwarmer' && master.sprite == GetSpriteIndex('S3DA'))
-            return SetStateLabel("Mask008");
+        {
+            if (band == 0) return SetStateLabel("MaskZ008");
+            if (band == 1) return SetStateLabel("MaskY008");
+            if (band == 2) return SetStateLabel("MaskX008");
+        }
         if (kind == 'TAASwarmer' && master.sprite == GetSpriteIndex('S3DP'))
-            return SetStateLabel("Mask009");
+        {
+            if (band == 0) return SetStateLabel("MaskZ009");
+            if (band == 1) return SetStateLabel("MaskY009");
+            if (band == 2) return SetStateLabel("MaskX009");
+        }
         if (kind == 'TAASwarmer' && master.sprite == GetSpriteIndex('S3DD'))
-            return SetStateLabel("Mask010");
+        {
+            if (band == 0) return SetStateLabel("MaskZ010");
+            if (band == 1) return SetStateLabel("MaskY010");
+            if (band == 2) return SetStateLabel("MaskX010");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQID'))
-            return SetStateLabel("Mask011");
+        {
+            if (band == 0) return SetStateLabel("MaskZ011");
+            if (band == 1) return SetStateLabel("MaskY011");
+            if (band == 2) return SetStateLabel("MaskX011");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQWA'))
-            return SetStateLabel("Mask012");
+        {
+            if (band == 0) return SetStateLabel("MaskZ012");
+            if (band == 1) return SetStateLabel("MaskY012");
+            if (band == 2) return SetStateLabel("MaskX012");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQWB'))
-            return SetStateLabel("Mask013");
+        {
+            if (band == 0) return SetStateLabel("MaskZ013");
+            if (band == 1) return SetStateLabel("MaskY013");
+            if (band == 2) return SetStateLabel("MaskX013");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQIN'))
-            return SetStateLabel("Mask014");
+        {
+            if (band == 0) return SetStateLabel("MaskZ014");
+            if (band == 1) return SetStateLabel("MaskY014");
+            if (band == 2) return SetStateLabel("MaskX014");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQVO'))
-            return SetStateLabel("Mask015");
+        {
+            if (band == 0) return SetStateLabel("MaskZ015");
+            if (band == 1) return SetStateLabel("MaskY015");
+            if (band == 2) return SetStateLabel("MaskX015");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQEX'))
-            return SetStateLabel("Mask016");
+        {
+            if (band == 0) return SetStateLabel("MaskZ016");
+            if (band == 1) return SetStateLabel("MaskY016");
+            if (band == 2) return SetStateLabel("MaskX016");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQPU'))
-            return SetStateLabel("Mask017");
+        {
+            if (band == 0) return SetStateLabel("MaskZ017");
+            if (band == 1) return SetStateLabel("MaskY017");
+            if (band == 2) return SetStateLabel("MaskX017");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQKI'))
-            return SetStateLabel("Mask018");
+        {
+            if (band == 0) return SetStateLabel("MaskZ018");
+            if (band == 1) return SetStateLabel("MaskY018");
+            if (band == 2) return SetStateLabel("MaskX018");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQPN'))
-            return SetStateLabel("Mask019");
+        {
+            if (band == 0) return SetStateLabel("MaskZ019");
+            if (band == 1) return SetStateLabel("MaskY019");
+            if (band == 2) return SetStateLabel("MaskX019");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQDA'))
-            return SetStateLabel("Mask020");
+        {
+            if (band == 0) return SetStateLabel("MaskZ020");
+            if (band == 1) return SetStateLabel("MaskY020");
+            if (band == 2) return SetStateLabel("MaskX020");
+        }
         if (kind == 'TAARioter' && master.sprite == GetSpriteIndex('CQDB'))
-            return SetStateLabel("Mask021");
+        {
+            if (band == 0) return SetStateLabel("MaskZ021");
+            if (band == 1) return SetStateLabel("MaskY021");
+            if (band == 2) return SetStateLabel("MaskX021");
+        }
         if (kind == 'TAASorcerer' && master.sprite == GetSpriteIndex('VJID'))
-            return SetStateLabel("Mask022");
+        {
+            if (band == 0) return SetStateLabel("MaskZ022");
+            if (band == 1) return SetStateLabel("MaskY022");
+            if (band == 2) return SetStateLabel("MaskX022");
+        }
         if (kind == 'TAASorcerer' && master.sprite == GetSpriteIndex('VJWK'))
-            return SetStateLabel("Mask023");
+        {
+            if (band == 0) return SetStateLabel("MaskZ023");
+            if (band == 1) return SetStateLabel("MaskY023");
+            if (band == 2) return SetStateLabel("MaskX023");
+        }
         if (kind == 'TAASorcerer' && master.sprite == GetSpriteIndex('VJCH'))
-            return SetStateLabel("Mask024");
+        {
+            if (band == 0) return SetStateLabel("MaskZ024");
+            if (band == 1) return SetStateLabel("MaskY024");
+            if (band == 2) return SetStateLabel("MaskX024");
+        }
         if (kind == 'TAASorcerer' && master.sprite == GetSpriteIndex('VJBM'))
-            return SetStateLabel("Mask025");
+        {
+            if (band == 0) return SetStateLabel("MaskZ025");
+            if (band == 1) return SetStateLabel("MaskY025");
+            if (band == 2) return SetStateLabel("MaskX025");
+        }
         if (kind == 'TAASorcerer' && master.sprite == GetSpriteIndex('VJEN'))
-            return SetStateLabel("Mask026");
+        {
+            if (band == 0) return SetStateLabel("MaskZ026");
+            if (band == 1) return SetStateLabel("MaskY026");
+            if (band == 2) return SetStateLabel("MaskX026");
+        }
         if (kind == 'TAASorcerer' && master.sprite == GetSpriteIndex('VJKK'))
-            return SetStateLabel("Mask027");
+        {
+            if (band == 0) return SetStateLabel("MaskZ027");
+            if (band == 1) return SetStateLabel("MaskY027");
+            if (band == 2) return SetStateLabel("MaskX027");
+        }
         if (kind == 'TAASorcerer' && master.sprite == GetSpriteIndex('VJPN'))
-            return SetStateLabel("Mask028");
+        {
+            if (band == 0) return SetStateLabel("MaskZ028");
+            if (band == 1) return SetStateLabel("MaskY028");
+            if (band == 2) return SetStateLabel("MaskX028");
+        }
         if (kind == 'TAASorcerer' && master.sprite == GetSpriteIndex('VJDE'))
-            return SetStateLabel("Mask029");
+        {
+            if (band == 0) return SetStateLabel("MaskZ029");
+            if (band == 1) return SetStateLabel("MaskY029");
+            if (band == 2) return SetStateLabel("MaskX029");
+        }
         if (kind == 'VJBracer' && master.sprite == GetSpriteIndex('VJGA'))
-            return SetStateLabel("Mask030");
+        {
+            if (band == 0) return SetStateLabel("MaskZ030");
+        }
         if (kind == 'VJClaw' && master.sprite == GetSpriteIndex('VJGC'))
-            return SetStateLabel("Mask031");
+        {
+            if (band == 0) return SetStateLabel("MaskZ031");
+        }
         if (kind == 'VJShin' && master.sprite == GetSpriteIndex('VJGS'))
-            return SetStateLabel("Mask032");
+        {
+            if (band == 0) return SetStateLabel("MaskZ032");
+        }
         if (kind == 'VJHeel' && master.sprite == GetSpriteIndex('VJGF'))
-            return SetStateLabel("Mask033");
+        {
+            if (band == 0) return SetStateLabel("MaskZ033");
+        }
         if (kind == 'VJChest' && master.sprite == GetSpriteIndex('VJGT'))
-            return SetStateLabel("Mask034");
+        {
+            if (band == 0) return SetStateLabel("MaskZ034");
+        }
         if (kind == 'TAAPrism' && master.sprite == GetSpriteIndex('PRID'))
-            return SetStateLabel("Mask035");
+        {
+            if (band == 0) return SetStateLabel("MaskZ035");
+            if (band == 1) return SetStateLabel("MaskY035");
+            if (band == 2) return SetStateLabel("MaskX035");
+        }
         if (kind == 'TAAPrism' && master.sprite == GetSpriteIndex('PRWK'))
-            return SetStateLabel("Mask036");
+        {
+            if (band == 0) return SetStateLabel("MaskZ036");
+            if (band == 1) return SetStateLabel("MaskY036");
+            if (band == 2) return SetStateLabel("MaskX036");
+        }
         if (kind == 'TAAPrism' && master.sprite == GetSpriteIndex('PRPN'))
-            return SetStateLabel("Mask037");
+        {
+            if (band == 0) return SetStateLabel("MaskZ037");
+            if (band == 1) return SetStateLabel("MaskY037");
+            if (band == 2) return SetStateLabel("MaskX037");
+        }
         if (kind == 'TAAPrism' && master.sprite == GetSpriteIndex('PRCS'))
-            return SetStateLabel("Mask038");
+        {
+            if (band == 0) return SetStateLabel("MaskZ038");
+            if (band == 1) return SetStateLabel("MaskY038");
+            if (band == 2) return SetStateLabel("MaskX038");
+        }
         if (kind == 'TAAPrism' && master.sprite == GetSpriteIndex('PRDY'))
-            return SetStateLabel("Mask039");
+        {
+            if (band == 0) return SetStateLabel("MaskZ039");
+            if (band == 1) return SetStateLabel("MaskY039");
+            if (band == 2) return SetStateLabel("MaskX039");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('S3DI'))
-            return SetStateLabel("Mask040");
+        {
+            if (band == 0) return SetStateLabel("MaskZ040");
+            if (band == 1) return SetStateLabel("MaskY040");
+            if (band == 2) return SetStateLabel("MaskX040");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('S3DA'))
-            return SetStateLabel("Mask041");
+        {
+            if (band == 0) return SetStateLabel("MaskZ041");
+            if (band == 1) return SetStateLabel("MaskY041");
+            if (band == 2) return SetStateLabel("MaskX041");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('S3DP'))
-            return SetStateLabel("Mask042");
+        {
+            if (band == 0) return SetStateLabel("MaskZ042");
+            if (band == 1) return SetStateLabel("MaskY042");
+            if (band == 2) return SetStateLabel("MaskX042");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('S3DD'))
-            return SetStateLabel("Mask043");
+        {
+            if (band == 0) return SetStateLabel("MaskZ043");
+            if (band == 1) return SetStateLabel("MaskY043");
+            if (band == 2) return SetStateLabel("MaskX043");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('RAML'))
-            return SetStateLabel("Mask044");
+        {
+            if (band == 0) return SetStateLabel("MaskZ044");
+            if (band == 1) return SetStateLabel("MaskY044");
+            if (band == 2) return SetStateLabel("MaskX044");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('RAMR'))
-            return SetStateLabel("Mask045");
+        {
+            if (band == 0) return SetStateLabel("MaskZ045");
+            if (band == 1) return SetStateLabel("MaskY045");
+            if (band == 2) return SetStateLabel("MaskX045");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('RAMV'))
-            return SetStateLabel("Mask046");
+        {
+            if (band == 0) return SetStateLabel("MaskZ046");
+            if (band == 1) return SetStateLabel("MaskY046");
+            if (band == 2) return SetStateLabel("MaskX046");
+        }
         if (kind == 'VJCrown' && master.sprite == GetSpriteIndex('VJGH'))
-            return SetStateLabel("Mask047");
+        {
+            if (band == 0) return SetStateLabel("MaskZ047");
+        }
         if (kind == 'TAAGibBeak' && master.sprite == GetSpriteIndex('GQRA'))
-            return SetStateLabel("Mask048");
+        {
+            if (band == 0) return SetStateLabel("MaskZ048");
+        }
         if (kind == 'TAAGibArm' && master.sprite == GetSpriteIndex('GQRB'))
-            return SetStateLabel("Mask049");
+        {
+            if (band == 0) return SetStateLabel("MaskZ049");
+        }
         if (kind == 'TAAGibRibs' && master.sprite == GetSpriteIndex('GQRC'))
-            return SetStateLabel("Mask050");
+        {
+            if (band == 0) return SetStateLabel("MaskZ050");
+        }
         if (kind == 'TAAGibFoot' && master.sprite == GetSpriteIndex('GQRD'))
-            return SetStateLabel("Mask051");
+        {
+            if (band == 0) return SetStateLabel("MaskZ051");
+        }
         if (kind == 'TAAGibHand' && master.sprite == GetSpriteIndex('GQRE'))
-            return SetStateLabel("Mask052");
+        {
+            if (band == 0) return SetStateLabel("MaskZ052");
+        }
         if (kind == 'TAAGibDome' && master.sprite == GetSpriteIndex('GQPA'))
-            return SetStateLabel("Mask053");
+        {
+            if (band == 0) return SetStateLabel("MaskZ053");
+        }
         if (kind == 'TAAGibFist' && master.sprite == GetSpriteIndex('GQPB'))
-            return SetStateLabel("Mask054");
+        {
+            if (band == 0) return SetStateLabel("MaskZ054");
+        }
         if (kind == 'TAAGibHoof' && master.sprite == GetSpriteIndex('GQPC'))
-            return SetStateLabel("Mask055");
+        {
+            if (band == 0) return SetStateLabel("MaskZ055");
+        }
         if (kind == 'TAAGibPec' && master.sprite == GetSpriteIndex('GQPD'))
-            return SetStateLabel("Mask056");
+        {
+            if (band == 0) return SetStateLabel("MaskZ056");
+        }
         if (kind == 'TAAGibTail' && master.sprite == GetSpriteIndex('GQPE'))
-            return SetStateLabel("Mask057");
+        {
+            if (band == 0) return SetStateLabel("MaskZ057");
+        }
         if (kind == 'TAAGibHorn' && master.sprite == GetSpriteIndex('GQMA'))
-            return SetStateLabel("Mask058");
+        {
+            if (band == 0) return SetStateLabel("MaskZ058");
+        }
         if (kind == 'TAAGibKnee' && master.sprite == GetSpriteIndex('GQMB'))
-            return SetStateLabel("Mask059");
+        {
+            if (band == 0) return SetStateLabel("MaskZ059");
+        }
         if (kind == 'TAAGibPlate' && master.sprite == GetSpriteIndex('GQMC'))
-            return SetStateLabel("Mask060");
+        {
+            if (band == 0) return SetStateLabel("MaskZ060");
+        }
         if (kind == 'TAAGibBoot' && master.sprite == GetSpriteIndex('GQMD'))
-            return SetStateLabel("Mask061");
+        {
+            if (band == 0) return SetStateLabel("MaskZ061");
+        }
         if (kind == 'TAAGibGauntlet' && master.sprite == GetSpriteIndex('GQME'))
-            return SetStateLabel("Mask062");
+        {
+            if (band == 0) return SetStateLabel("MaskZ062");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('RMWA'))
-            return SetStateLabel("Mask063");
+        {
+            if (band == 0) return SetStateLabel("MaskZ063");
+            if (band == 1) return SetStateLabel("MaskY063");
+            if (band == 2) return SetStateLabel("MaskX063");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('RMWB'))
-            return SetStateLabel("Mask064");
+        {
+            if (band == 0) return SetStateLabel("MaskZ064");
+            if (band == 1) return SetStateLabel("MaskY064");
+            if (band == 2) return SetStateLabel("MaskX064");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('RMDV'))
-            return SetStateLabel("Mask065");
+        {
+            if (band == 0) return SetStateLabel("MaskZ065");
+            if (band == 1) return SetStateLabel("MaskY065");
+            if (band == 2) return SetStateLabel("MaskX065");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('RMVX'))
-            return SetStateLabel("Mask066");
+        {
+            if (band == 0) return SetStateLabel("MaskZ066");
+            if (band == 1) return SetStateLabel("MaskY066");
+            if (band == 2) return SetStateLabel("MaskX066");
+        }
         if (kind == 'TAARammer' && master.sprite == GetSpriteIndex('RMUP'))
-            return SetStateLabel("Mask067");
+        {
+            if (band == 0) return SetStateLabel("MaskZ067");
+            if (band == 1) return SetStateLabel("MaskY067");
+            if (band == 2) return SetStateLabel("MaskX067");
+        }
         return false;
     }
 
     States
     {
     Spawn: TNT1 A -1; Stop;
-    Mask000: Z000 ABCDEFGHI -1; Stop;
-    Mask001: Z001 ABCDEFGHI -1; Stop;
-    Mask002: Z002 A -1; Stop;
-    Mask003: Z003 ABCDEFGHI -1; Stop;
-    Mask004: Z004 ABCDEFGHI -1; Stop;
-    Mask005: Z005 ABCDEFGHI -1; Stop;
-    Mask006: Z006 ABCD -1; Stop;
-    Mask007: Z007 ABCDEFGHIJKLMNOP -1; Stop;
-    Mask008: Z008 ABCDEFGH -1; Stop;
-    Mask009: Z009 AB -1; Stop;
-    Mask010: Z010 ABCDEFGH -1; Stop;
-    Mask011: Z011 ABCDEF -1; Stop;
-    Mask012: Z012 ABCDEFGHIJKLMNOPQRS -1; Stop;
-    Mask013: Z013 ABCDEFGHIJKLMNOPQRS -1; Stop;
-    Mask014: Z014 ABCDEFGHIJKL -1; Stop;
-    Mask015: Z015 ABCDEFGHIJKLMNOPQRSTUVW -1; Stop;
-    Mask016: Z016 ABCDEFGHI -1; Stop;
-    Mask017: Z017 ABCDEFGHIJKLMNOPQRSTUVWXY -1; Stop;
-    Mask018: Z018 ABCDEFGHIJKLMNOPQRSTUVWXY -1; Stop;
-    Mask019: Z019 ABC -1; Stop;
-    Mask020: Z020 ABCDEFGHIJKLMNOPQ -1; Stop;
-    Mask021: Z021 ABCDEFGHIJKLMNOPQ -1; Stop;
-    Mask022: Z022 ABCDEFGHIJKLMNOPQRSTU -1; Stop;
-    Mask023: Z023 ABCDEFGHIJKLMNOPQR -1; Stop;
-    Mask024: Z024 ABCDEFGHI -1; Stop;
-    Mask025: Z025 ABCDEFGHIJKLMN -1; Stop;
-    Mask026: Z026 ABCDEFG -1; Stop;
-    Mask027: Z027 ABCDEFGHIJKLMNOPQR -1; Stop;
-    Mask028: Z028 ABC -1; Stop;
-    Mask029: Z029 ABCDEFGHIJKLMNOPQRSTUVWX -1; Stop;
-    Mask030: Z030 ABCDEFGHI -1; Stop;
-    Mask031: Z031 ABCDEFGHI -1; Stop;
-    Mask032: Z032 ABCDEFGHI -1; Stop;
-    Mask033: Z033 ABCDEFGHI -1; Stop;
-    Mask034: Z034 ABCDEFGHI -1; Stop;
-    Mask035: Z035 ABCDEFGHIJK -1; Stop;
-    Mask036: Z036 ABCDEFGHIJK -1; Stop;
-    Mask037: Z037 ABCDEFGHIJKL -1; Stop;
-    Mask038: Z038 ABCDEFGHIJKLMNOPQRSTUVW -1; Stop;
-    Mask039: Z039 ABCDEFGHIJKLMNOPQR -1; Stop;
-    Mask040: Z040 ABCD -1; Stop;
-    Mask041: Z041 ABCDEFGH -1; Stop;
-    Mask042: Z042 AB -1; Stop;
-    Mask043: Z043 ABCDEFGH -1; Stop;
-    Mask044: Z044 ABCDE -1; Stop;
-    Mask045: Z045 ABCDEFGHIJKLMNOP -1; Stop;
-    Mask046: Z046 ABCDEFGHIJKLMNOP -1; Stop;
-    Mask047: Z047 ABCDEFGHIJK -1; Stop;
-    Mask048: Z048 ABCDEFGHIJK -1; Stop;
-    Mask049: Z049 ABCDEFGHIJK -1; Stop;
-    Mask050: Z050 ABCDEFGHIJK -1; Stop;
-    Mask051: Z051 ABCDEFGHIJK -1; Stop;
-    Mask052: Z052 ABCDEFGHIJK -1; Stop;
-    Mask053: Z053 ABCDEFGHIJK -1; Stop;
-    Mask054: Z054 ABCDEFGHIJK -1; Stop;
-    Mask055: Z055 ABCDEFGHIJK -1; Stop;
-    Mask056: Z056 ABCDEFGHIJK -1; Stop;
-    Mask057: Z057 ABCDEFGHIJK -1; Stop;
-    Mask058: Z058 ABCDEFGHIJK -1; Stop;
-    Mask059: Z059 ABCDEFGHIJK -1; Stop;
-    Mask060: Z060 ABCDEFGHIJK -1; Stop;
-    Mask061: Z061 ABCDEFGHIJK -1; Stop;
-    Mask062: Z062 ABCDEFGHIJK -1; Stop;
-    Mask063: Z063 ABCDEFGHIJKLMNOP -1; Stop;
-    Mask064: Z064 ABCDEFGHIJKLMNOP -1; Stop;
-    Mask065: Z065 ABCDEFGHIJK -1; Stop;
-    Mask066: Z066 ABCDEFGHIJK -1; Stop;
-    Mask067: Z067 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    MaskZ000: Z000 ABCDEFGHI -1; Stop;
+    MaskZ001: Z001 ABCDEFGHI -1; Stop;
+    MaskZ002: Z002 A -1; Stop;
+    MaskZ003: Z003 ABCDEFGHI -1; Stop;
+    MaskZ004: Z004 ABCDEFGHI -1; Stop;
+    MaskZ005: Z005 ABCDEFGHI -1; Stop;
+    MaskZ006: Z006 ABCD -1; Stop;
+    MaskY006: Y006 ABCD -1; Stop;
+    MaskX006: X006 ABCD -1; Stop;
+    MaskZ007: Z007 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskY007: Y007 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskX007: X007 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskZ008: Z008 ABCDEFGH -1; Stop;
+    MaskY008: Y008 ABCDEFGH -1; Stop;
+    MaskX008: X008 ABCDEFGH -1; Stop;
+    MaskZ009: Z009 AB -1; Stop;
+    MaskY009: Y009 AB -1; Stop;
+    MaskX009: X009 AB -1; Stop;
+    MaskZ010: Z010 ABCDEFGH -1; Stop;
+    MaskY010: Y010 ABCDEFGH -1; Stop;
+    MaskX010: X010 ABCDEFGH -1; Stop;
+    MaskZ011: Z011 ABCDEF -1; Stop;
+    MaskY011: Y011 ABCDEF -1; Stop;
+    MaskX011: X011 ABCDEF -1; Stop;
+    MaskZ012: Z012 ABCDEFGHIJKLMNOPQRS -1; Stop;
+    MaskY012: Y012 ABCDEFGHIJKLMNOPQRS -1; Stop;
+    MaskX012: X012 ABCDEFGHIJKLMNOPQRS -1; Stop;
+    MaskZ013: Z013 ABCDEFGHIJKLMNOPQRS -1; Stop;
+    MaskY013: Y013 ABCDEFGHIJKLMNOPQRS -1; Stop;
+    MaskX013: X013 ABCDEFGHIJKLMNOPQRS -1; Stop;
+    MaskZ014: Z014 ABCDEFGHIJKL -1; Stop;
+    MaskY014: Y014 ABCDEFGHIJKL -1; Stop;
+    MaskX014: X014 ABCDEFGHIJKL -1; Stop;
+    MaskZ015: Z015 ABCDEFGHIJKLMNOPQRSTUVW -1; Stop;
+    MaskY015: Y015 ABCDEFGHIJKLMNOPQRSTUVW -1; Stop;
+    MaskX015: X015 ABCDEFGHIJKLMNOPQRSTUVW -1; Stop;
+    MaskZ016: Z016 ABCDEFGHI -1; Stop;
+    MaskY016: Y016 ABCDEFGHI -1; Stop;
+    MaskX016: X016 ABCDEFGHI -1; Stop;
+    MaskZ017: Z017 ABCDEFGHIJKLMNOPQRSTUVWXY -1; Stop;
+    MaskY017: Y017 ABCDEFGHIJKLMNOPQRSTUVWXY -1; Stop;
+    MaskX017: X017 ABCDEFGHIJKLMNOPQRSTUVWXY -1; Stop;
+    MaskZ018: Z018 ABCDEFGHIJKLMNOPQRSTUVWXY -1; Stop;
+    MaskY018: Y018 ABCDEFGHIJKLMNOPQRSTUVWXY -1; Stop;
+    MaskX018: X018 ABCDEFGHIJKLMNOPQRSTUVWXY -1; Stop;
+    MaskZ019: Z019 ABC -1; Stop;
+    MaskY019: Y019 ABC -1; Stop;
+    MaskX019: X019 ABC -1; Stop;
+    MaskZ020: Z020 ABCDEFGHIJKLMNOPQ -1; Stop;
+    MaskY020: Y020 ABCDEFGHIJKLMNOPQ -1; Stop;
+    MaskX020: X020 ABCDEFGHIJKLMNOPQ -1; Stop;
+    MaskZ021: Z021 ABCDEFGHIJKLMNOPQ -1; Stop;
+    MaskY021: Y021 ABCDEFGHIJKLMNOPQ -1; Stop;
+    MaskX021: X021 ABCDEFGHIJKLMNOPQ -1; Stop;
+    MaskZ022: Z022 ABCDEFGHIJKLMNOPQRSTU -1; Stop;
+    MaskY022: Y022 ABCDEFGHIJKLMNOPQRSTU -1; Stop;
+    MaskX022: X022 ABCDEFGHIJKLMNOPQRSTU -1; Stop;
+    MaskZ023: Z023 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskY023: Y023 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskX023: X023 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskZ024: Z024 ABCDEFGHI -1; Stop;
+    MaskY024: Y024 ABCDEFGHI -1; Stop;
+    MaskX024: X024 ABCDEFGHI -1; Stop;
+    MaskZ025: Z025 ABCDEFGHIJKLMN -1; Stop;
+    MaskY025: Y025 ABCDEFGHIJKLMN -1; Stop;
+    MaskX025: X025 ABCDEFGHIJKLMN -1; Stop;
+    MaskZ026: Z026 ABCDEFG -1; Stop;
+    MaskY026: Y026 ABCDEFG -1; Stop;
+    MaskX026: X026 ABCDEFG -1; Stop;
+    MaskZ027: Z027 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskY027: Y027 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskX027: X027 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskZ028: Z028 ABC -1; Stop;
+    MaskY028: Y028 ABC -1; Stop;
+    MaskX028: X028 ABC -1; Stop;
+    MaskZ029: Z029 ABCDEFGHIJKLMNOPQRSTUVWX -1; Stop;
+    MaskY029: Y029 ABCDEFGHIJKLMNOPQRSTUVWX -1; Stop;
+    MaskX029: X029 ABCDEFGHIJKLMNOPQRSTUVWX -1; Stop;
+    MaskZ030: Z030 ABCDEFGHI -1; Stop;
+    MaskZ031: Z031 ABCDEFGHI -1; Stop;
+    MaskZ032: Z032 ABCDEFGHI -1; Stop;
+    MaskZ033: Z033 ABCDEFGHI -1; Stop;
+    MaskZ034: Z034 ABCDEFGHI -1; Stop;
+    MaskZ035: Z035 ABCDEFGHIJK -1; Stop;
+    MaskY035: Y035 ABCDEFGHIJK -1; Stop;
+    MaskX035: X035 ABCDEFGHIJK -1; Stop;
+    MaskZ036: Z036 ABCDEFGHIJK -1; Stop;
+    MaskY036: Y036 ABCDEFGHIJK -1; Stop;
+    MaskX036: X036 ABCDEFGHIJK -1; Stop;
+    MaskZ037: Z037 ABCDEFGHIJKL -1; Stop;
+    MaskY037: Y037 ABCDEFGHIJKL -1; Stop;
+    MaskX037: X037 ABCDEFGHIJKL -1; Stop;
+    MaskZ038: Z038 ABCDEFGHIJKLMNOPQRSTUVW -1; Stop;
+    MaskY038: Y038 ABCDEFGHIJKLMNOPQRSTUVW -1; Stop;
+    MaskX038: X038 ABCDEFGHIJKLMNOPQRSTUVW -1; Stop;
+    MaskZ039: Z039 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskY039: Y039 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskX039: X039 ABCDEFGHIJKLMNOPQR -1; Stop;
+    MaskZ040: Z040 ABCD -1; Stop;
+    MaskY040: Y040 ABCD -1; Stop;
+    MaskX040: X040 ABCD -1; Stop;
+    MaskZ041: Z041 ABCDEFGH -1; Stop;
+    MaskY041: Y041 ABCDEFGH -1; Stop;
+    MaskX041: X041 ABCDEFGH -1; Stop;
+    MaskZ042: Z042 AB -1; Stop;
+    MaskY042: Y042 AB -1; Stop;
+    MaskX042: X042 AB -1; Stop;
+    MaskZ043: Z043 ABCDEFGH -1; Stop;
+    MaskY043: Y043 ABCDEFGH -1; Stop;
+    MaskX043: X043 ABCDEFGH -1; Stop;
+    MaskZ044: Z044 ABCDE -1; Stop;
+    MaskY044: Y044 ABCDE -1; Stop;
+    MaskX044: X044 ABCDE -1; Stop;
+    MaskZ045: Z045 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskY045: Y045 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskX045: X045 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskZ046: Z046 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskY046: Y046 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskX046: X046 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskZ047: Z047 ABCDEFGHIJK -1; Stop;
+    MaskZ048: Z048 ABCDEFGHIJK -1; Stop;
+    MaskZ049: Z049 ABCDEFGHIJK -1; Stop;
+    MaskZ050: Z050 ABCDEFGHIJK -1; Stop;
+    MaskZ051: Z051 ABCDEFGHIJK -1; Stop;
+    MaskZ052: Z052 ABCDEFGHIJK -1; Stop;
+    MaskZ053: Z053 ABCDEFGHIJK -1; Stop;
+    MaskZ054: Z054 ABCDEFGHIJK -1; Stop;
+    MaskZ055: Z055 ABCDEFGHIJK -1; Stop;
+    MaskZ056: Z056 ABCDEFGHIJK -1; Stop;
+    MaskZ057: Z057 ABCDEFGHIJK -1; Stop;
+    MaskZ058: Z058 ABCDEFGHIJK -1; Stop;
+    MaskZ059: Z059 ABCDEFGHIJK -1; Stop;
+    MaskZ060: Z060 ABCDEFGHIJK -1; Stop;
+    MaskZ061: Z061 ABCDEFGHIJK -1; Stop;
+    MaskZ062: Z062 ABCDEFGHIJK -1; Stop;
+    MaskZ063: Z063 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskY063: Y063 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskX063: X063 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskZ064: Z064 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskY064: Y064 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskX064: X064 ABCDEFGHIJKLMNOP -1; Stop;
+    MaskZ065: Z065 ABCDEFGHIJK -1; Stop;
+    MaskY065: Y065 ABCDEFGHIJK -1; Stop;
+    MaskX065: X065 ABCDEFGHIJK -1; Stop;
+    MaskZ066: Z066 ABCDEFGHIJK -1; Stop;
+    MaskY066: Y066 ABCDEFGHIJK -1; Stop;
+    MaskX066: X066 ABCDEFGHIJK -1; Stop;
+    MaskZ067: Z067 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    MaskY067: Y067 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
+    MaskX067: X067 ABCDEFGHIJKLMNOPQRSTUV -1; Stop;
     }
 }
