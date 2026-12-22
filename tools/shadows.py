@@ -124,6 +124,7 @@ def bake():
     kinds=list(dict.fromkeys(actor for actor,_ in groups))
     support=' ||\n            '.join(f"kind == '{actor}'" for actor in kinds)
     for number,((actor,sprite),poses) in enumerate(groups.items()):
+        if actor in bodies: continue
         letters=''.join(sorted(poses))
         assert letters==''.join(chr(65+n) for n in range(len(poses)))
         cases.append(f"""        if (kind == '{actor}' && master.sprite == GetSpriteIndex('{sprite}'))
@@ -207,9 +208,10 @@ def check_shadows(archive):
     assert '"TAAShadowHandler"' in read('MAPINFO')
     assert 'actors/shadows.zs' in read('ZSCRIPT')
     tiles=re.findall(r'Sprite ([ZYX]\d{3}.)0, 128, 128 \{ Offset 64, 64 Patch "(graphics/taa/sh\d+.png)", (-?\d+), (-?\d+) \}',read('TEXTURES'))
-    assert len(tiles)==sum(len(v)*(3 if a in bodies else 1) for (a,_),v in groups.items())
+    assert len(tiles)==sum(len(v) for (a,_),v in groups.items() if a not in bodies)
     expected=set()
     for number,((actor,sprite),poses) in enumerate(groups.items()):
+        if actor in bodies: continue
         letters=''.join(sorted(poses))
         assert f"kind == '{actor}' && master.sprite == GetSpriteIndex('{sprite}')" in script
         for prefix in ('ZYX' if actor in bodies else 'Z'):
