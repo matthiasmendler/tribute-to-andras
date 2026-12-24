@@ -141,20 +141,43 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     for resource in re.findall(r'"([^"]+/prism/[^"]+)"',read('GLDEFS')):
         assert resource in names,resource
     print(len(names),'archive entries checked')
+# Independent per-tic reference for the accelerating circular shot.
+def intercept(p,v,sweep):
+    factor=math.radians(sweep)/(2*math.sin(math.radians(sweep/2))) if sweep else 1
+    distance=0
+    for i in range(112):
+        step=min(16+i,28)/factor
+        rel=tuple(x+u*(6+i) for x,u in zip(p,v))
+        a=sum(u*u for u in v)-step**2
+        b=2*(sum(x*u for x,u in zip(rel,v))-distance*step)
+        c=sum(x*x for x in rel)-distance**2
+        disc=b*b-4*a*c
+        roots=[] if disc<0 else ([-c/b] if not a and b else
+              [(-b+s*math.sqrt(disc))/(2*a) for s in (-1,1)] if a else [])
+        for f in sorted(roots):
+            if 0<=f<=1:
+                return i+f
+        distance+=step
+    return None
+
 for x in (100,360,760,1100):
-    for vx,vy in [(0,0),(0,12),(8,-7),(-8,0),(15,0)]:
-        via=max(3,min(64,round(math.hypot(x,26)/23)))
-        ticks=via+3
-        def end(t):
-            a,b=x+vx*(t+6),vy*(t+6)
-            d=math.hypot(a,b)
-            return (a+48*a/d,b+48*b/d) if d else (48,0)
-        for _ in range(10):
-            a,b=end(ticks)
-            ticks=via+max(3,min(48,round(math.sqrt((a-x)**2+b*b+25)/26)))
-        a,b=end(ticks)
-        assert abs(math.hypot(a-x-vx*(ticks+6),b-vy*(ticks+6))-48)<1e-6
-        assert via<ticks<=112
+    for v in [(0,0,0),(0,12,0),(8,-7,0),(-8,0,0),(15,0,0),(0,0,4)]:
+        for sweep in (0,60):
+            p=(x,0,-20)
+            t=intercept(p,v,sweep)
+            assert t is not None
+            expected=[y+u*(t+6) for y,u in zip(p,v)]
+            n=int(t)
+            travel=sum(min(16+j,28) for j in range(n))+(t-n)*min(16+n,28)
+            assert abs(math.hypot(*expected)*(math.pi/3 if sweep else 1)-travel)<1e-6
+            ticks=max(1,int(t+.5))
+            for y,u,z in zip(p,v,expected):
+                assert abs(z+u*(ticks-t)-y-u*(ticks+6))<1e-6
+assert intercept((300,0,0),(30,0,0),60) is None
+assert intercept((100,0,0),(0,0,0),0)<intercept((100,0,0),(0,0,0),60)
+for t in range(113):
+    n=min(t,12)
+    assert 16*n+n*(n-1)/2+(t-n)*28==sum(min(16+j,28) for j in range(t))
 for e in range(29):
     assert abs(64+int(32*e/28+.5)-(128+int(64*e/28+.5))/2)<=.5
 print('Prediction reference cases and all 29 blast tiers passed')

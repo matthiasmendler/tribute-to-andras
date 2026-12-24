@@ -93,26 +93,92 @@ class SinewVoidBall : Actor
     }
 
     const CollapseDelay = 6;
-    const Overshoot = 48.0;
-    int flightAge, viaTick, flightTicks;
-    double shotSpeed, growth;
-    Vector3 viaPoint, endPoint, joinVel;
+    const SweepDegrees = 60.0;
+    const LaunchSpeed = 16.0;
+    const GainPerTic = 1.0;
+    const TopSpeed = 28.0;
+    int flightAge, flightTicks;
+    double shotSpeed, growth, bendRadius;
+    Vector3 endPoint, bendAxis;
+
+    double Travel(int t)
+    {
+        int n = min(t,int(ceil((TopSpeed-LaunchSpeed)/GainPerTic)));
+        return n*LaunchSpeed + n*(n-1)*0.5*GainPerTic + (t-n)*TopSpeed;
+    }
 
     Vector3 ArcPoint(int t)
     {
         if (t<=0) return (0,0,0);
         if (t>=flightTicks) return endPoint;
-        if (t<=viaTick)
+        double u = Travel(t)/Travel(flightTicks);
+        if (bendRadius<=0) return endPoint*u;
+        double halfArc = SweepDegrees*0.5;
+        double theta = (2*u-1)*halfArc;
+        return endPoint*(0.5+0.5*sin(theta)/sin(halfArc))
+             + bendAxis*(bendRadius*(cos(theta)-cos(halfArc)));
+    }
+
+    bool BlockedRay(Vector3 src, Vector3 dst)
+    {
+        Vector3 d = dst-src;
+        if (d.length()<0.001) return false;
+        return LineTrace(atan2(d.y,d.x),d.length(),-atan2(d.z,d.xy.length()),
+            TRF_ABSPOSITION|TRF_THRUACTORS,src.z,src.x,src.y);
+    }
+
+    // Probe the growing orb at release only. Sample the same timed curve as Tick.
+    bool ClearArc()
+    {
+        Vector3 prevPt = pos;
+        int countSteps = min(flightTicks,12);
+        for (int j=1; j<=countSteps; j++)
         {
-            double u=double(t)/viaTick;
-            double v=1.0-u;
-            Vector3 startVel=viaPoint*0.65;
-            startVel.z=max(0.0,viaPoint.z)*2.1;
-            return viaPoint*(u*u*(3-2*u))+startVel*(u*v*v)-joinVel*(viaTick*u*u*v);
+            int t = j*flightTicks/countSteps;
+            Vector3 nextPt = pos+ArcPoint(t);
+            Vector3 d = nextPt-prevPt;
+            double mult = 1.0+double(t)/flightTicks;
+            double yawSide = atan2(d.y,d.x)+90;
+            Vector3 sideVec = (cos(yawSide)*6*mult,sin(yawSide)*6*mult,0);
+            Vector3 topOff = (0,0,8*mult);
+            Vector3 midOff = topOff*0.5;
+            if (BlockedRay(prevPt+midOff,nextPt+midOff)
+                || BlockedRay(prevPt+topOff,nextPt+topOff)
+                || BlockedRay(prevPt,nextPt)
+                || BlockedRay(prevPt+midOff+sideVec,nextPt+midOff+sideVec)
+                || BlockedRay(prevPt+midOff-sideVec,nextPt+midOff-sideVec)) return false;
+            prevPt = nextPt;
         }
-        double f=double(t-viaTick)/(flightTicks-viaTick);
-        double g=1.0-f;
-        return viaPoint+(endPoint-viaPoint)*(f*f*(2-f))+joinVel*((flightTicks-viaTick)*f*g*g);
+        return true;
+    }
+
+    bool PlanShot(Vector3 here, Vector3 drift, double sweep)
+    {
+        Vector3 aim;
+        double ticks;
+        [aim,ticks] = TAA_AttackPrediction.Predict((0,0,0),here,drift,
+            LaunchSpeed,GainPerTic,TopSpeed,sweep,112,CollapseDelay);
+        if (ticks<0) return false;
+        flightTicks = max(1,int(ticks+0.5));
+        // Quantize time and position together so the blast matches the damage tic.
+        endPoint = aim+drift*(flightTicks-ticks);
+        bendRadius = 0;
+        double span = endPoint.length();
+        if (sweep==0 || span<0.01) return ClearArc();
+        double az = atan2(endPoint.y,endPoint.x);
+        Vector3 sideways = (-sin(az),cos(az),0);
+        Vector3 upward = (-cos(az)*endPoint.z,-sin(az)*endPoint.z,endPoint.xy.length());
+        upward = upward/span;
+        bendRadius = span/(2*sin(sweep*0.5));
+        // Upright, then alternate left and right down to horizontal.
+        for (int i=0; i<=12; i++)
+        {
+            int tilt = ((i+1)/2)*15;
+            if (i%2==0) tilt = -tilt;
+            bendAxis = upward*cos(tilt)+sideways*sin(tilt);
+            if (ClearArc()) return true;
+        }
+        return false;
     }
 
     Default
@@ -141,40 +207,17 @@ class SinewVoidBall : Actor
                 return;
             }
         }
-        // All coordinates are relative to the hand at release. Freeze the aim now.
+        // Aim the full-size orb's centre at the torso. An actor collision
+        // would otherwise consume the missile before the scheduled implosion.
+        bThruActors = true;
         Vector3 here = Vec3To(victim);
-        Vector3 drift = victim.vel;
-        double distanceXY = here.xy.length();
-        Vector3 away = (cos(angle),sin(angle),0);
-        if (distanceXY>0.01) away = (here.x/distanceXY,here.y/distanceXY,0);
-
-        // Pass above the old position, then carry on beyond the projected one.
-        viaPoint = here + (0,0,victim.height+10);
-        double firstLen = viaPoint.length();
-        viaTick = clamp(int(firstLen/23.0+0.5),3,64);
-        flightTicks = viaTick+3;
-        for (int i=0;i<10;i++)
+        here.z += victim.height*0.5-8;
+        if (!PlanShot(here,victim.vel,SweepDegrees) && !PlanShot(here,victim.vel,0))
         {
-            Vector3 projected = here + drift*(flightTicks+CollapseDelay);
-            double flat = projected.xy.length();
-            Vector3 behind = away;
-            if (flat>0.01) behind = (projected.x/flat,projected.y/flat,0);
-            Vector3 candidate = projected + behind*Overshoot + (0,0,victim.height+5);
-            int nextTicks = viaTick+clamp(int((candidate-viaPoint).length()/26.0+0.5),3,48);
-            if (nextTicks==flightTicks) break;
-            flightTicks=nextTicks;
+            Destroy();
+            return;
         }
-        Vector3 predicted = here + drift*(flightTicks+CollapseDelay);
-        double flatEnd = predicted.xy.length();
-        if (flatEnd>0.01) away=(predicted.x/flatEnd,predicted.y/flatEnd,0);
-        endPoint = predicted + away*Overshoot + (0,0,victim.height+5);
-        // Share the tangent at the join and limit overshoot on sharp reversals.
-        Vector3 incoming = viaPoint/viaTick;
-        Vector3 outgoing = (endPoint-viaPoint)/(flightTicks-viaTick);
-        joinVel = (incoming+outgoing)*0.45;
-        double limitV = min(incoming.length(),outgoing.length());
-        if (joinVel.length()>limitV) joinVel=joinVel*(limitV/max(0.001,joinVel.length()));
-        shotSpeed = 8.0;
+        shotSpeed = LaunchSpeed;
         A_StartSound("sinew/vxhum", CHAN_BODY, CHANF_LOOP, 1.0, 0.78, frandom(0.94,1.06));
     }
 
@@ -208,7 +251,7 @@ class SinewVoidBall : Actor
         {
             flightAge++;
             // Charge alters growth, never the programmed time of arrival.
-            growth = min(1.0+exposure/28.0, growth+(chargeTime>0 ? 3.0 : 1.0)/flightTicks);
+            growth = min(1.0+exposure/28.0, growth+(chargeTime>0 ? 8.0 : 1.0)/flightTicks);
             growth = max(growth,(1.0+exposure/28.0)*flightAge/flightTicks);
             if (chargeTime>0) chargeTime--;
             if (flightAge >= flightTicks)
