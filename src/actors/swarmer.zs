@@ -152,19 +152,43 @@ class SinewVoidBall : Actor
         return true;
     }
 
+    // When pursuit has no solution, lead by one ordinary flight at the
+    // current range. Freeze that point, then time the actual trip to it.
+    int TripTicks(Vector3 offsetToAim, double sweep)
+    {
+        double needed = offsetToAim.length()*TAA_AttackPrediction.ArcFactor(sweep);
+        int n = max(1,int(ceil(needed/TopSpeed)));
+        while (Travel(n)<needed) n++;
+        return n;
+    }
+
+    override int SpecialMissileHit(Actor other)
+    {
+        // Only the intended victim may overlap the timed blast point.
+        if (other==tracer) return 1;
+        return -1;
+    }
+
     bool PlanShot(Vector3 here, Vector3 drift, double sweep)
     {
         Vector3 aim;
         double ticks;
         [aim,ticks] = TAA_AttackPrediction.Predict((0,0,0),here,drift,
             LaunchSpeed,GainPerTic,TopSpeed,sweep,112,CollapseDelay);
-        if (ticks<0) return false;
-        flightTicks = max(1,int(ticks+0.5));
-        // Quantize time and position together so the blast matches the damage tic.
-        endPoint = aim+drift*(flightTicks-ticks);
+        if (ticks<0)
+        {
+            endPoint = here+drift*(TripTicks(here,sweep)+CollapseDelay);
+            flightTicks = TripTicks(endPoint,sweep);
+        }
+        else
+        {
+            flightTicks = max(1,int(ticks+0.5));
+            // Quantize time and position together to match the damage tic.
+            endPoint = aim+drift*(flightTicks-ticks);
+        }
         bendRadius = 0;
         double span = endPoint.length();
-        if (sweep==0 || span<0.01) return ClearArc();
+        if (sweep==0 || span<0.01) return true;
         double az = atan2(endPoint.y,endPoint.x);
         Vector3 sideways = (-sin(az),cos(az),0);
         Vector3 upward = (-cos(az)*endPoint.z,-sin(az)*endPoint.z,endPoint.xy.length());
@@ -197,6 +221,7 @@ class SinewVoidBall : Actor
     void Launch(Actor caster, Actor victim, Vector2 reach)
     {
         target = caster;
+        tracer = victim;
         angle = caster.angle;
         // Sweep out from the body so the extended claw can't fire through cover.
         for (int j = 0; j < 8; j++)
@@ -207,16 +232,11 @@ class SinewVoidBall : Actor
                 return;
             }
         }
-        // Aim the full-size orb's centre at the torso. An actor collision
-        // would otherwise consume the missile before the scheduled implosion.
-        bThruActors = true;
+        // Aim the full-size orb's centre at the torso.
         Vector3 here = Vec3To(victim);
         here.z += victim.height*0.5-8;
-        if (!PlanShot(here,victim.vel,SweepDegrees) && !PlanShot(here,victim.vel,0))
-        {
-            Destroy();
-            return;
-        }
+        // If every arc is obstructed, throw directly and let cover take the hit.
+        if (!PlanShot(here,victim.vel,SweepDegrees)) PlanShot(here,victim.vel,0);
         shotSpeed = LaunchSpeed;
         A_StartSound("sinew/vxhum", CHAN_BODY, CHANF_LOOP, 1.0, 0.78, frandom(0.94,1.06));
     }

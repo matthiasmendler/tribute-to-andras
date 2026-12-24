@@ -178,6 +178,15 @@ assert intercept((100,0,0),(0,0,0),0)<intercept((100,0,0),(0,0,0),60)
 for t in range(113):
     n=min(t,12)
     assert 16*n+n*(n-1)/2+(t-n)*28==sum(min(16+j,28) for j in range(t))
+def trip_ticks(distance):
+    n=max(1,math.ceil(distance/28))
+    while sum(min(16+j,28) for j in range(n))<distance:
+        n+=1
+    return n
+# A fleeing target can outrun the blast, but the orb still reaches its mark.
+mark=300+30*(trip_ticks(300)+6)
+assert mark==900 and trip_ticks(mark)==35
+assert mark<300+30*(trip_ticks(mark)+6)
 for e in range(29):
     assert abs(64+int(32*e/28+.5)-(128+int(64*e/28+.5))/2)<=.5
 print('Prediction reference cases and all 29 blast tiers passed')
