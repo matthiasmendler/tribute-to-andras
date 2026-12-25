@@ -1,4 +1,5 @@
-// One damage budget per wave, shared across every pane and its descendants.
+
+ // One damage budget per wave, shared across every pane and its descendants.
 class PrismFront : Actor
 {
     Default
@@ -9,8 +10,10 @@ class PrismFront : Actor
         Radius 1;
         Height 1;
     }
+
     int spent[MAXPLAYERS];
     Array<CantorVoice> voices;
+
     // One search per front per tick, independent of the number of panes.
     override void Tick()
     {
@@ -50,6 +53,7 @@ class PrismPane : Actor
         Height 1;
         RenderStyle "Add";
     }
+
     States
     {
     Spawn:
@@ -341,6 +345,8 @@ class PrismDome : Actor
 
 class TAAPrism : HellKnight replaces HellKnight
 {
+    const MaxWaveTilt = 35.0;
+
     Default
     {
         Tag "Prism";
@@ -351,6 +357,7 @@ class TAAPrism : HellKnight replaces HellKnight
         Obituary "%o was cut to pieces by Prism.";
         HitObituary "%o caught Prism's fist.";
     }
+
     PrismCore bulb;
     PrismDome dome;
     int chargeTime;
@@ -398,9 +405,11 @@ class TAAPrism : HellKnight replaces HellKnight
         }
         bulb.angle = angle;
         bulb.SetOrigin(BulbCenter(),true);
+
         // Three peaks on the release tics. The first charge is longer.
         double phase = chargeTime<35 ? chargeTime/35.0 : ((chargeTime-35)%22)/22.0;
         double intensity = chargeTime<35 ? phase*phase : cos(phase*180)**4;
+
         // Drive the screen halo and physical core from the same three release peaks.
         bulb.radiance = intensity;
         double sizeNow = 0.38+0.62*sqrt(intensity);
@@ -416,27 +425,78 @@ class TAAPrism : HellKnight replaces HellKnight
     {
         if (wave==0) A_StopSound(CHAN_WEAPON);
         A_StartSound("prism/wave",CHAN_AUTO);
-        // Locked casting pose N. The front falls by tan(6 degrees) per unit.
+
+        // Determine the actual origin of the expanding wave.
         Vector3 hub = pos+(7*cos(angle)-sin(angle),7*sin(angle)+cos(angle),60);
-        if (LineTrace(angle,7,0,TRF_THRUACTORS,60)) hub = pos+(0,0,60);
+        if (LineTrace(angle,7,0,TRF_THRUACTORS,60))
+            hub = pos+(0,0,60);
+
         let ring = PrismFront(Spawn("PrismFront",hub));
         if (!ring) return;
+
         ring.master = self;
+
         // Keep this wave's intended victim even if Prism changes targets or dies.
         ring.tracer = target;
+
+        // Calculate a new inclination for every released wave.
+        // Preserve the original downward tilt if no valid target exists.
+        double waveTilt = -6.0;
+        double aimYaw = angle;
+
+        if (target && target.health > 0)
+        {
+            // Aim at the vertical centre of the target's collision box.
+            Vector3 aimPoint = target.pos;
+            aimPoint.z += target.height * 0.5;
+
+            // Measure from the actual wave origin, not Prism's feet.
+            Vector3 aimDelta = aimPoint - hub;
+            double horizontal = aimDelta.xy.length();
+
+            // Positive inclination rises; negative inclination falls.
+            waveTilt = clamp(
+                atan2(aimDelta.z, max(0.01,horizontal)),
+                -MaxWaveTilt,
+                MaxWaveTilt
+            );
+
+            // Orient the inclination toward the target's actual bearing.
+            // The monster itself remains in its locked casting pose.
+            if (horizontal > 0.01)
+                aimYaw = atan2(aimDelta.y,aimDelta.x);
+        }
+
+        // All panes share the same inclined plane.
+        double planeGradient = tan(waveTilt);
+
         for (int i=0;i<48;i++)
         {
             let pane = PrismPane(Spawn("PrismPane",hub));
             if (!pane) continue;
+
             double az = 7.5*i+2.5*wave;
+
             pane.angle = angle+az;
             pane.front = ring;
-            pane.slope = -tan(6.0)*cos(az);
+
+            // Angle of this pane relative to the direction of inclination.
+            double relativeAz = pane.angle-aimYaw;
+
+            // Project the plane's gradient onto this pane's travel direction.
+            pane.slope = planeGradient*cos(relativeAz);
+
+            // Match the visual orientation to the travelling plane.
             pane.pitch = atan2(-pane.slope,1.0);
-            pane.roll = atan2(tan(6.0)*sin(az),1.0);
+            pane.roll = atan2(
+                -planeGradient*sin(relativeAz),
+                sqrt(1.0+pane.slope*pane.slope)
+            );
+
             pane.scale = (0.1,0.1);
         }
     }
+
     States
     {
     Spawn:
