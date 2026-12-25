@@ -1,16 +1,28 @@
 class SinewDamageConfig : Object
 {
+    // Direct impact damage
     const ImpactBaseDamage = 4;
     const ImpactGrowthDamage = 16.0;
+
+    // Normal collapse explosion
     const CollapseBaseDamage = 16;
     const CollapseRadius = 260;
+
+    // Rioter synergy
     const ResonanceBonusDamage = 32.0;
     const ResonanceMaxExposure = 28;
     const ResonanceGrowthMultiplier = 8.0;
     const ResonanceMaxExtraGrowth = 1.0;
     const ResonanceChargeDuration = 8;
+
+    // Rammer synergy
     const RamDamageMultiplier = 1.50;
     const RamRadiusMultiplier = 1.75;
+
+    // Visual multipliers
+    const CollapseVisualBonusDivisor = 64.0;
+    const RamVisualMultiplier = 2.0;
+    const ResonanceVisualBonus = 0.5;
 }
 
 
