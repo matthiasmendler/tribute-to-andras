@@ -34,6 +34,19 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 
 ## Violet Vault Resonance
 
+**Shadow lab** — Turn around at the player start and follow the short passage behind the supply bay to the central shadow hub. All six test bays have labeled entrances directly off this room; Rammer and Prism face one another across the hub. The short turns between bays preserve separate test lighting. Approach a frozen figure and press Use to alternate between idle and a held attack. These displays have no AI, damage, kill credit or weapon effects.
+
+| Bay | Figures | Light motion |
+| --- | --- | --- |
+| 1 | Swarmer | Warm orbit every 10 seconds |
+| 2 | Rioter and Sorcerer | Cool sweep every 5 seconds |
+| 3 | All five | Opposing blue and orange lights with varying height |
+| 4 | Rammer only | Single warm lamp, circling wide/low to close/high every 10 seconds |
+| 5 | Prism only | Same lamp cycle and room dimensions as Rammer |
+| 6 | Walls / Ramps | Prism by a wall, Rammer in a corner, low block, two ramps with rotating lights |
+
+To investigate a hitch, start a fresh TESTMAP, watch one full orbit, then switch the same pose several times. Compare the first switch to repeats. The Rammer and Prism change MD3 files between poses. The other three use different frames within a single file. Restart the game before comparing against a cold run through the combat rooms.
+
 Use the numbered shutters to advance. The first supply bay has weapons on both sides. Take the stairs along either wall to reach the bridges, or stay in the charge lanes underneath. Crossing the fifth row of each room releases two Rioters behind you.
 
 The 154 monster slots include 23 fixed Rammers, 68 fixed Rioters and five Prisms. Two Prisms guard the shrine, one overlooks Stampede and one appears in each final arena. The 22 random flanking slots can add Rammers and Rioters. They never add Prisms.
@@ -75,13 +88,32 @@ Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault
 
 All five monsters have separate gib deaths. Rioter, Rammer and Prism use overkill thresholds of 25, 65 and 100 HP respectively. Each scatters five model-specific pieces. The Rammer’s charged detonation still uses its own implosion. The Sorcerer’s head and the new fragments tumble until they reach the floor, bounce once when there is headroom, settle and fade. The Swarmer keeps its existing gibs.
 
-## Animated floor shadows
+## Monster shadows
 
-All five monsters and 27 large fragments use a translucent flat sprite. The mask combines a soft silhouette projected slightly behind the body with darker contact around low geometry. It follows the current MD3 pose and facing, including death and recovery. The airborne part of the Rammer dive drops the tight contact layer.
+Open **Options → Tribute to Andras → Shadows**. The setting is saved and changes live. In co-op it is shared because the shadow helpers are simulated actors. The old per-monster experiment settings have been retired.
 
-These shadows use a fixed projection relative to the body. They do not track lamps or project onto walls. Height fades the mask, and floor probes tilt it on ramps or shrink it near steps. A single flat sprite can still overhang narrow ledges. To check in TESTMAP, watch a Rammer dive across a lit floor, then look at monsters above and below a bridge.
+| Shadows | Console | Behaviour |
+|---|---|---|
+| Off | `taa_shadows 0` | Hide all mod shadows, including fragments. |
+| Blob | `taa_shadows 1` | A simple oval under each nearby monster, independent of lighting. No fragment shadows. |
+| Dynamic (default) | `taa_shadows 2` | Detailed GPU projection nearby, then a soft blob, then a fade to zero. |
+| Full (unlimited distance) | `taa_shadows 3` | Keep detailed projection active for every monster, regardless of player distance. Large fragments retain their single masks at all distances. |
 
-The PNG atlases and frame definitions are checked in. After changing MD3 geometry or MODELDEF poses, run `python3 tools/shadows.py` with NumPy and SciPy installed, then build normally. The regular build and checks need neither package.
+Dynamic uses the nearest player in 3D. Detailed shadows blend to blobs from 512 to 640 map units. Large fragment shadows fade out in that interval. Both Blob and Dynamic fade the oval out from 1152 to 1408 units. Full can be expensive in populated maps, including rooms behind closed doors. Dynamic and Full need a hardware renderer with custom material shaders enabled.
+
+All five monsters use the same four-sample GPU shader, pose crossfades, airborne offset, slope alignment and wall projection previously tested as Rammer and Prism mode 4. Each pose has an overhead mask plus sixteen directions at five light elevations. The dominant visible light is sampled every three tics. The masks approximate the silhouette, so slow light movement can still reveal blending between poses or directions.
+
+### Walls / Ramps
+
+Enter `map TESTMAP`, turn around and follow the passage to the shadow hub. Use the mixed bay to compare all five monsters or enter **WALLS / RAMPS**. Press Use on a figure to change pose. The south wall has a Prism and a corner Rammer. The north side has a Prism on a 1:8 ramp and a Rammer on a 1:4 ramp. Look down at the 24-unit block to see the shadow cross the front and top.
+
+On flat floors and solid 3D bridges, detailed shadows stop at the nearest detected drop. The controller caches the nearby boundary and recomputes its distance as the caster moves. The shader antialiases the cut over at most one screen pixel. The encoded edge distance and angle are approximate. This does not project the missing part onto the floor below. Only one edge is clipped at a time, wall and step projections take precedence, and blob shadows retain their simple oval.
+
+The shader handles one wall or flat raised step at a time. Corners can switch faces, and narrow steps may show spill at the edges. Successive steps, drop-offs, portals and transitions between slope planes can clip the shadow.
+
+### Rebuilding shadow assets
+
+Normal builds use the stored pages. With NumPy, SciPy and Pillow installed, use `python3 tools/rammer_shadows.py --monster sorcerer` to rebake one monster, or omit `--monster sorcerer` for all five. Use `--bindings-only` to regenerate the shader bindings without rasterizing. Run `python3 tools/shadows.py` for the fragment masks and oval.
 
 ## Editing
 

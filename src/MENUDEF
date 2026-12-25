@@ -1,0 +1,23 @@
+OptionValue "TAAShadowQuality"
+{
+    0, "Off"
+    1, "Blob"
+    2, "Dynamic"
+    3, "Full (unlimited distance)"
+}
+
+OptionMenu "TAAOptions"
+{
+    Title "Tribute to Andras"
+    Option "Shadows", "taa_shadows", "TAAShadowQuality"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+    Submenu "Tribute to Andras", "TAAOptions"
+}
+
+AddOptionMenu "OptionsMenuSimple"
+{
+    Submenu "Tribute to Andras", "TAAOptions"
+}

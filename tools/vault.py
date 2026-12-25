@@ -56,11 +56,54 @@ def shutter(number, name, tint):
                         left=128-(len(label)*6-1)*size//2+(i*6+x)*size
                         for yy in range(size):
                             pixels[top+y*size+yy][left:left+size]=[color]*size
+    return rgb_png(pixels)
+
+
+def rgb_png(pixels):
     def chunk(tag,data):
         return pack('>I',len(data))+tag+data+pack('>I',zlib.crc32(tag+data))
     raw=b''.join(b'\0'+bytes(c for rgb in line for c in rgb) for line in pixels)
-    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',pack('>IIBBBBB',256,128,8,2,0,0,0))+
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',pack('>IIBBBBB',len(pixels[0]),len(pixels),8,2,0,0,0))+
             chunk(b'IDAT',zlib.compress(raw,9))+chunk(b'IEND',b''))
+
+
+# Door headers viewed from the central hub. Short, readable labels rather
+# than making testers remember bay numbers.
+LAB_SIGNS = {
+    'VVLB01': ('SWARMER', (255,225,182)),
+    'VVLB02': ('RIOTER / SORCERER', (132,215,255)),
+    'VVLB03': ('ALL FIVE', (255,158,105)),
+    'VVLB04': ('RAMMER', (255,211,148)),
+    'VVLB05': ('PRISM', (255,211,148)),
+    'VVLB07': ('WALLS / RAMPS', (102,230,200)),
+    'VVLB06': ('ARMORY', (193,206,255)),
+}
+
+
+def lab_sign(label, tint):
+    pixels = []
+    for y in range(64):
+        row=[]
+        for x in range(128):
+            v=min(y,63-y)
+            u=min(x,127-x)
+            value=20+(x*37+y*97)%7
+            if u<4 or v<4: value=9
+            row.append(tint if v in (6,7,56,57) and u>=6 else (value,value+4,value+8))
+        pixels.append(row)
+    labels=label.split(' / ')
+    sy=2 if len(labels)>1 else 3
+    for line,word in enumerate(labels):
+        top=15+line*20 if len(labels)>1 else 21
+        for i,ch in enumerate(word):
+            if ch==' ': continue
+            for y,mask in enumerate(bytes.fromhex(FONT[ch])):
+                for x in range(5):
+                    if mask & (16>>x):
+                        left=64-(len(word)*6-1)+(i*6+x)*2
+                        for yy in range(sy):
+                            pixels[top+y*sy+yy][left:left+2]=[(242,238,218)]*2
+    return rgb_png(pixels)
 
 # Ceiling, pier, bridge face, deck, runner, tread, base light
 # The flat names are stock Doom II so material packs can replace them.
@@ -253,12 +296,17 @@ def generate():
     frames={}
     panels={}
     doors={}
+    lab_headers={}
     def tile(x,y,z=0,top=320,flat='FLOOR4_8',ceil='CEIL3_5',level=110,
-             wall='METAL2',tag=0,trim='SUPPORT3',group=0):
-        key=(group,z,top,flat,ceil,level,tag)
+             wall='METAL2',tag=0,trim='SUPPORT3',group=0,grade=0):
+        key=(group,z,top,flat,ceil,level,tag,grade)
         if key not in sectors:
+            # The engine normalizes the normal independently of D.
+            unit=(1+grade*grade)**-.5
             sectors[key]=emit('sector',heightfloor=z,heightceiling=top,texturefloor=flat,
-                              textureceiling=ceil,lightlevel=level,id=tag)
+                              textureceiling=ceil,lightlevel=level,id=tag,
+                              **(dict(floorplane_a=0.0,floorplane_b=-grade*unit,floorplane_c=unit,
+                                      floorplane_d=-139*128*grade*unit) if grade else {}))
         cells[x,y]=(sectors[key],wall,trim)
         heights[sectors[key]]=z,top,tag
     def thing(t,x,y,z=0,a=270,**opts):
@@ -287,6 +335,99 @@ def generate():
         for x in (-1,0):
             tile(x,y+4,top=0,wall='DOORTRAK',tag=300+i,group=-i)
             doors[x,y+4]=i
+    # Every lab has its own short, offset entrance from the same hub.
+    # Preserve the individual test volumes, models, lights and relative
+    # positions: a layout change should not invalidate the comparisons.
+    def laboratory():
+        hubs = range(-131,-123)
+        for x in range(-3,3):
+            for y in hubs:
+                tile(x,y,0,192,'FLAT5_4' if x in (-1,0) else 'FLOOR0_1',
+                     'TLITE6_5' if x in (-1,0) and y in (-130,-127,-124) else 'CEIL3_5',
+                     146,'METAL2',group=1099)
+                if x in (-3,2) and y in (-131,-128,-124):
+                    frames[x,y]=('SUPPORT3',2)
+
+        def passage(index, entry, route):
+            # One tile wide, with turns that break the direct view into
+            # neighboring rooms. The low lintel has a full-width nameplate.
+            assert entry in cells
+            lab_headers[frozenset((entry,route[0]))]=f'VVLB{index:02}'
+            for x,y in route:
+                assert (x,y) not in cells,(index,x,y)
+                tile(x,y,0,128,'FLAT5_5','TLITE6_5',154,'METAL2',group=1110+index)
+
+        bays=(
+            (-9,-124,3,'METAL2','FLOOR0_1','FLAT5_4',124),
+            (9,-124,3,'TEKWALL4','FLAT5_4','FLOOR4_8',105),
+            (0,-138,4,'STONE2','FLOOR4_8','FLAT5_4',96),
+            (-9,-131,3,'METAL4','FLOOR0_1','FLAT5_4',110),
+            (9,-131,3,'METAL4','FLOOR0_1','FLAT5_4',110))
+        for j,(cx,cy,w,wall,base,edge,light) in enumerate(bays):
+            for dx in range(-w,w):
+                for dy in range(-3,3):
+                    x,y=cx+dx,cy+dy
+                    assert (x,y) not in cells
+                    rim = dx in (-w,w-1) or dy in (-3,2)
+                    tile(x,y,0,256,edge if rim else base,
+                         'CEIL5_2' if rim else 'CEIL3_5',
+                         light-20 if rim else light,wall,group=1100+j)
+                    if dx in (-w,w-1) and dy in (-2,1):
+                        frames[x,y]=('SUPPORT3',2)
+
+        passage(1,(-3,-125),[(-4,-125),(-5,-125),(-5,-124),(-6,-124)])
+        passage(2,(2,-125),[(3,-125),(4,-125),(4,-124),(5,-124)])
+        passage(3,(0,-131),[(0,-132),(0,-133),(-1,-133),(-1,-134),(-1,-135)])
+        passage(4,(-3,-129),[(-4,-129),(-5,-129),(-5,-130),(-6,-130)])
+        passage(5,(2,-129),[(3,-129),(4,-129),(4,-130),(5,-130)])
+        passage(6,(-1,-124),[(-1,-123),(-1,-122)])
+
+        passage(7,(-3,-131),[(-3,-132),(-4,-132),(-5,-132),(-5,-133),
+                             (-5,-134),(-5,-135),(-6,-135),(-6,-136),(-6,-137)])
+        # North end: two continuous ramps with flush landings. South end:
+        # flat wall, return corner and low block for receiver edge cases.
+        for x in range(-15,-6):
+            for y in range(-144,-135):
+                grade = .125 if x in (-14,-13) else .25 if x in (-10,-9) else 0
+                ramp = grade if -139<=y<-137 else 0
+                z = int(grade*256) if y==-137 else 0
+                if (x,y)==(-9,-142): z=24
+                assert (x,y) not in cells
+                tile(x,y,z,256,'FLAT5_4' if ramp else 'FLOOR4_8' if z else 'FLOOR0_1',
+                     'CEIL3_5',158,'SILVER1',group=1120,grade=ramp)
+        for t,x,y,a in [(30204,-11.5,-143.75,90),(30205,-14.75,-143.75,45),
+                        (30204,-13,-138,270),(30205,-9,-138,270),
+                        (30204,-8.5,-142.22,270)]:
+            thing(t,x,y,0,a)
+        # Keep the moving bulbs on the playable side of the solid walls.
+        for x,y,path in [(-11.5,-142.7,5),(-13.8,-142.8,6),(-13,-138,0),
+                         (-9,-138,0),(-8.5,-143,5)]:
+            thing(30206,x,y,115,0,arg0=255,arg1=220,arg2=175,arg3=190,arg4=path)
+
+        # One orbit, a faster lateral pass, two opposed lights, then
+        # two identical single-lamp bays for Rammer / Prism comparisons.
+        for bay,path,color,power,z in (
+                (0,0,(255,225,182),185,98),
+                (1,1,(132,215,255),195,64),
+                (2,2,(255,114,54),236,110),
+                (2,3,(92,152,255),236,110),
+                (3,4,(255,211,148),240,132),
+                (4,4,(255,211,148),240,132)):
+            cx,cy,*_=bays[bay]
+            thing(30206,cx,cy,z,0,arg0=color[0],arg1=color[1],arg2=color[2],
+                  arg3=power,arg4=path)
+        def figure(bay,k,x=0,dy=0,a=90):
+            cx,cy,*_=bays[bay]
+            thing(30200+k,cx+x,cy+dy,0,a)
+        figure(0,1)
+        figure(1,2,-1,-.5,60)
+        figure(1,3,1,-.5,120)
+        for k,x,dy,a in ((1,-2,0,45),(2,-1,-1,65),(4,0,-1.25,90),
+                         (3,1,-1,115),(5,2,0,135)):
+            figure(2,k,x,dy,a)
+        figure(3,5)
+        figure(4,4)
+    laboratory()
     origin=-116
     for i,(name,w,h,mid,wall,flat,tint,pair,upper) in enumerate(ROOMS,1):
         supply(origin-5,i)
@@ -537,8 +678,19 @@ def generate():
                 if trigger:
                     opts.update(special=11,arg0=actions[adj],arg1=32,playercross=True)
                 if 'sidefront' not in opts:
-                    opts.update(sidefront=transition(a,b,sec,other,owall,otrim),
-                                sideback=transition(b,a,other,sec,wall,trim))
+                    header=lab_headers.get(frozenset((pos,adj)))
+                    if header:
+                        # Both sides use their normal floor transition. Only
+                        # the tall hub's upper face gets the flush sign.
+                        if heights[sec][1]>heights[other][1]:
+                            opts.update(sidefront=side(sec,upper=header),
+                                        sideback=transition(b,a,other,sec,wall,trim))
+                        else:
+                            opts.update(sidefront=transition(a,b,sec,other,owall,otrim),
+                                        sideback=side(other,upper=header))
+                    else:
+                        opts.update(sidefront=transition(a,b,sec,other,owall,otrim),
+                                    sideback=transition(b,a,other,sec,wall,trim))
                 opts['twosided']=True
             emit('linedef',v1=vertex(a),v2=vertex(b),**opts)
     data=('\n'.join(blocks)+'\n').encode('ascii')
@@ -552,3 +704,5 @@ if __name__=='__main__':
     (SRC/'textures').mkdir(exist_ok=True)
     for i,(name,*rest) in enumerate(ROOMS,1):
         (SRC/f'textures/VVGT{i:02}.png').write_bytes(shutter(i,name,rest[5]))
+    for name,(label,tint) in LAB_SIGNS.items():
+        (SRC/f'textures/{name}.png').write_bytes(lab_sign(label,tint))

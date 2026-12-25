@@ -1,0 +1,2 @@
+// Shared by co-op players because the shadow helpers are simulated actors.
+server int taa_shadows = 2;

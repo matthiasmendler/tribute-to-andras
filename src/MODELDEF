@@ -1569,3 +1569,93 @@ Model TAARammer
     FrameIndex RMUP U 0 31
     FrameIndex RMUP V 0 32
 }
+
+Model LabSwarmer
+{
+    Path "models/sinew"
+    Model 0 "sinew.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1
+    FrameIndex S3DI A 0 0
+}
+
+Model LabSwarmer
+{
+    Path "models/sinew"
+    Model 0 "sinew.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1
+    FrameIndex S3DA F 0 25
+}
+
+Model LabRioter
+{
+    Path "models/cantor"
+    Model 0 "cantor.md3"
+    Skin 0 "ivory.png"
+    Scale 1 1 1.2
+    FrameIndex CQID A 0 0
+}
+
+Model LabRioter
+{
+    Path "models/cantor"
+    Model 0 "cantor.md3"
+    Skin 0 "ivory.png"
+    Scale 1 1 1.2
+    FrameIndex CQVO J 0 65
+}
+
+Model LabSorcerer
+{
+    Path "models/vesper"
+    Model 0 "vesper.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJID A 0 0
+}
+
+Model LabSorcerer
+{
+    Path "models/vesper"
+    Model 0 "vesper.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex VJBM F 0 53
+}
+
+Model LabPrism
+{
+    Path "models/prism"
+    Model 0 "idle.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex PRID A 0 0
+}
+
+Model LabPrism
+{
+    Path "models/prism"
+    Model 0 "cast.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex PRCS D 0 3
+}
+
+Model LabRammer
+{
+    Path "models/rammer"
+    Model 0 "stride.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex S3DI A 0 0
+}
+
+Model LabRammer
+{
+    Path "models/rammer"
+    Model 0 "rush.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex RAML D 0 3
+}

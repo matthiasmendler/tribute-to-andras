@@ -1,12 +1,14 @@
 """Offline resource, timing and damage checks. Does not execute ZScript."""
 from pathlib import Path
 from shadows import check_shadows
-from vault import generate, ROOMS
+from rammer_shadows import check_atlas
+from vault import generate, ROOMS, LAB_SIGNS, lab_sign
 from check_vault import check_vault
 import io, wave, math, struct, zipfile, re
 root=Path(__file__).resolve().parents[1]
 with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     check_shadows(z)
+    check_atlas(z)
     names=set(z.namelist())
     assert len(names)==len(z.infolist())==len(set(k.lower() for k in names))
     assert names=={p.relative_to(root/'src').as_posix() for p in (root/'src').rglob('*') if p.is_file()}
@@ -16,6 +18,8 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert wad[offset+8:offset+16] == b'TESTMAP\0'
     check_vault(wad)
     assert wad == generate(), 'Regenerate TESTMAP with python3 tools/vault.py'
+    for name,(label,tint) in LAB_SIGNS.items():
+        assert z.read(f'textures/{name}.png') == lab_sign(label,tint)
     assert wad.count(b'special = 160;') == len(ROOMS) == 10
     for i in range(1,11):
         assert f'textures/VVGT{i:02}.png' in names
