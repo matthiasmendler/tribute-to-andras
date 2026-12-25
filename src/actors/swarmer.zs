@@ -6,7 +6,7 @@ class SinewDamageConfig : Object
 
     // Normal collapse explosion
     const CollapseBaseDamage = 24;
-    const CollapseRadius = 128;
+    const CollapseRadius = 64;
 
     // Rioter synergy
     const ResonanceBonusDamage = 32.0;
