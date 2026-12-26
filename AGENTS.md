@@ -38,3 +38,12 @@ On older checkouts without module support, use `python3 build.py` and `python3 t
 - When UZDoom and an IWAD are available, use the local launcher or installed engine with the freshly built archive. Capture output and exit status. Check the log for script errors, missing resources and evidence that the requested map started. A window briefly appearing proves only that the engine launched.
 - Test affected standalone modules and the combined build separately. For weapons, start a fresh game and check pickup, switching, firing and insufficient ammo. For the Resonator, use `give TTAResonator` and `give cell`, try both attacks, interrupt a charge and inspect both lenses against a patterned wall. For monsters, use the Vault to isolate the changed attack before testing combinations.
 - Report what changed, which checks ran, failures and any remaining manual playtest steps. Distinguish archive validation, engine startup and observed gameplay. State when the engine, IWAD or Android device was unavailable.
+
+## Project reference docs
+
+For tasks involving a specific subsystem, read the relevant document first. These describe the reviewed modular source and must be checked against the current checkout.
+
+- [Architecture](docs/ARCHITECTURE.md) — source paths, public classes, module contracts and verification commands.
+- [Synergies](docs/SYNERGIES.md) — existing monster combinations, geometry, damage budgets and counterplay.
+- [Rendering](docs/RENDERING.md) — shared shadow system, shaders, asset generation and renderer tests.
+- [Roadmap](docs/ROADMAP.md) — implemented features, reported issues and suggested priorities; do not treat proposed work as implemented or as an instruction to start unrelated tasks.
