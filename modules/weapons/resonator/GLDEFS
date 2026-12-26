@@ -1,0 +1,39 @@
+pointlight TTAResPulseLight { color 0.55 0.12 1.0 size 80 }
+pointlight TTAResBurstLight { color 0.65 0.15 1.0 size 172 }
+object TTAResonatorPulse { frame RZB1A { light TTAResPulseLight } frame RZB1B { light TTAResPulseLight } frame RZB1C { light TTAResPulseLight } }
+object TTAResonatorBurst { frame RZB2A { light TTAResBurstLight } frame RZB2B { light TTAResBurstLight } frame RZB2C { light TTAResBurstLight } }
+
+brightmap sprite RZV1A0
+{
+ map "brightmaps/RZV1A0.png"
+}
+
+brightmap sprite RZV1B0
+{
+ map "brightmaps/RZV1B0.png"
+}
+
+brightmap sprite RZV1C0
+{
+ map "brightmaps/RZV1C0.png"
+}
+
+brightmap sprite RZV1D0
+{
+ map "brightmaps/RZV1D0.png"
+}
+
+brightmap sprite RZV1E0
+{
+ map "brightmaps/RZV1E0.png"
+}
+
+HardwareShader PostProcess Scene
+{
+ Name "ResonatorLensing"
+ Shader "shaders/tta_pulse.fp" 330
+ Uniform vec3 rzLensA
+ Uniform vec3 rzLensB
+ Uniform vec3 rzLensC
+ Uniform vec3 rzLensD
+}
