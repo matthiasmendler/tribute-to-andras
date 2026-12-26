@@ -1,0 +1,15 @@
+Model TTABubbletron
+{
+    Path "models/bubbletron"
+    Model 0 "bubbletron.iqm"
+
+    Offset 0 0 16
+    Scale 0.5 0.5 0.5
+    Rotating
+    Frame BTRG Z 0 "bubbletron_spawn:0"
+
+    Offset 14 0 -14
+    Scale -1 0.5 1
+    ModelsAreAttachments
+    BaseFrame
+}

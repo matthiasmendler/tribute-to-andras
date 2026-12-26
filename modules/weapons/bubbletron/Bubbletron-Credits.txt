@@ -1,0 +1,17 @@
+Bubbletron v6 — asset provenance
+================================
+Original Bubbletron weapon geometry and animation: created for the user's own concept.
+Hand geometry: MakeHuman Community hm08 basemesh (base.obj), CC0-1.0.
+The hand is cropped and fitted to the Bubbletron, not a newly modeled imitation.
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+Rig and vertex weights: MakeHuman Community default.mhskel/default_weights.mhw, CC0.
+https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/rigs
+Copyright (C) 2020/2021 Data Collection AB, Joel Palmius and Jonas Hauquier.
+Elderly skin: OnlyTheGhosts, old_eurasian_male_diffuse.png, CC0,
+from MakeHuman Community skins02 pack. Hand/arm UV pixels only; added age spots
+and fine creases, no other parts of the skin atlas bundled.
+https://static.makehumancommunity.org/assets/assetpacks/skins02.html
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+The project uses the user's Resonator v09 lens shader and pulse sprites.
+Framework reference: https://github.com/jekyllgrim/GZDoom-IQM-Weapon

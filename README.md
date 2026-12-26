@@ -1,18 +1,40 @@
 # Tribute to Andras
 
-An independent UZDoom monster mod inspired by the creature ideas of Andras, a designer on Deluge. This is a separate tribute project. It includes game-ready models, animations, PBR materials, sounds and scripts. No base game or official Deluge release is included.
+An independent UZDoom project inspired by the creature ideas of Andras, a designer on Deluge. It includes game-ready monsters, weapons, PBR materials, sounds and a test map. Supply your own Doom II IWAD.
 
 ## Play
 
-Build with Python 3.9+ using only the standard library. Run from this directory.
+Build with Python 3.9+ using the standard library. Run from the repository root.
 
 ```sh
-python3 build.py
+python3 build.py all
 python3 tools/check.py
+python3 tools/check_modules.py
 uzdoom -iwad doom2.wad -file dist/Tribute-to-Andras.pk3 +gl_precache 1 +gl_lights 1 +map MAP01
 ```
 
-Target engine is UZDoom 5.0.3 with hardware rendering. Use your own Doom II IWAD. Load this package alone in place of previous monster packs. Start a fresh map because actor names and saved state changed. The PK3 includes Violet Vault Resonance as `TESTMAP`. New Game still starts on Doom II's MAP01. Enter `map TESTMAP` in the console to visit the test arena. Leave the old standalone Violet Vault WAD unloaded because it replaces MAP01.
+| Build target | File in dist/ | Load with |
+| --- | --- | --- |
+| `full` (default) | Tribute-to-Andras.pk3 | All content in one file. Load alone. |
+| `weapons` | TTA-Weapons.pk3 | Standalone, or alongside TTA-Monsters |
+| `monsters` | TTA-Monsters.pk3 | Standalone with vanilla weapons or another weapon mod |
+| `maps` | TTA-Maps.pk3 | Load after TTA-Monsters. The Vault uses its spawners and lab actors. |
+
+Use `python3 build.py weapons --zip` for Delta Touch, or `python3 build.py all --zip` for all four ZIPs. Select either the combined file or a selection of modules. Remove old Bubbletron and Resonator tests when using the new weapons. Avoid stacking multiple mods replacing the pistol or chaingun. For a monster-only upgrade, change the old full filename in your launcher to TTA-Monsters.
+
+### Weapons
+
+* **Bubbletron** replaces the starting pistol (slot 2). Each press spends one Clip round. The thumb presses the rear button on tic 3. Secondary fire inspects, Reload plays the charge animation. The tiny pulse retains a strong lens and averages 6.75 damage.
+* **Resonator** replaces the chaingun (slot 4). Primary fire uses one Cell per pulse. Secondary fire charges a burst for five Cells.
+* Start a fresh game. Check the starting Clip count, hold primary to verify a single shot, then use `give TTAResonator` and `give cell` to test both attacks. Check both lenses against a patterned wall with hardware rendering enabled.
+
+### Module development
+
+The existing `src/` directory remains directly playable as monsters plus the Vault. The builder splits map resources and map declarations from that tree. Monster-side lab classes remain there because the shadow handler references them. The weapons live in `modules/weapons/{bubbletron,resonator}`. Their shared directory owns the pulse sprites, lens shader and projection code. Each pass still has four lens slots. Change the shared source once, then rebuild both affected targets with `python3 build.py all`.
+
+The combined build merges definition lumps, registers the event handlers once and uses ZScript 4.15.1 for IQM support. Keep the existing monster ZScript version for the separate monster package. The build rejects unexpected collisions. No separate core download is needed. Keep editable Blender files outside game directories. Run `python3 tools/check_modules.py --zip` after building all ZIPs. The offline checks do not compile ZScript.
+
+Target engine is UZDoom 5.0.3 with hardware rendering. The combined PK3 includes Violet Vault Resonance as `TESTMAP`. New Game still starts on Doom II's MAP01. Enter `map TESTMAP` in the console to visit the test arena. Leave the old standalone Violet Vault WAD unloaded because it replaces MAP01.
 
 For Fish and Flatpak, run `fish tools/testmap.fish` to rebuild and launch TESTMAP with Buddha mode. The Flatpak needs read access to the project directory.
 

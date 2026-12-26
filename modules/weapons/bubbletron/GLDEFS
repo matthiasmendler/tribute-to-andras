@@ -1,0 +1,50 @@
+brightmap texture "models/bubbletron/facet0.png"
+{
+    map "models/bubbletron/facet0_bm.png"
+}
+brightmap texture "models/bubbletron/facet1.png"
+{
+    map "models/bubbletron/facet1_bm.png"
+}
+brightmap texture "models/bubbletron/facet2.png"
+{
+    map "models/bubbletron/facet2_bm.png"
+}
+brightmap texture "models/bubbletron/facet3.png"
+{
+    map "models/bubbletron/facet3_bm.png"
+}
+brightmap texture "models/bubbletron/globe.png"
+{
+    map "models/bubbletron/globe_bm.png"
+}
+brightmap texture "models/bubbletron/lime.png"
+{
+    map "models/bubbletron/lime_bm.png"
+}
+brightmap texture "models/bubbletron/ruby.png"
+{
+    map "models/bubbletron/ruby_bm.png"
+}
+brightmap texture "models/bubbletron/burst.png"
+{
+    map "models/bubbletron/burst_bm.png"
+}
+
+pointlight TTABubbletronPulseLight { color 0.32 0.08 0.58 size 20 }
+object TTABubbletronPulse
+{
+    frame RZB1A { light TTABubbletronPulseLight }
+    frame RZB1B { light TTABubbletronPulseLight }
+    frame RZB1C { light TTABubbletronPulseLight }
+}
+
+HardwareShader PostProcess Scene
+{
+    Name "BubbletronLensing"
+    Shader "shaders/tta_pulse.fp" 330
+    Uniform vec3 rzLensA
+    Uniform vec3 rzLensB
+    Uniform vec3 rzLensC
+    Uniform vec3 rzLensD
+}

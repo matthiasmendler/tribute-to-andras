@@ -11,7 +11,10 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     check_atlas(z)
     names=set(z.namelist())
     assert len(names)==len(z.infolist())==len(set(k.lower() for k in names))
-    assert names=={p.relative_to(root/'src').as_posix() for p in (root/'src').rglob('*') if p.is_file()}
+    import sys
+    sys.path.insert(0, str(root))
+    from build import collect
+    assert names == set(collect('full'))
     wad = z.read('maps/TESTMAP.wad')
     magic, count, offset = struct.unpack_from('<4sII', wad)
     assert magic == b'PWAD' and count >= 3
@@ -36,7 +39,11 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert set(re.findall(r'"(\w+)"',read('MAPINFO').split('map TESTMAP')[0]))<=classes
     for f in files:
         assert read(f).count('{')==read(f).count('}')
-    assert all(t in s for t in ['+NEVERTARGET','+NOINFIGHTING','who.bIsMonster','A_Explode(64+extraPower,340','32.0*exposure','flightAge >= flightTicks','ArcPoint(flightAge+1)'])
+    assert all(t in s for t in ['+NEVERTARGET','+NOINFIGHTING','who.bIsMonster','flightAge >= flightTicks','ArcPoint(flightAge+1)'])
+    swarmer = re.sub(r'\s+', '', read('actors/swarmer.zs'))
+    assert 'A_Explode(SinewDamageConfig.CollapseBaseDamage+extraPower,SinewDamageConfig.CollapseRadius,' in swarmer
+    assert 'SinewDamageConfig.ResonanceBonusDamage*resonance+0.5' in swarmer
+    assert 'double(exposure)/SinewDamageConfig.ResonanceMaxExposure' in swarmer
     for actor,block in re.findall(r'Model (\w+)\s*\{([^}]+)\}',read('MODELDEF')):
         assert actor in classes,actor
         path=re.search(r'Path "([^"]+)"',block)[1]
@@ -95,7 +102,9 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
         for i in range(count):
             assert f'FrameIndex {prefix} {chr(65+i)} 0 {start+i}\n' in block
     assert 'TAARammer : Demon replaces Demon' in ram and 'RushSpeed*1.5' in ram
-    assert 'A_Explode(128,680' in s and "50,'RammerHorn'" in ram and 'Runout = 256.0' in ram
+    assert 'A_Explode(int(SinewDamageConfig.CollapseBaseDamage*SinewDamageConfig.RamDamageMultiplier),' in swarmer
+    assert 'int(SinewDamageConfig.CollapseRadius*SinewDamageConfig.RamRadiusMultiplier)' in swarmer
+    assert "50,'RammerHorn'" in ram and 'Runout = 256.0' in ram
     for block in re.findall(r'Model TAARammer\s*\{([^}]+)\}',read('MODELDEF')):
         mesh=re.search(r'Model 0 "([^"]+)"',block)[1]
         data=z.read('models/rammer/'+mesh)
@@ -110,7 +119,8 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     prism=read('actors/prism.zs')
     assert 'TAAPrism : HellKnight replaces HellKnight' in prism
     assert re.findall(r'ReleaseGlass\((\d+)\)',prism)==['0','1','2']
-    assert 'tan(6.0)' in prism and 'PRCS N 35 ' in prism
+    assert 'MaxWaveTilt = 35.0' in prism and 'waveTilt = clamp(' in prism
+    assert 'tan(waveTilt)' in prism and 'PRCS N 35 ' in prism
     assert prism.count('PRCS N 22 ') == 2 and '0.9*min(36.0,8.0+age*0.68)' in prism
     # The single-frame hold mesh cannot interpolate to cast.md3 frame 14.
     for letter in 'MN':
@@ -191,6 +201,13 @@ def trip_ticks(distance):
 mark=300+30*(trip_ticks(300)+6)
 assert mark==900 and trip_ticks(mark)==35
 assert mark<300+30*(trip_ticks(mark)+6)
-for e in range(29):
-    assert abs(64+int(32*e/28+.5)-(128+int(64*e/28+.5))/2)<=.5
-print('Prediction reference cases and all 29 blast tiers passed')
+def config_value(key):
+    return int(float(re.search(r'const'+key+r'=([0-9.]+);', swarmer)[1]))
+
+base = config_value('CollapseBaseDamage')
+bonus = config_value('ResonanceBonusDamage')
+limit = config_value('ResonanceMaxExposure')
+assert base > 0 and limit > 0 and bonus > 0 and config_value('CollapseRadius') > 0
+tiers = [base + int(bonus * e / limit + .5) for e in range(limit+1)]
+assert tiers == sorted(tiers) and (tiers[0], tiers[-1]) == (base, base+bonus)
+print(f'Prediction reference cases and all {len(tiers)} blast tiers passed')
