@@ -1,5 +1,5 @@
-pointlight TTAResPulseLight { color 0.55 0.12 1.0 size 40 }
-pointlight TTAResBurstLight { color 0.65 0.15 1.0 size 72 }
+pointlight TTAResPulseLight { color 0.55 0.12 1.0 size 80 }
+pointlight TTAResBurstLight { color 0.65 0.15 1.0 size 172 }
 object TTAResonatorPulse { frame RZB1A { light TTAResPulseLight } frame RZB1B { light TTAResPulseLight } frame RZB1C { light TTAResPulseLight } }
 object TTAResonatorBurst { frame RZB2A { light TTAResBurstLight } frame RZB2B { light TTAResBurstLight } frame RZB2C { light TTAResBurstLight } }
 

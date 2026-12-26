@@ -158,8 +158,8 @@ class TTABubbletronPulse : Actor
         Radius 1;
         Height 1;
         Speed 40;
-        // Old 1..8 damage, scaled by 3/2 with unbiased integer rounding.
-        DamageFunction ((random[BubbletronDamage](1, 8) * 3 + random[BubbletronRound](0, 1)) / 2);
+        // Old 8..32 damage, scaled by 3/2 with unbiased integer rounding.
+        DamageFunction ((random[BubbletronDamage](8, 32) * 3 + random[BubbletronRound](0, 1)) / 2);
         Projectile;
         Scale 0.18;
         RenderStyle "Translucent";

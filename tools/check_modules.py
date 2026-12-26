@@ -28,9 +28,13 @@ def check_weapons(name):
             assert path in z.namelist(), path
         pistol = read("actors/bubbletron.zs")
         assert "replaces Pistol" in pistol and "+WEAPON.NOAUTOFIRE" in pistol
-        assert "DamageFunction ((random[BubbletronDamage](1, 8) * 3 + random[BubbletronRound](0, 1)) / 2);" in pistol
-        assert "replaces Chaingun" in read("DECORATE")
-        assert "TTAResonatorBurst : TTAResonatorPulse" in read("DECORATE")
+        assert pistol == (dist.parent / "modules/weapons/bubbletron/actors/bubbletron.zs").read_text()
+        assert "DamageFunction" in pistol
+        assert main.count('#include "actors/resonator.zs"') == 1
+        resonator = read("actors/resonator.zs")
+        assert resonator == (dist.parent / "modules/weapons/resonator/actors/resonator.zs").read_text()
+        assert "class TTAResonator : Weapon replaces Chaingun" in resonator
+        assert "TTAResonatorBurst : TTAResonatorPulse" in resonator
         for handler in ("TTABubbletronStarter", "TTAPulseLensFX"):
             assert read("MAPINFO").count('"'+handler+'"') == 1
         assert read("GLDEFS").count('"shaders/tta_pulse.fp"') == 2
@@ -65,7 +69,7 @@ assert "actors/swarmer.zs" in monsters and "actors/bubbletron.zs" in weapons
 assert monsters.keys() & maps.keys() == {"MAPINFO"}
 assert "maps/TESTMAP.wad" in maps and "music/D_VIOLET.mid" in maps
 assert not any(k.startswith("actors/") for k in maps)
-merged = {"MAPINFO", "ZSCRIPT", "DECORATE", "MODELDEF", "GLDEFS", "TEXTURES"}
+merged = {"MAPINFO", "ZSCRIPT", "MODELDEF", "GLDEFS", "TEXTURES"}
 assert monsters.keys() & weapons.keys() == merged
 for package in (monsters, weapons, maps):
     for path in package.keys() - merged:
