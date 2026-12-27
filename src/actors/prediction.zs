@@ -34,13 +34,15 @@ class TAA_AttackPrediction : Object
 
     static Vector3, double Predict(Vector3 origin, Vector3 targetPos, Vector3 targetVel,
         double initialSpeed, double acceleration=0, double maxSpeed=0,
-        double arcAngle=0, int maxTics=105, double launchDelay=0, double speedMultiplier=1)
+        double arcAngle=0, int maxTics=105, double launchDelay=0, double speedMultiplier=1,
+        double contactRadius=0)
     {
         Vector3 startAim = targetPos + targetVel*launchDelay;
         if (abs(arcAngle)>=360) return startAim, -1.0;
         double factor = ArcFactor(arcAngle);
         double pace = max(0.0,initialSpeed);
-        double travelled = 0;
+        // Contact occurs when travel plus the combined radii reaches the target center.
+        double travelled = contactRadius;
         for (int i=0; i<maxTics; i++)
         {
             if (maxSpeed>0) pace=min(maxSpeed,pace);

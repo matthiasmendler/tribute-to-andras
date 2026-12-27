@@ -76,11 +76,11 @@ Regression checks: player above/below the caster and between floors; ≥35-degre
 
 Sources: [rammer.zs](../src/actors/rammer.zs), swarmer.zs (`SinewCollapse`, `SinewDamageConfig`).
 
-The Rammer lines up a horizontal intercept using target velocity, runs toward the locked destination, and dives horn-first as contact approaches. Runout permits up to 256 additional world units if the normal charge misses. Short movement substeps (up to four units) limit tunnelling and test for pressure crossings. Ordinary contact spends one 50-damage horn hit; ballistic fall and get-up/recovery are distinct states.
+The Rammer can start an attack when the target's base Z is within 32 units of its own. It lines up a horizontal intercept using target velocity and accelerates toward it, refreshing the aim every ten tics and adjusting its heading every five tics. If the angle to the aim exceeds the abort threshold at a steering update or the target rises more than 128 units above the Rammer, it decelerates along its current heading. Short movement substeps of up to four units limit tunnelling and test for pressure crossings. Ordinary contact spends one 50-damage horn hit. An airborne Rammer falls and gets back up after a hit or an abort.
 
 - `InShout` samples the active unobstructed pressure envelope, including collision radius. `Ignite` permanently marks the current rush empowered and adds the `RammerField` visual anchor.
-- The rush retains its direction and destination, increases speed from 16 to 24 units/tic, and loses the ordinary extra runout. The field is an effect actor attached to the Rammer, not another collision projectile.
-- `Impact` switches from horn damage to a delayed `SinewCollapse` with `ramBlast = true` and kills the Rammer. Impact, destination reached, or an empowered landing can invoke it. Killing it before that trigger should clear its field and prevent the empowered detonation.
+- Empowerment raises the running speed cap from 16 to 24 units/tic. Takeoff doubles the current speed and raises the cap to 32 or 48 units/tic respectively. The field attaches to the Rammer as a visual effect.
+- `Impact` spawns a delayed `SinewCollapse` with `ramBlast = true` and kills the empowered Rammer. A collision, reaching the aim point, or landing during an active empowered charge can trigger it. An aborted charge clears the field on recovery.
 - Shared config currently calculates the Rammer blast from base collapse damage × 1.50 and radius × 1.75 (36 nominal damage, 112 radius with the reviewed Swarmer values). It does not use orb exposure. Those multipliers mean a base collapse edit also changes Rammer balance; test both explicitly.
 
 Regression checks: narrow opening, running vs airborne crossing, wall/actor obstruction, missing the player, falling off a bridge, impact once, kill before detonation, field/sound cleanup, and a wave that begins or ends during transit.

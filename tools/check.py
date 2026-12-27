@@ -104,7 +104,8 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert 'TAARammer : Demon replaces Demon' in ram and 'RushSpeed*1.5' in ram
     assert 'A_Explode(int(SinewDamageConfig.CollapseBaseDamage*SinewDamageConfig.RamDamageMultiplier),' in swarmer
     assert 'int(SinewDamageConfig.CollapseRadius*SinewDamageConfig.RamRadiusMultiplier)' in swarmer
-    assert "50,'RammerHorn'" in ram and 'Runout = 256.0' in ram
+    assert "50,'RammerHorn'" in ram and 'TAA_AttackPrediction.Predict(' in ram
+    assert 'if (abs(turn)>RushAbortAngle)' in ram and 'chargeSpeed-RushDeceleration' in ram
     for block in re.findall(r'Model TAARammer\s*\{([^}]+)\}',read('MODELDEF')):
         mesh=re.search(r'Model 0 "([^"]+)"',block)[1]
         data=z.read('models/rammer/'+mesh)

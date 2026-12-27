@@ -28,6 +28,14 @@ Use `python3 build.py weapons --zip` for Delta Touch, or `python3 build.py all -
 * **Resonator** replaces the chaingun (slot 4). Primary fire uses one Cell per pulse. Secondary fire charges a burst for five Cells.
 * Start a fresh game. Check the starting Clip count, hold primary to verify a single shot, then use `give TTAResonator` and `give cell` to test both attacks. Check both lenses against a patterned wall with hardware rendering enabled.
 
+### Flight helmet
+
+In the combined build or with all three modules loaded, walk forward in the first TESTMAP supply bay to collect the helmet. On other maps use `summon TTAFlightHelmet` for the pickup or `give TTAFlightHelmet` to equip it immediately. Regenerate its sprite with `python3 tools/flight_helmet.py` (Pillow).
+
+Press **middle mouse** to mark the nearest visible hostile near the crosshair (3° tolerance). Aim at empty space and press again to clear. Death or losing sight breaks the lock. Configure **Tribute to Andras → Mark target** in Customize Controls. If Mouse3 has the stock zoom binding, the helmet uses it until you assign a mark key. Custom Mouse3 bindings are preserved.
+
+Aim at the hollow circle. The helmet updates every tic using primary projectile speed for Bubbletron, Resonator, rocket launcher, plasma rifle and BFG. It assumes constant target velocity and immediate launch, so windup, autoaim and abrupt changes of direction can affect accuracy. Hitscan, melee and unrecognized weapons use the target center. If no intercept is possible within 105 tics, only the brackets remain.
+
 ### Module development
 
 The existing `src/` directory remains directly playable as monsters plus the Vault. The builder splits map resources and map declarations from that tree. Monster-side lab classes remain there because the shadow handler references them. The weapons live in `modules/weapons/{bubbletron,resonator}`. Their shared directory owns the pulse sprites, lens shader and projection code. Each pass still has four lens slots. Change the shared source once, then rebuild both affected targets with `python3 build.py all`.
@@ -93,8 +101,8 @@ Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault
 ## Design notes
 
 - The armored Rammer has 300 HP and keeps the Pinky’s collision size. The 24,000-triangle mesh has 2K color and normal maps and 1K roughness and ambient occlusion maps. Its standard walk uses Drunk Walk. Its idle, claw, pain and death poses come from the Swarmer.
-- After a 17-tick windup the Rammer sprints toward a predicted intercept. Run To Dive takes over near the target. The Rammer launches horn-first, deals 50 damage once on contact and holds the dive until it lands. A missed dive can carry it off a bridge. Forward travel is capped at 256 units past the aim point. Standing Up plays on landing, followed by one second of rest. Sidestep after launch to dodge.
-- Crossing an active Rioter shout during the run or dive turns it into a black silhouette inside the Swarmer’s violet field. It keeps its original destination and accelerates from 16 to 24 units per tick. Contact or arrival triggers a suicide blast instead of the usual hit. After six ticks of implosion the blast deals up to 128 damage with a 680-unit radius, twice the ordinary Swarmer blast. Killing it before impact prevents detonation.
+- The Rammer starts attacks when the target's base Z is within 32 units of its own. After a 17-tick windup it accelerates toward a predicted horizontal intercept. It updates that point every 10 ticks and turns up to 12° toward it every 5 ticks. It brakes if the point lies more than 90° from its heading at a steering update or the target rises more than 128 units above it. At takeoff it re-aims and doubles its horizontal speed. It keeps running if it cannot reach the target within six ticks. The Rammer launches horn-first, deals 50 damage once on contact and holds the dive until it lands. A missed dive can carry it off a bridge. Standing Up plays on landing, followed by one second of rest.
+- Crossing an active Rioter shout during the run or dive turns it into a black silhouette inside the Swarmer’s violet field. Its top speed rises from 16 to 24 units per tick. Contact or arrival during an active charge triggers a suicide blast. After six ticks of implosion the blast deals up to 128 damage with a 680-unit radius, twice the ordinary Swarmer blast. Killing it before impact prevents detonation.
 
 - The Rioter has 25 HP. Its shout emits for 104 ticks (2.97 seconds). Direct damage is halved from the prior version, with the original pressure distortion and synergy strength. Its scream skips monsters, and NEVERTARGET and NOINFIGHTING suppress ordinary monster retaliation in both directions. It can still take stray hits. Map scripts that force targets can bypass normal AI.
 - The Swarmer locks onto the target’s velocity at release. The orb accelerates from 16 to 28 units per tic and starts imploding six tics before the predicted torso intercept. The intended victim can overlap the orb. Other actors intercept it for regular impact damage instead of the blast. Change direction after release to dodge.

@@ -69,7 +69,7 @@ The TAA prefix identifies public classes. Existing helper names and asset folder
 
 ### Shared gameplay and event handlers
 
-- [prediction.zs](../src/actors/prediction.zs): `TAA_AttackPrediction.Predict` estimates a constant-velocity intercept with initial speed, acceleration, cap, optional circular arc and launch delay. Returns an aim point and fractional flight time, or a negative time if no solution is found. Units are map units/tic, angles in degrees. Swarmer uses it directly. Rammer still has its own horizontal intercept calculation; any migration needs parity tests.
+- [prediction.zs](../src/actors/prediction.zs): `TAA_AttackPrediction.Predict` estimates a constant-velocity intercept with initial speed, acceleration, cap, optional circular arc and launch delay. Returns an aim point and fractional flight time, or a negative time if no solution is found. Units are map units/tic, angles in degrees. Swarmer uses it for curved shots and Rammer uses it for horizontal charge updates.
 - `CantorVoice` in rioter.zs defines the active travelling pressure envelope. Its consumers implement the four current Rioter combinations. Keep wave geometry and cover tests consistent.
 - `PrismFront` owns the target snapshot, voice list and per-player damage budget for one wave. Panes and shards reference that front rather than each searching all voices or separately granting a full damage budget.
 - [fragments.zs](../src/actors/fragments.zs): `TAAFragment` manages shared gib motion, landing and fading. Swarmer keeps separate legacy gibs. Keep spawn/death actions, model mappings and precaches in sync.

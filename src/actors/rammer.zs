@@ -3,6 +3,19 @@ class RammerField : SinewGather {}
 
 class TAARammer : Demon replaces Demon
 {
+    // Speed is in map units per tic. Acceleration and deceleration are per tic.
+    const RushSpeed = 16.0;
+    const LeapSpeedMultiplier = 2.0;
+    const LeapContactTics = 6; // Dive frames E through J.
+    const RushAcceleration = 2.0;
+    const RushDeceleration = 2.0;
+    const RushTurnSpeed = 12.0; // Degrees per steering update.
+    const RushAbortAngle = 90.0;
+    const AttackStartHeight = 32.0;
+    const RushAbortHeight = 128.0;
+    const RushAimInterval = 10;
+    const RushTurnInterval = 5;
+
     Default
     {
         Tag "Rammer";
@@ -16,12 +29,10 @@ class TAARammer : Demon replaces Demon
         HitObituary "%o was gored by a Rammer.";
     }
 
-    const RushSpeed = 16.0;
-    const Runout = 256.0;
-    int recoverUntil;
-    bool running, empowered, diving, airborne, spent;
-    double carrySpeed;
-    double heading, remaining;
+    int recoverUntil, rushTics;
+    bool running, empowered, diving, airborne, spent, braking;
+    double chargeSpeed, carrySpeed, heading;
+    Vector2 aimOffset;
     RammerField field;
 
     void ClearField()
@@ -40,6 +51,7 @@ class TAARammer : Demon replaces Demon
     void EndRush()
     {
         running = false;
+        braking = false;
         diving = false;
         airborne = false;
         spent = false;
@@ -49,43 +61,86 @@ class TAARammer : Demon replaces Demon
         ClearField();
     }
 
-    // Solve |relative position + target velocity * t| = run speed * t.
-    // A faster fleeing target has no intercept. Bound the fallback lead.
-    Vector2 Intercept()
+    bool UpdateRushAim(double firstSpeed, double topSpeed, double contactRadius = 0, int horizon = 105)
     {
         Vector2 rel = Vec2To(target);
         Vector2 drift = target.vel.xy;
-        double a = drift.lengthSquared()-RushSpeed*RushSpeed;
-        double b = 2.0*(rel.x*drift.x+rel.y*drift.y);
-        double c = rel.lengthSquared();
-        double disc = b*b-4.0*a*c;
-        double ticks = min(18.0,rel.length()/RushSpeed);
-        if (abs(a)<0.0001)
+        Vector3 aim;
+        double ticks;
+        [aim,ticks] = TAA_AttackPrediction.Predict(
+            (0,0,0), (rel.x,rel.y,0), (drift.x,drift.y,0),
+            firstSpeed, RushAcceleration, topSpeed, 0, horizon, 0, 1, contactRadius);
+        if (ticks<0 && contactRadius>0) return false;
+        aimOffset = aim.xy;
+        return ticks>=0;
+    }
+
+    void SteerRush(bool launching = false)
+    {
+        if (aimOffset.lengthSquared()<=0.000001) return;
+        double turn = deltaangle(heading,atan2(aimOffset.y,aimOffset.x));
+        if (abs(turn)>RushAbortAngle)
+            braking = true;
+        else if (launching)
+            heading += turn;
+        else
+            heading += clamp(turn,-RushTurnSpeed,RushTurnSpeed);
+    }
+
+    void PrepareLeap(double runSpeed, double topSpeed)
+    {
+        double contact = radius + target.radius;
+        double leapSpeed = runSpeed*LeapSpeedMultiplier;
+        double distance = Vec2To(target).length()-contact;
+        double reach = LeapContactTics*leapSpeed;
+        if (!diving)
         {
-            if (b < -0.0001) ticks = -c/b;
+            // Start the four gathering frames while still running.
+            if (distance>reach+4*runSpeed) return;
+            diving = true;
+            int lead = clamp(int(ceil((distance-reach)/runSpeed)),0,4);
+            SetState((empowered ? FindState("VoidDive") : FindState("Dive")) + (4-lead));
         }
-        else if (disc>=0)
+        if (frame<4) return;
+
+        // Recheck at takeoff. A dodging target can escape during the gather.
+        if (distance>reach || (pos.z>floorz+0.01 && !bOnMobj) || !CheckSight(target) ||
+            !UpdateRushAim(leapSpeed,topSpeed*LeapSpeedMultiplier,contact,LeapContactTics))
         {
-            double first = (-b-sqrt(disc))/(2*a);
-            double second = (-b+sqrt(disc))/(2*a);
-            if (first>0) ticks = first;
-            if (second>0 && (first<=0 || second<first)) ticks = second;
+            diving = false;
+            SetState(empowered ? FindState("VoidRun") : FindState("Charge"));
+            return;
         }
-        return rel+drift*min(96.0,ticks);
+
+        SteerRush(true);
+        if (braking) return;
+        airborne = true;
+        chargeSpeed = leapSpeed;
+        vel.z = 6.0;
+    }
+
+    bool CanStartAttack()
+    {
+        return target && target.health>0 && abs(target.pos.z-pos.z)<=AttackStartHeight;
+    }
+
+    void A_RammerChase()
+    {
+        if (CanStartAttack()) A_Chase();
+        else A_Chase(null,null);
     }
 
     void LineUp()
     {
         if (!target || target.health<=0) return;
-        Vector2 aim = Intercept();
-        heading = atan2(aim.y,aim.x);
-        remaining = aim.length();
+        UpdateRushAim(min(RushAcceleration,RushSpeed),RushSpeed);
+        heading = aimOffset.lengthSquared()>0.000001 ? atan2(aimOffset.y,aimOffset.x) : angle;
         angle = heading;
     }
 
     void BeginRush()
     {
-        if (!target || target.health<=0 || !CheckSight(target))
+        if (!CanStartAttack() || !CheckSight(target))
         {
             SetStateLabel("Recover");
             return;
@@ -97,6 +152,9 @@ class TAARammer : Demon replaces Demon
         airborne = false;
         spent = false;
         empowered = false;
+        braking = false;
+        rushTics = 0;
+        chargeSpeed = 0;
         running = true;
         vel.xy = (0,0);
         A_StartSound("demon/melee",CHAN_WEAPON);
@@ -139,6 +197,13 @@ class TAARammer : Demon replaces Demon
         A_StartSound("sinew/vxhum",CHAN_BODY,CHANF_LOOP,1.0,0.78);
     }
 
+    void RecoverRush()
+    {
+        EndRush();
+        A_StartSound("sinew/land",CHAN_BODY);
+        SetStateLabel("Recover");
+    }
+
     void Impact(Actor struck)
     {
         if (empowered)
@@ -162,24 +227,23 @@ class TAARammer : Demon replaces Demon
             // Spend the hit once. Keep the body ballistic even if a wall
             // stops its forward movement before its feet reach the floor.
             spent = true;
-            carrySpeed = struck ? RushSpeed*0.65 : 0;
+            carrySpeed = struck ? chargeSpeed*0.65 : 0;
             SetState(FindState("Dive")+10);
             return;
         }
-        EndRush();
-        A_StartSound("sinew/land",CHAN_BODY);
-        SetStateLabel("Recover");
+        RecoverRush();
     }
 
     override void Tick()
     {
         Super.Tick();
         if (!running || health<=0) return;
-        angle = heading;
         vel.xy = (0,0);
+        if (!spent && (!target || target.health<=0 || target.pos.z-pos.z>RushAbortHeight))
+            braking = true;
         if (airborne && vel.z <= 0 && (pos.z <= floorz+0.01 || bOnMobj))
         {
-            if (empowered) { Impact(null); return; }
+            if (empowered && !braking) { Impact(null); return; }
             EndRush();
             bNoPain = true;
             A_StartSound("sinew/land",CHAN_BODY);
@@ -187,51 +251,67 @@ class TAARammer : Demon replaces Demon
             return;
         }
 
-        if (!spent && !empowered && InShout()) Ignite();
-        if (!diving)
+        if (!spent && !braking && !empowered && InShout()) Ignite();
+        if (!spent)
         {
-            // Four ticks of gathering momentum, then six ticks to horn
-            // contact. Skip the lead-in when the intercept is close.
-            double contact = radius + (target ? target.radius : 16.0);
-            double ticksLeft = (remaining-contact)/(empowered ? RushSpeed*1.5 : RushSpeed);
-            if (ticksLeft <= 10.0)
+            double topSpeed = empowered ? RushSpeed*1.5 : RushSpeed;
+            if (airborne) topSpeed *= LeapSpeedMultiplier;
+            double nextSpeed = min(topSpeed,chargeSpeed+RushAcceleration);
+            if (!braking)
             {
-                diving = true;
-                int startPose = clamp(10-int(ceil(ticksLeft)),0,10);
-                if (empowered) SetState(FindState("VoidDive")+startPose);
-                else SetState(FindState("Dive")+startPose);
+                bool wasAirborne = airborne;
+                if (!airborne) PrepareLeap(nextSpeed,topSpeed);
+                if (!braking && airborne==wasAirborne && rushTics>0)
+                {
+                    if (rushTics%RushAimInterval==0) UpdateRushAim(nextSpeed,topSpeed);
+                    if (rushTics%RushTurnInterval==0) SteerRush();
+                }
+                if (!braking && airborne==wasAirborne) chargeSpeed = nextSpeed;
+                rushTics++;
             }
+            if (braking) chargeSpeed = max(0.0,chargeSpeed-RushDeceleration);
         }
-        if (diving && !airborne && frame >= 4)
-        {
-            airborne = true;
-            // Leave vertical movement to the engine, including low ceilings,
-            // 3D floors and the longer fall from a bridge.
-            vel.z = 6.0;
-        }
+        angle = heading;
 
-        // Keep the destination fixed. Short steps prevent tunnelling past a
-        // player, a narrow doorway or the thin end of a pressure wave.
-        double timeLeft = 1.0;
-        while (timeLeft>0.0001)
+        // Short steps prevent tunnelling past a player, a narrow doorway
+        // or the thin end of a pressure wave.
+        Vector2 direction = (cos(heading),sin(heading));
+        double pace = spent ? carrySpeed : chargeSpeed;
+        double travelLeft = pace;
+        while (travelLeft>0.0001)
         {
-            if (!spent && !empowered && timeLeft<1.0 && InShout()) Ignite();
-            double left = remaining+(empowered ? 0.0 : Runout);
-            if (left<=0.001) { if (!spent) Impact(null); return; }
-            double rate = empowered ? RushSpeed*1.5 : RushSpeed;
-            if (spent) rate = carrySpeed;
-            if (rate<=0.001) break;
-            double stepLen = min(min(4.0,rate*timeLeft),left);
-            if (!TryMove(Vec2Offset(stepLen*cos(heading),stepLen*sin(heading)),airborne ? 1 : 0))
+            if (!spent && !braking && !empowered && travelLeft<pace && InShout()) Ignite();
+            double stepLen = min(4.0,travelLeft);
+            bool reachesAim = false;
+            if (empowered && !braking)
+            {
+                double along = aimOffset.x*direction.x+aimOffset.y*direction.y;
+                double across = aimOffset.x*direction.y-aimOffset.y*direction.x;
+                if (along>=-0.001 && along<=stepLen && abs(across)<=0.001)
+                {
+                    reachesAim = true;
+                    stepLen = max(0.0,along);
+                }
+            }
+
+            Vector2 step = direction*stepLen;
+            if (stepLen>0.0 && !TryMove(Vec2Offset(step.x,step.y),airborne ? 1 : 0))
             {
                 if (spent) { carrySpeed = 0; return; }
+                if (braking) { chargeSpeed = 0; break; }
                 Impact(BlockingMobj);
                 return;
             }
             if (!running || health<=0) return;
-            remaining -= stepLen;
-            timeLeft -= stepLen/rate;
-            if (left-stepLen<=0.001) { if (!spent) Impact(null); return; }
+            if (reachesAim) { Impact(null); return; }
+            // Keep the cached aim relative to the Rammer as it moves.
+            aimOffset -= step;
+            travelLeft -= stepLen;
+        }
+        if (braking && !airborne && chargeSpeed<=0.0)
+        {
+            RecoverRush();
+            return;
         }
         if (empowered)
         {
@@ -248,10 +328,11 @@ class TAARammer : Demon replaces Demon
         S3DI ABCDCB 6 A_Look;
         Loop;
     See:
-        RMWA ABCDEFGHIJKLMNOP 2 A_Chase;
-        RMWB ABCDEFGHIJKLMNOP 2 A_Chase;
+        RMWA ABCDEFGHIJKLMNOP 2 { A_RammerChase(); }
+        RMWB ABCDEFGHIJKLMNOP 2 { A_RammerChase(); }
         Loop;
     Melee:
+        S3DA A 0 A_JumpIf(!CanStartAttack(),"See");
         S3DA AB 3 A_FaceTarget;
         S3DA C 4 A_FaceTarget;
         S3DA D 1 A_StartSound("sinew/swing",CHAN_BODY,0,0.75);
@@ -260,6 +341,7 @@ class TAARammer : Demon replaces Demon
         S3DA H 4;
         Goto See;
     Missile:
+        RAML A 0 A_JumpIf(!CanStartAttack(),"See");
         RAML A 4 { A_FaceTarget(); A_StartSound("demon/sight",CHAN_VOICE); }
         RAML BCD 3 { LineUp(); }
         RAML E 4 { LineUp(); }
