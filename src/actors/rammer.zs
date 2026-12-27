@@ -131,8 +131,13 @@ class TAARammer : Demon replaces Demon
 
     void A_RammerChase()
     {
+        // A rush can leave part of our collision box over a drop. Even a
+        // step back onto the platform can still overlap the lower floor.
+        bool savedDropoff = bDropoff;
+        if (FloorZ - DropoffZ > MaxDropoffHeight) bDropoff = true;
         if (CanStartAttack()) A_Chase();
         else A_Chase(null,null);
+        bDropoff = savedDropoff;
     }
 
     void LineUp()
