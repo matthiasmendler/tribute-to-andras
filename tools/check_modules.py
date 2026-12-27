@@ -26,6 +26,17 @@ def check_weapons(name):
         assert main.startswith('version "4.15.1"') and main.count('version "') == 1
         for path in re.findall(r'#include "([^"]+)"', main):
             assert path in z.namelist(), path
+        assert main.count('#include "actors/helmet.zs"') == 1
+        assert read("MAPINFO").count('"TTAHelmetHUD"') == 1
+        assert "defaultbind mouse3 tta_mark" in read("KEYCONF")
+        assert z.read("sprites/TFHLA0.png")
+        if name == "TTA-Weapons":
+            prediction = (dist.parent / "src/actors/prediction.zs").read_text()
+            assert prediction.replace("TAA_AttackPrediction", "TTASightPrediction") in main
+            assert "TAA_AttackPrediction" not in main
+        else:
+            assert main.count('#include "actors/prediction.zs"') == 1
+            assert "class TTASightPrediction : TAA_AttackPrediction" in main
         pistol = read("actors/bubbletron.zs")
         assert "replaces Pistol" in pistol and "+WEAPON.NOAUTOFIRE" in pistol
         assert pistol == (dist.parent / "modules/weapons/bubbletron/actors/bubbletron.zs").read_text()

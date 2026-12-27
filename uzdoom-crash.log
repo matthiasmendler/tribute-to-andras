@@ -1,0 +1,22 @@
+*** Fatal Error ***
+Address not mapped to object (signal 11)
+Address: 0x7f240df8f340
+
+UZDoom version 5.0.4
+Build: SDL2,Release dated 2026-12-16T15:35:37-05:00
+OS: Manjaro Linux, Linux 6.18.68-1-MANJARO on x86_64
+
+Command line: /usr/share/uzdoom/uzdoom -iwad doom2.wad +gl_precache 1 +gl_lights 1 +buddha -file /home/matthias/Downloads/VoxelDoom_v2.4.pk3 /home/matthias/Downloads/LRHQ_textures+brightmaps+heightmaps_0.5.pk3 /home/matthias/dev/tribute-to-andras/dist/Tribute-to-Andras.pk3
+Wad 0: uzdoom.pk3
+Wad 1: game_support.pk3
+Wad 2: doom2.wad
+Wad 3: lights.pk3
+Wad 4: brightmaps.pk3
+Wad 5: game_widescreen_gfx.pk3
+Wad 6: VoxelDoom_v2.4.pk3
+Wad 7: LRHQ_textures+brightmaps+heightmaps_0.5.pk3
+Wad 8: Tribute-to-Andras.pk3
+
+Not in a level.
+
+Executing: gdb --quiet --batch --command=gdb-respfile-sz1Ejt

@@ -1,4 +1,4 @@
 GameInfo
 {
- AddEventHandlers = "TTABubbletronStarter", "TTAPulseLensFX"
+ AddEventHandlers = "TTABubbletronStarter", "TTAPulseLensFX", "TTAHelmetHUD"
 }

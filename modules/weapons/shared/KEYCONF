@@ -1,0 +1,4 @@
+addkeysection "Tribute to Andras" TTAHelmet
+addmenukey "Mark target" tta_mark
+alias tta_mark "netevent tta_mark"
+defaultbind mouse3 tta_mark

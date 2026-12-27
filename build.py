@@ -56,6 +56,16 @@ def collect(target):
                 add(files, name, path)
         for name in ("ZSCRIPT", "MAPINFO"):
             data = (WEAPONS / name).read_bytes()
+            if name == "ZSCRIPT":
+                # Both standalone packages may be loaded together. Give the
+                # weapons-only copy a private name, sharing one solver in full.
+                version, _, includes = data.partition(b"\n")
+                if target == "weapons":
+                    solver = (SRC / "actors/prediction.zs").read_bytes()
+                    solver = solver.replace(b"TAA_AttackPrediction", b"TTASightPrediction")
+                else:
+                    solver = b"class TTASightPrediction : TAA_AttackPrediction {}"
+                data = version + b"\n" + solver + b"\n" + includes
             if target == "full":
                 base = files.pop(name)
                 if name == "ZSCRIPT":
