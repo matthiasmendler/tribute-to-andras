@@ -47,3 +47,32 @@ For tasks involving a specific subsystem, read the relevant document first. Thes
 - [Synergies](docs/SYNERGIES.md) — existing monster combinations, geometry, damage budgets and counterplay.
 - [Rendering](docs/RENDERING.md) — shared shadow system, shaders, asset generation and renderer tests.
 - [Roadmap](docs/ROADMAP.md) — implemented features, reported issues and suggested priorities; do not treat proposed work as implemented or as an instruction to start unrelated tasks.
+
+
+## Testing Responsibilities and Resource Efficiency
+
+The project maintainer is responsible for in-engine gameplay
+testing, visual verification and performance evaluation.
+
+Agents should:
+- Run existing automated tests and static validation.
+- Verify ZScript syntax and cross-module dependencies.
+- Validate PK3 structure and build integrity.
+- Perform a quick engine compilation check if an already
+  functional UZDoom environment is available.
+
+Agents should not:
+- Install or configure UZDoom without explicit permission.
+- Troubleshoot graphics, display or audio environments.
+- Perform repeated engine launches to verify speculative fixes.
+- Attempt extended interactive gameplay testing.
+
+If an engine check fails for environmental reasons, stop
+after the first attempt and report the limitation.
+
+Do not confuse an unavailable test environment with a
+defect in the project's code.
+
+When manual testing is required, provide the maintainer
+with a concise test checklist, expected behaviour and
+relevant console commands.
