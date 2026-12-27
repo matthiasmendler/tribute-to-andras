@@ -2,7 +2,7 @@
 
 A core design goal of TTA is that mixed encounters behave differently according to where attacks travel through one another. The Rioter creates a visible travelling pressure field; enemies can become more dangerous by crossing it. The player should be able to observe, anticipate and evade each ordinary attack and its empowered variant.
 
-This document describes source-present interactions in modular commit `33ac9a3`. They were reviewed in code, not replayed for this documentation pass. Exact balance values are a snapshot, not permanent design constraints. See the [architecture](ARCHITECTURE.md) for paths and [roadmap](ROADMAP.md) for open verification.
+These interactions are implemented in source. Use the regression cases for manual playtesting. Values describe defaults, and the local scripts determine actual tuning. See [architecture](ARCHITECTURE.md) for paths and [roadmap](ROADMAP.md) for open verification.
 
 ## Interaction matrix
 
@@ -43,7 +43,7 @@ Nominal flight acceleration is 16 to 28 units/tic, with a six-tic collapse/damag
 - Exposure increases at most once per tic, capped at 28. While charged, growth rate is multiplied by eight. The maximum growth increases with exposure (up to one extra growth unit); both size and direct-hit damage follow actual growth.
 - Current code returns to the ordinary sprite state after the charge timer expires without renewed contact, but accumulated exposure and growth are retained. The planned arrival point and detonation time do not change.
 - At timed arrival the collapse takes the stored exposure fraction. The current config is base collapse 24, radius 64 and extra collapse damage up to 32 at full exposure (up to 56 nominal explosion damage). Impact base is 4 plus a growth-based contribution of 16 per growth unit, before engine damage modifiers. These are config inputs, not guaranteed final damage to a player.
-- The older README values for the blast radius and damage are stale relative to `SinewDamageConfig`. Inspect the actual config for current tuning.
+- Tune `CollapseBaseDamage` or `CollapseRadius` only when both the orb and empowered Rammer should change. For Rammer alone use `RamDamageMultiplier` or `RamRadiusMultiplier`. `RamVisualMultiplier` controls appearance.
 
 Regression checks: stationary and strafing targets; target reversing after release; faster fleeing target; low ceiling, corner and blocked intercept; third-party actor collision; short and sustained wave exposure; two overlapping shouts; departure from wave; maximum exposure and fixed arrival time. Verify both gameplay damage and resonant colour/size. The longer-lived resonant visual discussed during design should be clarified against the current eight-tic timeout before modifying it.
 
@@ -63,7 +63,7 @@ Regression checks: no wave, first of multiple crossings, near/far/partial crossi
 
 Source: [prism.zs](../src/actors/prism.zs), `TAAPrism`, `PrismFront`, `PrismPane`.
 
-The caster winds up and releases three expanding waves with 48 panes each, separated by 22 tics. Each release computes one plane from the actual origin toward the target's collision-box centre, clamped to ±35 degrees of inclination; -6 degrees is the fallback without a valid target. The outer pane directions are projections of that common plane. This supersedes the older fixed-tilt README. All descendants share the front's target snapshot and damage accounting.
+The caster winds up and releases three expanding waves with 48 panes each, separated by 22 tics. Each release computes one plane from the actual origin toward the target's collision-box centre, clamped to ±35 degrees of inclination; -6 degrees is the fallback without a valid target. The outer pane directions are projections of that common plane. All descendants share the front's target snapshot and damage accounting.
 
 - Normal geometry contacts: a wall, ceiling or floor fractures a pane into five non-homing pieces. Wall pieces scatter into the room; floor pieces slide and can fall again from a ledge. Only the first three floor chips can do contact damage in their first 16 tics.
 - Sonic contact: a pane samples its swept path against the front's current cached list of active `CantorVoice` actors. A successful unobstructed crossing produces seven amber sonic shards. These fan out first, then steer toward the target stored on the front. They are destroyed after contact or when blocked/exhausted by their own movement/lifetime rules.

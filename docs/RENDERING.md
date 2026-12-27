@@ -1,11 +1,11 @@
 # Rendering, lighting and performance
 
-TTA combines model-based actors, PBR materials, dynamic lights, custom ground/wall shadows and screen-space optics. This is a source review of modular commit `33ac9a3`; renderer behaviour still needs in-engine verification. See [Architecture](ARCHITECTURE.md) for the module layout and [Roadmap](ROADMAP.md) for reported issues.
+TTA combines model-based actors, PBR materials, dynamic lights, custom ground/wall shadows and screen-space optics. The manual scenarios below are for the maintainer. See [Architecture](ARCHITECTURE.md) for the module layout and [Roadmap](ROADMAP.md) for reported issues.
 
 ## Models and materials
 
 - Monsters use game-ready MD3 models keyed to sprite/state names through `src/MODELDEF`. Rammer and Prism switch meshes between some poses; Swarmer, Rioter and Sorcerer primarily select different frames in their existing models. Frame counts and definition mappings matter for animation and the shadow bake.
-- Bubbletron uses IQM weapon animation with separate named clips and effects. The reviewed Resonator still uses sprites and brightmaps; inspect the current local conversion before changing its bindings.
+- Bubbletron uses IQM animation clips. Resonator uses ZScript with sprite states and brightmaps. Check its flash, pulse and burst states separately from the lens pass.
 - `src/GLDEFS` declares PBR materials and state-bound light emitters. The exact material maps differ by creature: normal, roughness, metallic, ambient occlusion and brightmaps where present. Keep the existing color/material conventions when replacing a mesh or texture. Brightmaps and actor dynamic lights serve different purposes; preserve both when required.
 - Original authoring scenes are not the runtime meshes. Keep authoring exports outside the game-ready roots. Change model/frame mappings and rebake associated shadows together when silhouette or animation frames change. Validate on the intended engine before assuming an updated model is ready.
 
@@ -80,6 +80,8 @@ Screen postprocessing is separate from world-space simulation and collision.
 | ResonatorLensing | Same shared script/shader | Up to 4 visible Resonator pulse/burst lenses; scales from actor radius. |
 
 The monster effect controller selects visible sources and writes uniforms for the local camera. Pressure strength is driven by actual hits and decays; Prism bloom uses radiance, not health/damage. The weapon passes keep separate slot budgets, share the shader and account for viewport, FOV, pitch and aspect. Exclude sources behind cover, outside the view or no longer active; deactivate empty passes and clear on world unload.
+
+For a misplaced helmet reticle, trace `TTAFlightHelmet.DoEffect` (lead) and `TTAHelmetHUD.Project` / `RenderOverlay` (screen position) in [helmet.zs](../modules/weapons/shared/actors/helmet.zs). Compare a stationary target at different FOVs before changing the intercept solver. The overlay is independent of the missile lens shader.
 
 Sorcerer teal effects additionally use a travelling ripple MD3 (16-frame loop) and dynamic effect lights. The visual mesh flexes while the damage traces stay straight. RammerField is a moving optical/light anchor; it does not own collision.
 

@@ -1,6 +1,6 @@
 # TTA architecture
 
-This is a developer orientation for Tribute to Andras, a modular UZDoom mod. It describes the repository's modular source layout as inspected at commit `33ac9a3` on `feat/modular-weapons`. Inspect the current checkout first, particularly uncommitted changes. Source and current playtest results take precedence over this document and historical tuning in the README.
+Use this guide to trace a change through source and packaging. Check local diffs before relying on documented defaults. See [AGENTS.md](../AGENTS.md) for the verification policy.
 
 See [Synergies](SYNERGIES.md) for gameplay interactions, [Rendering](RENDERING.md) for effects and shadows, and [Roadmap](ROADMAP.md) for outstanding work.
 
@@ -20,8 +20,8 @@ See [Synergies](SYNERGIES.md) for gameplay interactions, [Rendering](RENDERING.m
 | [src/MAPINFO](../src/MAPINFO) | GameInfo event handlers and class/sound precaches; TESTMAP and editor-number declarations. |
 | src/MODELDEF, GLDEFS, SNDINFO, TEXTURES | Model/frame, material, dynamic light, sound and texture bindings respectively. |
 | src/models/, src/materials/, src/mats/, src/sprites/, src/graphics/, src/shaders/ | Game-ready meshes, material maps, sprites, shadow atlases and shader source. |
-| [modules/weapons/](../modules/weapons/) | Bubbletron and Resonator source and assets; independent weapon entry points. |
-| modules/weapons/shared/ | Shared pulse visuals and screen projection code, included in both weapons and full builds. |
+| [modules/weapons/](../modules/weapons/) | Weapon entry points, Bubbletron, Resonator and flight helmet. |
+| modules/weapons/shared/ | Pulse sprites, lens shader, projection, helmet logic and key bindings. |
 | src/maps/, src/textures/VV*, src/music/D_VIOLET.mid | Vault map content; separated into the maps package during the build. |
 | [tools/](../tools/) | Offline checks and asset/map generators. |
 | [build.py](../build.py) | Package collection, definition merging, collision checks and archive creation. |
@@ -63,9 +63,10 @@ Do not load the full archive alongside its components. Remove old standalone wea
 | Rammer | TAARammer / Demon | [rammer.zs](../src/actors/rammer.zs) |
 | Prism (also called Shatterer in design discussions) | TAAPrism / HellKnight | [prism.zs](../src/actors/prism.zs) |
 | Bubbletron | TTABubbletron / Pistol | [bubbletron.zs](../modules/weapons/bubbletron/actors/bubbletron.zs) |
-| Resonator | TTAResonator / Chaingun | `modules/weapons/resonator/DECORATE` in this reviewed snapshot; local ZScript migration reported, inspect latest checkout. |
+| Resonator | TTAResonator / Chaingun | [resonator.zs](../modules/weapons/resonator/actors/resonator.zs) |
+| Flight helmet | TTAFlightHelmet / inventory | [helmet.zs](../modules/weapons/shared/actors/helmet.zs) |
 
-The TAA prefix identifies public classes. Existing helper names and asset folders retain historical names: Sinew = Swarmer, Cantor = Rioter, Vesper/VJ = Sorcerer. Prism's existing public actor is TAAPrism even when the design uses Shatterer. Preserve existing external identifiers unless a rename is intentional and includes all dependent references.
+Monster classes use TAA and weapon-side classes use TTA. Existing helper names and asset folders retain historical names: Sinew = Swarmer, Cantor = Rioter, Vesper/VJ = Sorcerer. Prism's existing public actor is TAAPrism even when the design uses Shatterer. Preserve existing external identifiers unless a rename is intentional and includes all dependent references.
 
 ### Shared gameplay and event handlers
 
@@ -74,15 +75,31 @@ The TAA prefix identifies public classes. Existing helper names and asset folder
 - `PrismFront` owns the target snapshot, voice list and per-player damage budget for one wave. Panes and shards reference that front rather than each searching all voices or separately granting a full damage budget.
 - [fragments.zs](../src/actors/fragments.zs): `TAAFragment` manages shared gib motion, landing and fading. Swarmer keeps separate legacy gibs. Keep spawn/death actions, model mappings and precaches in sync.
 - `CantorPressureFX` controls monster screen effects; `TAAShadowHandler` tracks light sources and attaches shadow actors. Both register in src/MAPINFO.
-- `TTABubbletronStarter` replaces starting vanilla pistol inventory without granting extra ammunition or clearing an unrelated pending weapon. `TTAPulseLensFX` handles separate screen-lens passes for the two weapons. Both register in modules/weapons/MAPINFO.
+- `TTABubbletronStarter` replaces the starting pistol without granting extra ammunition or clearing an unrelated pending weapon. `TTAPulseLensFX` handles separate screen-lens passes. Both register alongside `TTAHelmetHUD` in [weapon MAPINFO](../modules/weapons/MAPINFO).
 
 ### Weapon implementation
 
 The Bubbletron is a ZScript IQM pistol replacement. The reviewed implementation uses one Clip round per press, NOAUTOFIRE, separate idle/select/deselect/fire/inspect/charge animation playback, and an explicit ammo-depletion action. The weapon's firing event occurs on tic 3; AltFire inspects and Reload plays the charge animation. Its starter handles the vanilla inventory edge case.
 
-The reviewed Resonator is a sprite-based DECORATE replacement with Cell ammo (one for primary, five for charged secondary), pulse and burst projectile classes. A local ZScript port has been reported but was not in the pushed source reviewed here. Preserve replacement, pickup, slot, ammo, visual/timing and pulse-lens contracts while adapting implementation-specific checks.
+Resonator uses ZScript with sprite states. `Fire` launches `TTAResonatorPulse` for one Cell. `AltFire` waits 12 tics and fires `TTAResonatorBurst` for five Cells. The burst inherits from the pulse and overrides size, speed, damage and states. Check inherited behaviour before changing the base projectile.
 
-For additions: put private weapon assets under that weapon's directory; truly shared effects go under shared/. Update the module ZSCRIPT includes and definition bindings together. Verify independent load and combined load before treating the work as complete.
+For Bubbletron damage, inspect `TTABubbletronPulse.DamageFunction`. The two named RNG streams control the base roll and rounding. Preserve their order and distribution unless explicitly changing them. Check minimum, maximum and expected damage independently of package validation.
+
+### Prediction and flight helmet
+
+Edit [prediction.zs](../src/actors/prediction.zs) once. The three callers use different assumptions.
+
+| Caller | Behaviour to preserve |
+| --- | --- |
+| `SinewVoidBall.PlanShot` | Predict at release with arc travel and collapse delay. A dodge after release can work. |
+| `TAARammer.UpdateRushAim` | Refresh the horizontal intercept during the rush and recheck reach at takeoff. |
+| `TTAFlightHelmet.DoEffect` | Recompute lead each tic using `PrimarySpeed`. Unknown weapons use target centre. Unreachable intercepts leave brackets only. |
+
+`collect()` in `build.py` inserts a private copy named `TTASightPrediction` into weapons-only ZSCRIPT. Full includes the original solver and derives `TTASightPrediction` from it. Keep the solver self-contained so weapons can load without monster classes. Check both outputs after changing the helper or its name.
+
+The mark command lives in [KEYCONF](../modules/weapons/shared/KEYCONF). Trace input and network events through `TTAHelmetHUD` before editing the overlay. Preserve custom Mouse3 bindings. The handler spawns the pickup on a fresh Vault load, keeping the WAD independent of weapons. If the supply bay moves, check `WorldLoaded` as well as the map generator.
+
+Put private assets under the weapon directory and shared effects under `shared/`. For a new weapon directory, extend the collection list in `build.py`, the [weapon includes](../modules/weapons/ZSCRIPT), relevant definition lumps and module tests. Review `PrimarySpeed` for projectile weapons.
 
 ## The Vault test environment
 
@@ -108,14 +125,16 @@ python3 build.py all --zip
 python3 tools/check_modules.py --zip
 ```
 
-The normal builder uses Python 3.9+ standard library and stored assets. The offline checks examine archive contents/CRC, resource references, map audit, MD3 frames, material/atlas bindings, IQM skeletons, timing and prediction reference cases. They include some source-string assertions and do **not** execute or compile ZScript. If representation changes or a balance edit invalidates such a test, update what it verifies to match the intended contract; do not casually remove coverage.
+### What a passing check establishes
 
-For native desktop testing when the engine and IWAD are available:
+| Tool | Inputs and coverage |
+| --- | --- |
+| [build.py](../build.py) | Python 3.9+. Reads the working tree including local edits. No target builds full only. `all` refreshes all four archives and checks CRCs. |
+| [check.py](../tools/check.py) | Always opens `dist/Tribute-to-Andras.pk3`, even after a ZIP build. Checks generated Vault data, resources, shadows, actor patterns and Python reference calculations for prediction and blast tiers. |
+| [check_modules.py](../tools/check_modules.py) | Needs four archives of the same format. Checks inventories, shared resources, weapon source parity, registrations, prediction injection and IQM skeletons. |
 
-```sh
-uzdoom -iwad doom2.wad -file dist/Tribute-to-Andras.pk3 +gl_precache 1 +gl_lights 1 +map TESTMAP
-```
+None compiles ZScript. A ZIP-only rebuild can leave the PK3 check reading yesterday's code.
 
-Adjust the IWAD path to the local installation. On the existing Flatpak workflow, `fish tools/testmap.fish` rebuilds full and launches TESTMAP with Buddha mode. For module testing use the intended load combination and launch MAP01 for weapons/monsters without maps. Run a fresh game after weapon inventory changes. Capture logs, distinguish engine startup from actual gameplay, and report untested platforms.
+If an assertion fails, inspect the failing line and local diff first. Compare the packed entry with its source. For example, `unzip -p dist/TTA-Weapons.pk3 actors/bubbletron.zs | diff -u modules/weapons/bubbletron/actors/bubbletron.zs -` should print nothing. Merged lumps such as ZSCRIPT intentionally differ. If an assertion encodes old tuning, protect the intended property instead. The Bubbletron check verifies source parity and the presence of a damage function. It cannot establish the roll distribution.
 
-Do not commit generated dist archives, local logs, settings, or proprietary IWADs. For specific behaviour and rendering checks consult the companion docs.
+See [SETUP.md](../SETUP.md) for maintainer playtests.

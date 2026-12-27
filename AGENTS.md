@@ -1,29 +1,41 @@
-# Tribute to Andras
+# Tribute to Andras · UZDoom
 
-TTA is a modular UZDoom mod. Keep desktop Linux and Delta Touch on Android in mind. Read the relevant README section and inspect the current checkout before relying on older setup notes.
+## Start small
 
-## Before editing
+- Run `git status --short --branch`. Check staged and unstaged diffs for affected paths. Preserve local tuning and unfinished work. Surface overlapping changes before overwriting them.
+- Use the task table below. Read the matching definition, its callers and the relevant check. Expand only if a dependency crosses that boundary. A balance edit rarely needs a repository scan, generated assets or the entire docs folder.
+- The request sets intent. The current checkout establishes behaviour. Treat old numbers, comments and [roadmap ideas](docs/ROADMAP.md) as context. Keep unrelated fixes, renames and refactors out of the patch. Use English for project text.
+- **Leave gameplay, visual and performance testing to the maintainer.** Default to offline checks. Do not start UZDoom, run `tools/testmap.fish` or probe the desktop for routine changes.
 
-- Check `git status --short --branch` and inspect staged and unstaged changes in files you will touch. Preserve local experiments, especially balance tweaks and in-progress conversions.
-- Trace the affected actor through its includes, registrations, resources and build rules. Search by class name as well as display name. Older names include Sinew (Swarmer), Cantor (Rioter), Vesper (Sorcerer) and Prism (Shatterer).
-- Keep changes focused. Flag conflicts with existing edits before overwriting them. Leave unrelated refactors and balance changes for separate tasks.
+## Where to start
 
-## Source and packaging
+Monster files below live in `src/actors/`. Weapon paths are relative to `modules/weapons/`. Search by symbol, including legacy names.
 
-- Inspect `build.py` for the current layout. On the modular branch, `src/` contains monsters and the Vault. Look under `modules/` for the weapon sources. Running `src/` alone misses the packaged weapons.
-- Edit source files, never the archives in `dist/`. For generated resources, find the generator in `tools/`, change it and regenerate only affected outputs. Review binary changes. Keep local IWADs, logs and engine configs out of Git.
-- Keep weapons and monsters independently loadable. Maps may depend on monsters. Check merged ZSCRIPT includes, MAPINFO handlers and resource names for duplicate definitions and case collisions. Preserve the declared script version unless a change is required and explained.
-- Use the combined archive by itself or the intended modules together. Remove old standalone weapon tests from the test load order.
+| Task | First stop | Also check |
+| --- | --- | --- |
+| Swarmer / Sinew | `swarmer.zs` → `SinewDamageConfig`, `SinewVoidBall` | `SinewCollapse` also powers Rammer blasts. Replacement and gibs in `src/DECORATE`. |
+| Rammer | `rammer.zs` → `TAARammer`, `SteerRush`, `PrepareLeap`, `Impact` | Horn hit and empowered collapse are separate damage paths. |
+| Rioter / Cantor | `rioter.zs` → `CantorVoice`, `Pressure`, `ExciteSpheres` | Geometry affects [four synergies](docs/SYNERGIES.md). |
+| Sorcerer / Vesper | `sorcerer.zs` → `SustainLance`, `SplitDistance`, `SpinLance` | VJ helpers, trace damage, effect cleanup |
+| Shatterer / Prism | `prism.zs` → `ReleaseGlass`, `PrismPane.Fracture` | `PrismFront.Strike` shares a per-player budget across descendants. |
+| Prediction | `prediction.zs` → `TAA_AttackPrediction.Predict` | Swarmer, Rammer and [helmet packaging](docs/ARCHITECTURE.md#prediction-and-flight-helmet) |
+| Weapon tuning | `bubbletron/actors/bubbletron.zs` or `resonator/actors/resonator.zs` | Projectile defaults, ammo, firing state, RNG and `shared/actors/pulse_lens.zs` |
+| Mark target / HUD | `shared/actors/helmet.zs`, `shared/KEYCONF` | `PrimarySpeed`, event registration, custom bindings |
+| Shadows, lenses, models | [Rendering](docs/RENDERING.md) | Find the generator before editing generated files. |
+| Packages, new actors, Vault | [Architecture](docs/ARCHITECTURE.md), `build.py` | ZSCRIPT includes, MAPINFO handlers, definition lumps and case collisions |
 
-## Gameplay and performance
+## Keep these contracts
 
-- For DECORATE to ZScript ports, preserve class names, replacements, slots, pickups, ammo use, timing in tics, damage distribution, RNG streams, sounds and visuals unless the task changes them. Remove obsolete registrations. Verify inherited defaults and state transitions, especially interrupted attacks and weapon switching.
-- Reuse existing prediction, damage and effect helpers where applicable. When changing a monster, trace interactions with Rioter waves and check both ordinary and empowered attacks. Keep cosmetic effects separate from gameplay outcomes.
-- Avoid repeated global actor scans per projectile, shard or shadow per tic. Prefer shared results where safe. Check that temporary actors and lights expire on interruption, death and target loss. For rendering changes, identify what needs testing on mobile hardware.
+- Edit sources, never `dist/`. Regenerate only affected outputs and review binary diffs. Keep local settings, logs and IWADs out of commits. Preserve public TAA/TTA names and script versions unless the task requires migration.
+- Keep monsters and weapons independently loadable. Maps require monsters. Keep TESTMAP separate from MAP01. Never stack full with its components.
+- For ports preserve replacements, slots, pickups, ammo, timing in tics, damage distribution, RNG streams, sounds and visuals. Check inherited defaults, switching and interruptions. Remove obsolete registrations.
+- Trace ordinary and empowered paths. Keep damage independent of rendering. Reuse shared helpers and avoid new per-tic global scans per shard, projectile or shadow. Check cleanup on interruption, death and target loss.
 
-## Verification
+## Verify from the repository root
 
-For code or asset changes on a checkout with the modular builder, run from the repository root in order:
+**Docs only** — verify changed links, commands and claims against source. Run `git diff --check` and check staged edits with `git diff --cached --check`. Skip building.
+
+**Code, assets or packaging** — run once in order, stopping on failure. Rebuild after source changes so checks see fresh archives.
 
 ```sh
 python3 build.py all
@@ -32,47 +44,8 @@ python3 tools/check_modules.py
 git diff --check
 ```
 
-On older checkouts without module support, use `python3 build.py` and `python3 tools/check.py`. For Android packages use `python3 build.py all --zip` when supported. For documentation-only edits, check the diff and verify referenced paths and commands.
+For requested Android ZIPs also run `python3 build.py all --zip` then `python3 tools/check_modules.py --zip`. See [check coverage](docs/ARCHITECTURE.md#build-and-verification-workflow) before diagnosing a failure. Preserve coverage. Never revert intended tuning to satisfy an obsolete literal assertion.
 
-- Investigate failures against the local diff. If a check hardcodes an obsolete implementation, replace it with a check for the intended behavior or packaging invariant. Explain what it protects. Never restore stale tuning or drop coverage just to pass.
-- When UZDoom and an IWAD are available, use the local launcher or installed engine with the freshly built archive. Capture output and exit status. Check the log for script errors, missing resources and evidence that the requested map started. A window briefly appearing proves only that the engine launched.
-- Test affected standalone modules and the combined build separately. For weapons, start a fresh game and check pickup, switching, firing and insufficient ammo. For the Resonator, use `give TTAResonator` and `give cell`, try both attacks, interrupt a charge and inspect both lenses against a patterned wall. For monsters, use the Vault to isolate the changed attack before testing combinations.
-- Report what changed, which checks ran, failures and any remaining manual playtest steps. Distinguish archive validation, engine startup and observed gameplay. State when the engine, IWAD or Android device was unavailable.
+**Engine exception** — only on explicit request, use an already working setup for one bounded startup check. Stop at the first environment failure. Leave installation, IWAD discovery, SDL, tmux, display and audio troubleshooting for a separate request. Report script errors separately from environment failures. A window opening proves neither map startup nor correct gameplay.
 
-## Project reference docs
-
-For tasks involving a specific subsystem, read the relevant document first. These describe the reviewed modular source and must be checked against the current checkout.
-
-- [Architecture](docs/ARCHITECTURE.md) — source paths, public classes, module contracts and verification commands.
-- [Synergies](docs/SYNERGIES.md) — existing monster combinations, geometry, damage budgets and counterplay.
-- [Rendering](docs/RENDERING.md) — shared shadow system, shaders, asset generation and renderer tests.
-- [Roadmap](docs/ROADMAP.md) — implemented features, reported issues and suggested priorities; do not treat proposed work as implemented or as an instruction to start unrelated tasks.
-
-
-## Testing Responsibilities and Resource Efficiency
-
-The project maintainer is responsible for in-engine gameplay
-testing, visual verification and performance evaluation.
-
-Agents should:
-- Run existing automated tests and static validation.
-- Verify ZScript syntax and cross-module dependencies.
-- Validate PK3 structure and build integrity.
-- Perform a quick engine compilation check if an already
-  functional UZDoom environment is available.
-
-Agents should not:
-- Install or configure UZDoom without explicit permission.
-- Troubleshoot graphics, display or audio environments.
-- Perform repeated engine launches to verify speculative fixes.
-- Attempt extended interactive gameplay testing.
-
-If an engine check fails for environmental reasons, stop
-after the first attempt and report the limitation.
-
-Do not confuse an unavailable test environment with a
-defect in the project's code.
-
-When manual testing is required, provide the maintainer
-with a concise test checklist, expected behaviour and
-relevant console commands.
+**Handoff** — summarize the change and checks actually run. Flag failures and unverified behaviour. When useful, give the maintainer one short scenario with the command, action and expected result. Update affected docs when a contract changes.

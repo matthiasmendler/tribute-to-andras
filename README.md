@@ -10,6 +10,11 @@ Build with Python 3.9+ using the standard library. Run from the repository root.
 python3 build.py all
 python3 tools/check.py
 python3 tools/check_modules.py
+```
+
+For a manual game with the combined PK3, run
+
+```sh
 uzdoom -iwad doom2.wad -file dist/Tribute-to-Andras.pk3 +gl_precache 1 +gl_lights 1 +map MAP01
 ```
 
@@ -24,7 +29,7 @@ Use `python3 build.py weapons --zip` for Delta Touch, or `python3 build.py all -
 
 ### Weapons
 
-* **Bubbletron** replaces the starting pistol (slot 2). Each press spends one Clip round. The thumb presses the rear button on tic 3. Secondary fire inspects, Reload plays the charge animation. The tiny pulse retains a strong lens and averages 6.75 damage.
+* **Bubbletron** replaces the starting pistol (slot 2). Each press spends one Clip round. The thumb presses the rear button on tic 3. Secondary fire inspects, Reload plays the charge animation. The tiny pulse retains a strong lens and rolls 12–48 damage before modifiers (mean 30).
 * **Resonator** replaces the chaingun (slot 4). Primary fire uses one Cell per pulse. Secondary fire charges a burst for five Cells.
 * Start a fresh game. Check the starting Clip count, hold primary to verify a single shot, then use `give TTAResonator` and `give cell` to test both attacks. Check both lenses against a patterned wall with hardware rendering enabled.
 
@@ -38,7 +43,7 @@ Aim at the hollow circle. The helmet updates every tic using primary projectile 
 
 ### Module development
 
-The existing `src/` directory remains directly playable as monsters plus the Vault. The builder splits map resources and map declarations from that tree. Monster-side lab classes remain there because the shadow handler references them. The weapons live in `modules/weapons/{bubbletron,resonator}`. Their shared directory owns the pulse sprites, lens shader and projection code. Each pass still has four lens slots. Change the shared source once, then rebuild both affected targets with `python3 build.py all`.
+The existing `src/` directory remains directly playable as monsters plus the Vault. The builder splits map resources and map declarations from that tree. Monster-side lab classes remain there because the shadow handler references them. The weapons live in `modules/weapons/{bubbletron,resonator}`. Their shared directory owns the pulse sprites, lens shader, projection code and flight helmet. Each pass still has four lens slots. Change the shared source once, then rebuild both affected targets with `python3 build.py all`.
 
 The combined build merges definition lumps, registers the event handlers once and uses ZScript 4.15.1 for IQM support. Keep the existing monster ZScript version for the separate monster package. The build rejects unexpected collisions. No separate core download is needed. Keep editable Blender files outside game directories. Run `python3 tools/check_modules.py --zip` after building all ZIPs. The offline checks do not compile ZScript.
 
@@ -102,15 +107,15 @@ Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault
 
 - The armored Rammer has 300 HP and keeps the Pinky’s collision size. The 24,000-triangle mesh has 2K color and normal maps and 1K roughness and ambient occlusion maps. Its standard walk uses Drunk Walk. Its idle, claw, pain and death poses come from the Swarmer.
 - The Rammer starts attacks when the target's base Z is within 32 units of its own. After a 17-tick windup it accelerates toward a predicted horizontal intercept. It updates that point every 10 ticks and turns up to 12° toward it every 5 ticks. It brakes if the point lies more than 90° from its heading at a steering update or the target rises more than 128 units above it. At takeoff it re-aims and doubles its horizontal speed. It keeps running if it cannot reach the target within six ticks. The Rammer launches horn-first, deals 50 damage once on contact and holds the dive until it lands. A missed dive can carry it off a bridge. Standing Up plays on landing, followed by one second of rest.
-- Crossing an active Rioter shout during the run or dive turns it into a black silhouette inside the Swarmer’s violet field. Its top speed rises from 16 to 24 units per tick. Contact or arrival during an active charge triggers a suicide blast. After six ticks of implosion the blast deals up to 128 damage with a 680-unit radius, twice the ordinary Swarmer blast. Killing it before impact prevents detonation.
+- Crossing an active Rioter shout during the run or dive turns it into a black silhouette inside the Swarmer’s violet field. Its top speed rises from 16 to 24 units per tick. Contact or arrival during an active charge triggers a suicide blast. The blast uses the [shared collapse settings](docs/SYNERGIES.md#rammer--rioter) with separate Rammer damage and radius multipliers. Killing it before impact prevents detonation.
 
 - The Rioter has 25 HP. Its shout emits for 104 ticks (2.97 seconds). Direct damage is halved from the prior version, with the original pressure distortion and synergy strength. Its scream skips monsters, and NEVERTARGET and NOINFIGHTING suppress ordinary monster retaliation in both directions. It can still take stray hits. Map scripts that force targets can bypass normal AI.
 - The Swarmer locks onto the target’s velocity at release. The orb accelerates from 16 to 28 units per tic and starts imploding six tics before the predicted torso intercept. The intended victim can overlap the orb. Other actors intercept it for regular impact damage instead of the blast. Change direction after release to dodge.
 - The 60° circular arc starts upright. The Swarmer samples clearance against geometry in alternating 15° tilts out to either side, then tries a straight intercept. If no intercept exists within 112 tics, the Swarmer projects the target forward by the flight time to its current position plus six tics and throws to that fixed point anyway. Moving doors, narrow edges and later growth can still intercept the orb.
-- A Rioter shout keeps the resonant effect and gives 8× growth for eight tics from last contact. Maximum power still takes 28 tics of exposure. The blast peaks at 64–96 with a 340-unit radius. Charging never changes the arrival time.
+- A Rioter shout keeps the resonant effect and gives 8× growth for eight tics from last contact. Maximum power still takes 28 tics of exposure. Exposure increases [collapse damage](docs/SYNERGIES.md#empowered-attack) while radius stays constant. Charging never changes the arrival time.
 - The Sorcerer's green beam changes at the first exposed wave crossing. Its turquoise section and rotating arms use a 16-frame travelling ripple. The effect bends the visible surface only. Damage traces stay straight.
 
-- Prism inherits the Hell Knight’s 64-unit height, 24-unit radius and 500 HP. During the one-second windup, a luminous core shines through smoked glass. The four strongest visible cores can bloom in the scene shader even with global bloom off. Each core pulses for each of three waves spaced 22 ticks (0.63 seconds) apart. Each wave has 48 panes tilted down 6° toward the locked target, moving 10% slower than before. Jump at medium range, around 400–500 units away on level ground. Up close, the plates pass too high to jump over. An intact pane hitting a wall, ceiling or floor scatters five non-homing fragments. Wall impacts fan back into the room and ceiling impacts spray downward. Fragments slide and fade on landing, falling again if they cross a ledge. Only the three ruby chips from a floor strike can deal contact damage, for the first 16 ticks.
+- Prism inherits the Hell Knight’s 64-unit height, 24-unit radius and 500 HP. During the one-second windup, a luminous core shines through smoked glass. The four strongest visible cores can bloom in the scene shader even with global bloom off. Each core pulses for each of three waves spaced 22 ticks (0.63 seconds) apart. Each wave has 48 panes in a plane aimed at the target’s centre at release, limited to ±35° with a −6° fallback, moving 10% slower than before. Jump at medium range, around 400–500 units away on level ground. Up close, the plates pass too high to jump over. An intact pane hitting a wall, ceiling or floor scatters five non-homing fragments. Wall impacts fan back into the room and ceiling impacts spray downward. Fragments slide and fade on landing, falling again if they cross a ledge. Only the three ruby chips from a floor strike can deal contact damage, for the first 16 ticks.
 - Inside the Rioter’s active shout, each intercepted pane bursts into seven spinning amber shards. They fan out and steer toward the target Prism had at that wave’s release. They stop on player contact or a wall. Floor chips never home. An intact wave deals up to 16 damage per player, rising to a shared cap of 32 with fragments. Only players take wave damage. Prism uses the Rioter’s anti-infighting flags.
 - To try it in `TESTMAP`, face into an open room, enter `summon TAAPrism` and back away. Try again with a Rioter off to one side so its shout crosses the rings.
 
@@ -147,7 +152,9 @@ Normal builds use the stored pages. With NumPy, SciPy and Pillow installed, use 
 
 ## Editing
 
-`src/` is the PK3 root. Edit each monster under `src/actors/`. The Swarmer also uses `src/DECORATE` for its replacement and gibs. `MODELDEF`, `GLDEFS`, `MAPINFO` and `SNDINFO` connect the resources. Internal helper names and asset paths retain Sinew, Cantor and Vesper for continuity. Public actor names use a TAA prefix to reduce mod conflicts.
+See the [task index](AGENTS.md#where-to-start), [architecture](docs/ARCHITECTURE.md) and [local setup](SETUP.md).
+
+`src/` contains monsters and the Vault. Edit each monster under `src/actors/`. The Swarmer also uses `src/DECORATE` for its replacement and gibs. `MODELDEF`, `GLDEFS`, `MAPINFO` and `SNDINFO` connect the resources. Internal helper names and asset paths retain Sinew, Cantor and Vesper for continuity. Monster names use TAA and weapon-side classes use TTA to reduce mod conflicts.
 
 Edit `tools/ripple.py` and run `python3 tools/ripple.py` to regenerate the ripple mesh. Commit that mesh along with the generator. The remaining MD3s are exported game assets. Original FBX/Blender scenes and the previous conversion workspace are outside this source package.
 
