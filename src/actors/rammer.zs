@@ -15,6 +15,8 @@ class TAARammer : Demon replaces Demon
     const RushAbortHeight = 128.0;
     const RushAimInterval = 10;
     const RushTurnInterval = 5;
+    const LedgeRollTics = 15; // one tic per trimmed landing pose
+    const LedgeRollMinFallTics = 3;
 
     Default
     {
@@ -29,8 +31,8 @@ class TAARammer : Demon replaces Demon
         HitObituary "%o was gored by a Rammer.";
     }
 
-    int recoverUntil, rushTics;
-    bool running, falling, empowered, diving, airborne, spent, braking;
+    int recoverUntil, rushTics, fallTics, rollUntil;
+    bool running, falling, rolling, empowered, diving, airborne, spent, braking;
     double chargeSpeed, carrySpeed, heading;
     Vector2 aimOffset;
     RammerField field;
@@ -52,6 +54,8 @@ class TAARammer : Demon replaces Demon
     {
         running = false;
         falling = false;
+        rolling = false;
+        fallTics = 0;
         braking = false;
         diving = false;
         airborne = false;
@@ -155,6 +159,8 @@ class TAARammer : Demon replaces Demon
         empowered = false;
         braking = false;
         rushTics = 0;
+        falling = rolling = false;
+        fallTics = 0;
         chargeSpeed = 0;
         running = true;
         vel.xy = (0,0);
@@ -185,7 +191,9 @@ class TAARammer : Demon replaces Demon
     void Ignite()
     {
         empowered = true;
-        if (diving) SetState(FindState("VoidDive")+int(frame));
+        if (falling) SetState(FindState("VoidFall")+int(frame));
+        else if (rolling) SetState(FindState("VoidRoll")+int(frame));
+        else if (diving) SetState(FindState("VoidDive")+int(frame));
         else SetState(FindState("VoidRun")+int(frame/2));
         field = RammerField(Spawn("RammerField",Vec3Offset(0,0,26)));
         if (field)
@@ -244,10 +252,38 @@ class TAARammer : Demon replaces Demon
         // the substeps below carry the last running speed and heading.
         bool wasFalling = falling;
         falling = !airborne && pos.z > floorz+0.01 && !bOnMobj;
-        if (falling && diving)
+        bool finishedRoll = false;
+        if (falling)
         {
-            // Cancel the gathering frames if the floor ends before takeoff.
-            diving = false;
+            if (!wasFalling)
+            {
+                // Drops interrupt either the gathering frames or an earlier roll.
+                diving = rolling = false;
+                fallTics = 0;
+                SetState(empowered ? FindState("VoidFall") : FindState("LedgeFall"));
+            }
+            fallTics++;
+        }
+        else if (wasFalling)
+        {
+            if (fallTics >= LedgeRollMinFallTics && !braking &&
+                target && target.health > 0 && target.pos.z-pos.z <= RushAbortHeight)
+            {
+                rolling = true;
+                rollUntil = level.time + LedgeRollTics;
+                A_StartSound("sinew/land",CHAN_AUTO);
+                SetState(empowered ? FindState("VoidRoll") : FindState("LedgeRoll"));
+            }
+            else
+            {
+                SetState(empowered ? FindState("VoidRun") : FindState("Charge"));
+                finishedRoll = true;
+            }
+        }
+        if (rolling && level.time >= rollUntil)
+        {
+            rolling = false;
+            finishedRoll = true;
             SetState(empowered ? FindState("VoidRun") : FindState("Charge"));
         }
         if (!falling && !spent && (!target || target.health<=0 || target.pos.z-pos.z>RushAbortHeight))
@@ -263,7 +299,7 @@ class TAARammer : Demon replaces Demon
         }
 
         if (!spent && !braking && !empowered && InShout()) Ignite();
-        if (!spent && !falling)
+        if (!spent && !falling && (!rolling || braking))
         {
             double topSpeed = empowered ? RushSpeed*1.5 : RushSpeed;
             if (airborne) topSpeed *= LeapSpeedMultiplier;
@@ -271,11 +307,11 @@ class TAARammer : Demon replaces Demon
             if (!braking)
             {
                 bool wasAirborne = airborne;
-                if (!airborne) PrepareLeap(nextSpeed,topSpeed);
+                if (!airborne && !finishedRoll) PrepareLeap(nextSpeed,topSpeed);
                 if (!braking && airborne==wasAirborne && rushTics>0)
                 {
-                    if (wasFalling || rushTics%RushAimInterval==0) UpdateRushAim(nextSpeed,topSpeed);
-                    if (wasFalling || rushTics%RushTurnInterval==0) SteerRush();
+                    if (finishedRoll || rushTics%RushAimInterval==0) UpdateRushAim(nextSpeed,topSpeed);
+                    if (finishedRoll || rushTics%RushTurnInterval==0) SteerRush();
                 }
                 if (!braking && airborne==wasAirborne) chargeSpeed = nextSpeed;
                 rushTics++;
@@ -363,6 +399,20 @@ class TAARammer : Demon replaces Demon
     VoidRun:
         RAMV ACEGIKMO 1;
         Loop;
+    LedgeFall:
+        RMFL ABCDEFGHIJKLMNO 4;
+        Loop;
+    VoidFall:
+        RMVF ABCDEFGHIJKLMNO 4;
+        Loop;
+    LedgeRoll:
+        RMRL ABCDEFGHIJKLMN 1;
+        RMRL O -1;
+        Stop;
+    VoidRoll:
+        RMVR ABCDEFGHIJKLMN 1;
+        RMVR O -1;
+        Stop;
     Dive:
         RMDV ABCDEFGHIJ 1;
         RMDV K -1;

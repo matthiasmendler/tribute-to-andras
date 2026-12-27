@@ -1659,3 +1659,95 @@ Model LabRammer
     Scale 1 1 1.2
     FrameIndex RAML D 0 3
 }
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "ledge.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex RMFL A 0 0
+    FrameIndex RMFL B 0 1
+    FrameIndex RMFL C 0 2
+    FrameIndex RMFL D 0 3
+    FrameIndex RMFL E 0 4
+    FrameIndex RMFL F 0 5
+    FrameIndex RMFL G 0 6
+    FrameIndex RMFL H 0 7
+    FrameIndex RMFL I 0 8
+    FrameIndex RMFL J 0 9
+    FrameIndex RMFL K 0 10
+    FrameIndex RMFL L 0 11
+    FrameIndex RMFL M 0 12
+    FrameIndex RMFL N 0 13
+    FrameIndex RMFL O 0 14
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "ledge.md3"
+    Skin 0 "null.png"
+    Scale 1 1 1.2
+    FrameIndex RMVF A 0 0
+    FrameIndex RMVF B 0 1
+    FrameIndex RMVF C 0 2
+    FrameIndex RMVF D 0 3
+    FrameIndex RMVF E 0 4
+    FrameIndex RMVF F 0 5
+    FrameIndex RMVF G 0 6
+    FrameIndex RMVF H 0 7
+    FrameIndex RMVF I 0 8
+    FrameIndex RMVF J 0 9
+    FrameIndex RMVF K 0 10
+    FrameIndex RMVF L 0 11
+    FrameIndex RMVF M 0 12
+    FrameIndex RMVF N 0 13
+    FrameIndex RMVF O 0 14
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "ledge.md3"
+    Skin 0 "hide.png"
+    Scale 1 1 1.2
+    FrameIndex RMRL A 0 15
+    FrameIndex RMRL B 0 16
+    FrameIndex RMRL C 0 17
+    FrameIndex RMRL D 0 18
+    FrameIndex RMRL E 0 19
+    FrameIndex RMRL F 0 20
+    FrameIndex RMRL G 0 21
+    FrameIndex RMRL H 0 22
+    FrameIndex RMRL I 0 23
+    FrameIndex RMRL J 0 24
+    FrameIndex RMRL K 0 25
+    FrameIndex RMRL L 0 26
+    FrameIndex RMRL M 0 27
+    FrameIndex RMRL N 0 28
+    FrameIndex RMRL O 0 29
+}
+
+Model TAARammer
+{
+    Path "models/rammer"
+    Model 0 "ledge.md3"
+    Skin 0 "null.png"
+    Scale 1 1 1.2
+    FrameIndex RMVR A 0 15
+    FrameIndex RMVR B 0 16
+    FrameIndex RMVR C 0 17
+    FrameIndex RMVR D 0 18
+    FrameIndex RMVR E 0 19
+    FrameIndex RMVR F 0 20
+    FrameIndex RMVR G 0 21
+    FrameIndex RMVR H 0 22
+    FrameIndex RMVR I 0 23
+    FrameIndex RMVR J 0 24
+    FrameIndex RMVR K 0 25
+    FrameIndex RMVR L 0 26
+    FrameIndex RMVR M 0 27
+    FrameIndex RMVR N 0 28
+    FrameIndex RMVR O 0 29
+}

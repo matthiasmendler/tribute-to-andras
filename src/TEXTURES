@@ -362,6 +362,68 @@ Sprite RMUPT0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
 Sprite RMUPU0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
 Sprite RMUPV0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
 
+// Rammer ledge poses
+Sprite RMFLA0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLB0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLC0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLD0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLE0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLF0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLG0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLH0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLI0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLJ0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLK0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLL0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLM0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLN0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMFLO0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFA0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFB0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFC0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFD0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFE0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFF0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFG0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFH0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFI0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFJ0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFK0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFL0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFM0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFN0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVFO0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLA0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLB0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLC0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLD0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLE0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLF0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLG0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLH0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLI0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLJ0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLK0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLL0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLM0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLN0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMRLO0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRA0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRB0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRC0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRD0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRE0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRF0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRG0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRH0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRI0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRJ0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRK0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRL0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRM0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRN0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+Sprite RMVRO0, 2, 2 { Patch "models/prism/dot.png", 0, 0 }
+
 // Baked floor shadows (tools/shadows.py)
 Sprite Z000A0, 128, 128 { Offset 64, 64 Patch "graphics/taa/sh00.png", 0, 0 }
 Sprite Z000B0, 128, 128 { Offset 64, 64 Patch "graphics/taa/sh00.png", -128, 0 }
@@ -656,6 +718,14 @@ Sprite U010A0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
 Sprite U010B0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
 Sprite U011A0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
 Sprite U011B0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
+Sprite U012A0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
+Sprite U012B0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
+Sprite U013A0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
+Sprite U013B0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
+Sprite U014A0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
+Sprite U014B0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
+Sprite U015A0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
+Sprite U015B0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }
 
 // Directional Prism atlas (tools/rammer_shadows.py)
 Sprite J000A0, 64, 64 { Offset 32, 32 Patch "graphics/taa/rsbase.png", 0, 0 }

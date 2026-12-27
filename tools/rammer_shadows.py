@@ -212,7 +212,8 @@ def bake(spec):
         start = page*POSES_PER_SIDE**2
         for pose_id, (path,index) in enumerate(poses[start:start+POSES_PER_SIDE**2],start):
             geometry = pose_geometry(path,index,spec)
-            airborne = path.endswith('/dive.md3') and 4 <= index <= 10
+            airborne = ((path.endswith('/dive.md3') and 4 <= index <= 10)
+                        or (path.endswith('/ledge.md3') and index < 15))
             for variant in range(len(VARIANTS)):
                 _, x,y = gpu_cell(pose_id,variant)
                 image[y:y+SIZE,x:x+SIZE] = render(geometry,variant,airborne)

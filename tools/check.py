@@ -95,7 +95,9 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     for prefix,start,count,mesh,skin in [
         ('RMWA',4,16,'stride','hide'), ('RMWB',20,16,'stride','hide'),
         ('RMDV',0,11,'dive','hide'), ('RMVX',0,11,'dive','null'),
-        ('RMUP',11,22,'dive','hide')]:
+        ('RMUP',11,22,'dive','hide'),
+        ('RMFL',0,15,'ledge','hide'), ('RMVF',0,15,'ledge','null'),
+        ('RMRL',15,15,'ledge','hide'), ('RMVR',15,15,'ledge','null')]:
         blocks=re.findall(r'Model TAARammer\s*\{([^}]+)\}',read('MODELDEF'))
         block,=[b for b in blocks if 'FrameIndex '+prefix+' ' in b]
         assert f'Model 0 "{mesh}.md3"' in block and f'Skin 0 "{skin}.png"' in block

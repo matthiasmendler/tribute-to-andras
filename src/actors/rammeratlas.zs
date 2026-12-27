@@ -188,6 +188,82 @@ class TAARammerAtlasShade : TAAAtlasShade
                 case 21: return 107;
             }
         }
+        if (master.sprite == GetSpriteIndex('RMFL')) {
+            switch (master.frame) {
+                case 0: return 108;
+                case 1: return 109;
+                case 2: return 110;
+                case 3: return 111;
+                case 4: return 112;
+                case 5: return 113;
+                case 6: return 114;
+                case 7: return 115;
+                case 8: return 116;
+                case 9: return 117;
+                case 10: return 118;
+                case 11: return 119;
+                case 12: return 120;
+                case 13: return 121;
+                case 14: return 122;
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RMVF')) {
+            switch (master.frame) {
+                case 0: return 108;
+                case 1: return 109;
+                case 2: return 110;
+                case 3: return 111;
+                case 4: return 112;
+                case 5: return 113;
+                case 6: return 114;
+                case 7: return 115;
+                case 8: return 116;
+                case 9: return 117;
+                case 10: return 118;
+                case 11: return 119;
+                case 12: return 120;
+                case 13: return 121;
+                case 14: return 122;
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RMRL')) {
+            switch (master.frame) {
+                case 0: return 123;
+                case 1: return 124;
+                case 2: return 125;
+                case 3: return 126;
+                case 4: return 127;
+                case 5: return 128;
+                case 6: return 129;
+                case 7: return 130;
+                case 8: return 131;
+                case 9: return 132;
+                case 10: return 133;
+                case 11: return 134;
+                case 12: return 135;
+                case 13: return 136;
+                case 14: return 137;
+            }
+        }
+        if (master.sprite == GetSpriteIndex('RMVR')) {
+            switch (master.frame) {
+                case 0: return 123;
+                case 1: return 124;
+                case 2: return 125;
+                case 3: return 126;
+                case 4: return 127;
+                case 5: return 128;
+                case 6: return 129;
+                case 7: return 130;
+                case 8: return 131;
+                case 9: return 132;
+                case 10: return 133;
+                case 11: return 134;
+                case 12: return 135;
+                case 13: return 136;
+                case 14: return 137;
+            }
+        }
         return -1;
     }
 
@@ -206,6 +282,10 @@ class TAARammerAtlasShade : TAAAtlasShade
             case 9: return SetStateLabel("ShaderPage9");
             case 10: return SetStateLabel("ShaderPage10");
             case 11: return SetStateLabel("ShaderPage11");
+            case 12: return SetStateLabel("ShaderPage12");
+            case 13: return SetStateLabel("ShaderPage13");
+            case 14: return SetStateLabel("ShaderPage14");
+            case 15: return SetStateLabel("ShaderPage15");
         }
         return false;
     }
@@ -223,5 +303,9 @@ class TAARammerAtlasShade : TAAAtlasShade
     ShaderPage9: U009 AB -1; Stop;
     ShaderPage10: U010 AB -1; Stop;
     ShaderPage11: U011 AB -1; Stop;
+    ShaderPage12: U012 AB -1; Stop;
+    ShaderPage13: U013 AB -1; Stop;
+    ShaderPage14: U014 AB -1; Stop;
+    ShaderPage15: U015 AB -1; Stop;
     }
 }
