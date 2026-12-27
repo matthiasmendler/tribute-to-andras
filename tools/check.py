@@ -92,12 +92,19 @@ with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
     assert 'S3DI ABCDC 7 A_FaceTarget' in ram and 'recoverUntil = level.time + 45' in ram
     assert 'Health 300;' in ram and 'SetStateLabel("GetUp")' in ram
     assert 'if (spent) { carrySpeed = 0; return; }' in ram
+    assert z.read('models/rammer/ledge.png').startswith(b'\x89PNG\r\n\x1a\n')
+    roll_tics = int(re.search(r'const LedgeRollTics = (\d+);', ram)[1])
+    for sprite in ('RMRL', 'RMVR'):
+        poses = re.findall(rf'{sprite} ([A-O]+) (-?\d+);', ram)
+        assert ''.join(g for g, _ in poses) == 'ABCDEFGHIJKLMNO'
+        assert poses[-1] == ('O', '-1')
+        assert sum(len(g)*int(t) for g,t in poses[:-1]) + 1 == roll_tics
     for prefix,start,count,mesh,skin in [
         ('RMWA',4,16,'stride','hide'), ('RMWB',20,16,'stride','hide'),
         ('RMDV',0,11,'dive','hide'), ('RMVX',0,11,'dive','null'),
         ('RMUP',11,22,'dive','hide'),
-        ('RMFL',0,15,'ledge','hide'), ('RMVF',0,15,'ledge','null'),
-        ('RMRL',15,15,'ledge','hide'), ('RMVR',15,15,'ledge','null')]:
+        ('RMFL',0,15,'ledge','ledge'), ('RMVF',0,15,'ledge','null'),
+        ('RMRL',15,15,'ledge','ledge'), ('RMVR',15,15,'ledge','null')]:
         blocks=re.findall(r'Model TAARammer\s*\{([^}]+)\}',read('MODELDEF'))
         block,=[b for b in blocks if 'FrameIndex '+prefix+' ' in b]
         assert f'Model 0 "{mesh}.md3"' in block and f'Skin 0 "{skin}.png"' in block

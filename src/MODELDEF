@@ -1664,7 +1664,7 @@ Model TAARammer
 {
     Path "models/rammer"
     Model 0 "ledge.md3"
-    Skin 0 "hide.png"
+    Skin 0 "ledge.png"
     Scale 1 1 1.2
     FrameIndex RMFL A 0 0
     FrameIndex RMFL B 0 1
@@ -1710,7 +1710,7 @@ Model TAARammer
 {
     Path "models/rammer"
     Model 0 "ledge.md3"
-    Skin 0 "hide.png"
+    Skin 0 "ledge.png"
     Scale 1 1 1.2
     FrameIndex RMRL A 0 15
     FrameIndex RMRL B 0 16
