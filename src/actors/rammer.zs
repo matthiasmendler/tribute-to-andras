@@ -30,7 +30,7 @@ class TAARammer : Demon replaces Demon
     }
 
     int recoverUntil, rushTics;
-    bool running, empowered, diving, airborne, spent, braking;
+    bool running, falling, empowered, diving, airborne, spent, braking;
     double chargeSpeed, carrySpeed, heading;
     Vector2 aimOffset;
     RammerField field;
@@ -51,6 +51,7 @@ class TAARammer : Demon replaces Demon
     void EndRush()
     {
         running = false;
+        falling = false;
         braking = false;
         diving = false;
         airborne = false;
@@ -239,7 +240,17 @@ class TAARammer : Demon replaces Demon
         Super.Tick();
         if (!running || health<=0) return;
         vel.xy = (0,0);
-        if (!spent && (!target || target.health<=0 || target.pos.z-pos.z>RushAbortHeight))
+        // A drop during the run is not a horn dive. Gravity handles Z while
+        // the substeps below carry the last running speed and heading.
+        bool wasFalling = falling;
+        falling = !airborne && pos.z > floorz+0.01 && !bOnMobj;
+        if (falling && diving)
+        {
+            // Cancel the gathering frames if the floor ends before takeoff.
+            diving = false;
+            SetState(empowered ? FindState("VoidRun") : FindState("Charge"));
+        }
+        if (!falling && !spent && (!target || target.health<=0 || target.pos.z-pos.z>RushAbortHeight))
             braking = true;
         if (airborne && vel.z <= 0 && (pos.z <= floorz+0.01 || bOnMobj))
         {
@@ -252,7 +263,7 @@ class TAARammer : Demon replaces Demon
         }
 
         if (!spent && !braking && !empowered && InShout()) Ignite();
-        if (!spent)
+        if (!spent && !falling)
         {
             double topSpeed = empowered ? RushSpeed*1.5 : RushSpeed;
             if (airborne) topSpeed *= LeapSpeedMultiplier;
@@ -263,8 +274,8 @@ class TAARammer : Demon replaces Demon
                 if (!airborne) PrepareLeap(nextSpeed,topSpeed);
                 if (!braking && airborne==wasAirborne && rushTics>0)
                 {
-                    if (rushTics%RushAimInterval==0) UpdateRushAim(nextSpeed,topSpeed);
-                    if (rushTics%RushTurnInterval==0) SteerRush();
+                    if (wasFalling || rushTics%RushAimInterval==0) UpdateRushAim(nextSpeed,topSpeed);
+                    if (wasFalling || rushTics%RushTurnInterval==0) SteerRush();
                 }
                 if (!braking && airborne==wasAirborne) chargeSpeed = nextSpeed;
                 rushTics++;
@@ -295,7 +306,7 @@ class TAARammer : Demon replaces Demon
             }
 
             Vector2 step = direction*stepLen;
-            if (stepLen>0.0 && !TryMove(Vec2Offset(step.x,step.y),airborne ? 1 : 0))
+            if (stepLen>0.0 && !TryMove(Vec2Offset(step.x,step.y),1))
             {
                 if (spent) { carrySpeed = 0; return; }
                 if (braking) { chargeSpeed = 0; break; }
