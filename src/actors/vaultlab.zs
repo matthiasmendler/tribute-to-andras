@@ -27,6 +27,7 @@ class TAAVaultFigure : Actor
         if (GetClassName() == 'LabSorcerer') return 'TAASorcerer';
         if (GetClassName() == 'LabPrism') return 'TAAPrism';
         if (GetClassName() == 'LabRammer') return 'TAARammer';
+        if (GetClassName() == 'LabBrooder') return 'TAABrooder';
         return 'None';
     }
 }
@@ -133,5 +134,24 @@ class TAAVaultLamp : PointLight
             delta = (radiusNow*cos(t),radiusNow*sin(t),-65*cos(t*2));
         }
         SetOrigin(anchorPos+delta,true);
+    }
+}
+
+class LabBrooder : TAAVaultFigure
+{
+    Default
+    {
+        Radius 31;
+        Height 56;
+        +NOGRAVITY
+    }
+    States
+    {
+    Spawn:
+        PAIN A -1;
+        Stop;
+    HeldPose:
+        PAIN C -1;
+        Stop;
     }
 }

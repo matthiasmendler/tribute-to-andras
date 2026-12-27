@@ -326,6 +326,25 @@ class CantorVoice : Actor
         return pressureTargets.Size()-1;
     }
 
+    // Sample once per active voice, using its expanding front and trailing edge.
+    void ExciteSkulls(double leading, double trailing)
+    {
+        let skulls = ThinkerIterator.Create("TAASkull");
+        TAASkull soul;
+        while ((soul = TAASkull(skulls.Next())) != null)
+        {
+            Vector3 delta = Vec3To(soul);
+            delta.z += soul.height*0.5;
+            double axial = TAA_AttackPrediction.ScalarProduct(delta,axisDir);
+            if (axial <= 0 || axial >= 896 || axial > leading+soul.radius ||
+                axial < trailing-soul.radius) continue;
+            if ((delta-axisDir*axial).Length() > BowlRadius(axial)+soul.radius) continue;
+            if (!LineTrace(atan2(delta.y,delta.x),max(0.01,delta.Length()-0.1),
+                -atan2(delta.z,max(delta.xy.Length(),0.01)),TRF_THRUACTORS,0))
+                soul.HearWave();
+        }
+    }
+
     void Pressure(double leading, double trailing)
     {
         // Snapshot hits first. Death actions may change the blockmap.
@@ -428,6 +447,7 @@ class CantorVoice : Actor
         double lead = min(896.0,elapsed*20.0);
         double tailDist = max(0.0,(elapsed-releaseAt)*20.0);
         if (lead>tailDist) ExciteSpheres(lead,tailDist);
+        if (lead>tailDist && TAARioter(master)) ExciteSkulls(lead,tailDist);
         if (elapsed%5 == 0 && lead>tailDist) Pressure(lead,tailDist);
         FLineTraceData clipRay;
         double visibleLen = lead;

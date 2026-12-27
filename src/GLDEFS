@@ -329,3 +329,11 @@ material sprite N011A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas
 material sprite N011B0 { shader "shaders/ledgeshadow.fp" texture taaShadowAtlas "graphics/taa/so11.png" disablealphatest nomipmap }
 material sprite N012A0 { shader "shaders/rammershadow.fp" texture taaShadowAtlas "graphics/taa/so12.png" disablealphatest nomipmap }
 material sprite N012B0 { shader "shaders/ledgeshadow.fp" texture taaShadowAtlas "graphics/taa/so12.png" disablealphatest nomipmap }
+
+material "models/brooder/skin.jpg"
+{
+ normal "models/brooder/normal.jpg"
+ roughness "models/brooder/rough.png"
+ metallic "models/brooder/metal.png"
+ ao "models/brooder/ao.png"
+}

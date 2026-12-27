@@ -61,6 +61,8 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 
 | Creature | Replaces | Console command | Role |
 |---|---|---|---|
+| Brooder | Pain Elemental | `summon TAABrooder` | Armored front shouts while the rear lays a skull |
+| Skull | Lost Soul | `summon TAASkull` | Predictive three-dimensional ram with original sprites |
 | Rioter | Zombieman | `summon TAARioter` | Amber pressure waves amplify nearby allied attacks |
 | Swarmer | Imp | `summon TAASwarmer` | Predictive violet orb with gravitational lensing |
 | Sorcerer | Shotgunner | `summon TAASorcerer` | Piercing lightning beam with wall discharges |
@@ -75,16 +77,16 @@ Edit `tools/violet.py` and run `python3 tools/violet.py` to regenerate `src/musi
 | --- | --- | --- |
 | 1 | Swarmer | Warm orbit every 10 seconds |
 | 2 | Rioter and Sorcerer | Cool sweep every 5 seconds |
-| 3 | All five | Opposing blue and orange lights with varying height |
+| 3 | All six modeled monsters | Opposing blue and orange lights with varying height |
 | 4 | Rammer only | Single warm lamp, circling wide/low to close/high every 10 seconds |
 | 5 | Prism only | Same lamp cycle and room dimensions as Rammer |
 | 6 | Walls / Ramps | Prism by a wall, Rammer in a corner, low block, two ramps with rotating lights |
 
-To investigate a hitch, start a fresh TESTMAP, watch one full orbit, then switch the same pose several times. Compare the first switch to repeats. The Rammer and Prism change MD3 files between poses. The other three use different frames within a single file. Restart the game before comparing against a cold run through the combat rooms.
+To investigate a hitch, start a fresh TESTMAP, watch one full orbit, then switch the same pose several times. Compare the first switch to repeats. The Rammer and Prism change MD3 files between poses. The other four use different frames within a single file. Restart the game before comparing against a cold run through the combat rooms.
 
 Use the numbered shutters to advance. The first supply bay has weapons on both sides. Take the stairs along either wall to reach the bridges, or stay in the charge lanes underneath. Crossing the fifth row of each room releases two Rioters behind you.
 
-The 154 monster slots include 23 fixed Rammers, 68 fixed Rioters and five Prisms. Two Prisms guard the shrine, one overlooks Stampede and one appears in each final arena. The 22 random flanking slots can add Rammers and Rioters. They never add Prisms.
+Gates 06–10 each add a Brooder and a Skull. The 164 monster slots include 23 fixed Rammers, 68 fixed Rioters and five Prisms. Two Prisms guard the shrine, one overlooks Stampede and one appears in each final arena. The 22 random flanking slots can add Rammers and Rioters. They never add Prisms.
 
 | Gate | Fight | Landmark |
 | --- | --- | --- |
@@ -99,11 +101,14 @@ The 154 monster slots include 23 fixed Rammers, 68 fixed Rioters and five Prisms
 | 09 | Fusion | Bright reactor arena with a square elevated circuit |
 | 10 | Blackout | Unlit crypt with a central spine and crossing galleries |
 
-The liquid channels are shallow and safe to cross. Both final arenas contain all five monsters. The switches at the far end of Blackout exit to MAP01.
+The liquid channels are shallow and safe to cross. Both final arenas contain all seven monsters. The switches at the far end of Blackout exit to MAP01.
 
 Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault.py` to check the generated map without building the PK3. The audit checks closed sector outlines, both faces of each shutter, spawn clearance and walkable paths with the gates open. Rebuild the PK3 before testing in-game.
 
 ## Design notes
+
+- Brooder has 400 HP. Its forward hemisphere halves directional damage, rounding up. The rear takes full damage. During a shout the facing is locked. The egg drifts sideways and down for 14 tics before waking. An obstructed rear path cancels laying. Laying pauses at 21 Skulls globally.
+- Rebuild the Brooder with `python3 tools/brooder.py original.glb` using the original Sogni export, NumPy and Pillow. The IQM has root, front, front_jaw, rear and rear_jaw joints. Frame indices 0–2 are idle, shout and lay. The jaw weights are an initial geometric approximation.
 
 - The armored Rammer has 300 HP and keeps the Pinky’s collision size. The 24,000-triangle mesh has 2K color and normal maps and 1K roughness and ambient occlusion maps. Its standard walk uses Drunk Walk. Its idle, claw, pain and death poses come from the Swarmer.
 - The Rammer starts attacks when the target's base Z is within 32 units of its own. After a 17-tick windup it accelerates toward a predicted horizontal intercept. It updates that point every 10 ticks and turns up to 12° toward it every 5 ticks. It brakes if the point lies more than 90° from its heading at a steering update or the target rises more than 128 units above it. If it runs off a ledge, it keeps its running animation, horizontal speed and heading while falling. On landing it checks the target again and resumes the run if possible. At takeoff it re-aims and doubles its horizontal speed. It keeps running if it cannot reach the target within six ticks. The Rammer launches horn-first, deals 50 damage once on contact and holds the dive until it lands. A missed dive can carry it off a bridge. Standing Up plays on landing, followed by one second of rest.
@@ -121,7 +126,7 @@ Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault
 
 ## Extreme deaths
 
-All five monsters have separate gib deaths. Rioter, Rammer and Prism use overkill thresholds of 25, 65 and 100 HP respectively. Each scatters five model-specific pieces. The Rammer’s charged detonation still uses its own implosion. The Sorcerer’s head and the new fragments tumble until they reach the floor, bounce once when there is headroom, settle and fade. The Swarmer keeps its existing gibs.
+The five MD3 monsters have separate gib deaths. Rioter, Rammer and Prism use overkill thresholds of 25, 65 and 100 HP respectively. Each scatters five model-specific pieces. The Rammer’s charged detonation still uses its own implosion. The Sorcerer’s head and the new fragments tumble until they reach the floor, bounce once when there is headroom, settle and fade. The Swarmer keeps its existing gibs.
 
 ## Monster shadows
 
@@ -136,11 +141,11 @@ Open **Options → Tribute to Andras → Shadows**. The setting is saved and cha
 
 Dynamic uses the nearest player in 3D. Detailed shadows blend to blobs from 512 to 640 map units. Large fragment shadows fade out in that interval. Both Blob and Dynamic fade the oval out from 1152 to 1408 units. Full can be expensive in populated maps, including rooms behind closed doors. Dynamic and Full need a hardware renderer with custom material shaders enabled.
 
-All five monsters use the same four-sample GPU shader, pose crossfades, airborne offset, slope alignment and wall projection previously tested as Rammer and Prism mode 4. Each pose has an overhead mask plus sixteen directions at five light elevations. The dominant visible light is sampled every three tics. The masks approximate the silhouette, so slow light movement can still reveal blending between poses or directions.
+The Brooder uses a single projected overhead silhouette with the shared slope, distance and blob controls. The five MD3 monsters use the same four-sample GPU shader, pose crossfades, airborne offset, slope alignment and wall projection previously tested as Rammer and Prism mode 4. Each pose has an overhead mask plus sixteen directions at five light elevations. The dominant visible light is sampled every three tics. The masks approximate the silhouette, so slow light movement can still reveal blending between poses or directions.
 
 ### Walls / Ramps
 
-Enter `map TESTMAP`, turn around and follow the passage to the shadow hub. Use the mixed bay to compare all five monsters or enter **WALLS / RAMPS**. Press Use on a figure to change pose. The south wall has a Prism and a corner Rammer. The north side has a Prism on a 1:8 ramp and a Rammer on a 1:4 ramp. Look down at the 24-unit block to see the shadow cross the front and top.
+Enter `map TESTMAP`, turn around and follow the passage to the shadow hub. Use the mixed bay to compare all six modeled monsters or enter **WALLS / RAMPS**. Press Use on a figure to change pose. The south wall has a Prism and a corner Rammer. The north side has a Prism on a 1:8 ramp and a Rammer on a 1:4 ramp. Look down at the 24-unit block to see the shadow cross the front and top.
 
 On flat floors and solid 3D bridges, detailed shadows stop at the nearest detected drop. The controller caches the nearby boundary and recomputes its distance as the caster moves. The shader antialiases the cut over at most one screen pixel. The encoded edge distance and angle are approximate. This does not project the missing part onto the floor below. Only one edge is clipped at a time, wall and step projections take precedence, and blob shadows retain their simple oval.
 

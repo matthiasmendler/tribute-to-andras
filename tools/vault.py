@@ -418,13 +418,14 @@ def generate():
                   arg3=power,arg4=path)
         def figure(bay,k,x=0,dy=0,a=90):
             cx,cy,*_=bays[bay]
-            thing(30200+k,cx+x,cy+dy,0,a)
+            thing(30200+k,cx+x,cy+dy,24 if k==7 else 0,a)
         figure(0,1)
         figure(1,2,-1,-.5,60)
         figure(1,3,1,-.5,120)
         for k,x,dy,a in ((1,-2,0,45),(2,-1,-1,65),(4,0,-1.25,90),
                          (3,1,-1,115),(5,2,0,135)):
             figure(2,k,x,dy,a)
+        figure(2,7,0,0.5,90)
         figure(3,5)
         figure(4,4)
     laboratory()
@@ -536,6 +537,9 @@ def generate():
             else:
                 assert floor<=0 or (t==HIGH and floor==128),(i,x,y,floor)
             thing(t,x,origin+y,z,a,ambush=True)
+        if i >= 6:
+            enemy(71,0,h-4.5)
+            enemy(3006,1.25,h-4.5)
         for j,sign in enumerate((-1,1)):
             enemy(pair[j],sign*1.25,mid+2.7+j*1.5)
             enemy(upper[j],sign*2.25,mid+.5,128)

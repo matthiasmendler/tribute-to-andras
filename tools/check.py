@@ -1,12 +1,14 @@
 """Offline resource, timing and damage checks. Does not execute ZScript."""
 from pathlib import Path
 from shadows import check_shadows
+from check_brooder import check_brooder
 from rammer_shadows import check_atlas
 from vault import generate, ROOMS, LAB_SIGNS, lab_sign
 from check_vault import check_vault
 import io, wave, math, struct, zipfile, re
 root=Path(__file__).resolve().parents[1]
 with zipfile.ZipFile(root/'dist/Tribute-to-Andras.pk3') as z:
+    check_brooder(z)
     check_shadows(z)
     check_atlas(z)
     names=set(z.namelist())

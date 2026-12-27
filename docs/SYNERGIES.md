@@ -8,6 +8,7 @@ These interactions are implemented in source. Use the regression cases for manua
 
 | Initiating attack | Other effect | Result | Source status |
 | --- | --- | --- | --- |
+| Rioter shout | Awake Skull | Every ten accumulated exposed tics give one 10% chance to become a Brooder if the new body fits. Overlapping voices count once per tic. | [Rioter](../src/actors/rioter.zs) and [Brooder](../src/actors/brooder.zs) |
 | Swarmer travelling orb | Rioter pressure envelope | Accelerated growth, resonant state and exposure-based extra collapse damage; original arrival time stays fixed. | Implemented |
 | Sorcerer sustained beam | Rioter pressure envelope | Green beam becomes turquoise past the first exposed crossing; moving four-arm rotating discharge. | Implemented |
 | Prism expanding panes | Rioter pressure envelope | Intercepted panes split into amber homing shards targeting that wave's victim. | Implemented |
@@ -88,3 +89,9 @@ Regression checks: narrow opening, running vs airborne crossing, wall/actor obst
 ## Designing new interactions
 
 Keep new combinations in the roadmap until a design is agreed. A proposal should identify the trigger geometry, which attack changes, duration and stacking rules, damage accounting, cover behaviour, visible tell, counterplay and cleanup. Avoid uncontrolled chain reactions or per-effect global searches. Verify damage and timing separately from effects, including combinations already implemented.
+
+## Brooder and Skull regression cases
+
+In Crossfire, keep the Brooder facing you through a cast. Check that the rear egg drops sideways and the front uses CantorVoice. Move above the hatchling on a bridge. Its charge should aim ahead in all three axes and hit once for 50 base damage. Try a wall behind the Brooder to check blocked laying. Compare equal hits from front and rear. In shadow bay 3, Use toggles the rear jaw pose.
+
+Only a Rioter can trigger growth. A Brooder's own voice still carries the other CantorVoice interactions. Check that an intervening solid wall prevents growth and that a cramped Skull survives a failed expansion.

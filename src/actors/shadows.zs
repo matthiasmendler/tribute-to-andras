@@ -262,9 +262,10 @@ class TAAShadowHandler : EventHandler
             return;
         }
         if (TAAVaultFigure(body)) kind = TAAVaultFigure(body).ShadowKind();
-        if (!TAAShadowFrames.Supports(kind)) return;
+        if (kind != 'TAABrooder' && !TAAShadowFrames.Supports(kind)) return;
         class<Actor> shadeClass = "TAAGroundShade";
-        if (kind == 'TAARammer') shadeClass = "TAARammerAtlasShade";
+        if (kind == 'TAABrooder') shadeClass = "BrooderShade";
+        else if (kind == 'TAARammer') shadeClass = "TAARammerAtlasShade";
         else if (kind == 'TAAPrism') shadeClass = "TAAPrismAtlasShade";
         else if (kind == 'TAASwarmer') shadeClass = "TAASwarmerAtlasShade";
         else if (kind == 'TAARioter') shadeClass = "TAARioterAtlasShade";
@@ -273,7 +274,7 @@ class TAAShadowHandler : EventHandler
         if (!shade) return;
         shade.master = body;
         shade.phase = serial++ % 36;
-        shade.bodyShade = kind == 'TAASwarmer' || kind == 'TAARioter' ||
+        shade.bodyShade = kind == 'TAABrooder' || kind == 'TAASwarmer' || kind == 'TAARioter' ||
             kind == 'TAASorcerer' || kind == 'TAAPrism' || kind == 'TAARammer';
     }
 
@@ -361,5 +362,22 @@ class TAAShadowHandler : EventHandler
         }
         atlasCaster.atlasLamp = null;
         return (0,0);
+    }
+}
+
+// A single overhead silhouette follows the common ground and light projection.
+class BrooderShade : TAAGroundShade
+{
+    override bool RenderAtlas(double width, double strength, Vector3 placement, bool smoothMove)
+    {
+        scale = (0.5*width,0.5*width);
+        alpha = strength*0.55;
+        return true;
+    }
+    States
+    {
+    Spawn:
+        BDSH A -1;
+        Stop;
     }
 }

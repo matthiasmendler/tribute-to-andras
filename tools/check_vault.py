@@ -101,8 +101,9 @@ def check_vault(wad):
                 dst_edge=dest-slopes.get(key,0)*half_step
                 if abs(dst_edge-src_edge)<=24.001: todo.append((*key,dest))
     # The optional laboratory must be reachable before any shutter opens.
-    lab=[p for p in records['thing'] if 30201<=p['type']<=30206]
-    assert len(lab)==26
+    lab=[p for p in records['thing'] if 30201<=p['type']<=30207]
+    assert len(lab)==27
+    assert [p["height"] for p in lab if p["type"]==30207]==[24]
     from math import cos,sin,tau
     # Hub tests are independent of laboratory()'s route definitions.
     hub={(x,y) for x in range(-3,3) for y in range(-131,-123)}
@@ -133,7 +134,7 @@ def check_vault(wad):
     walk=distances((0,-127),lab_floor)
     for cx,cy,w,figures,paths in [
             (-9,-124,3,[1],[0]),(9,-124,3,[2,3],[1]),
-            (0,-138,4,[1,2,3,4,5],[2,3]),
+            (0,-138,4,[1,2,3,4,5,7],[2,3]),
             (-9,-131,3,[5],[4]),(9,-131,3,[4],[4])]:
         bay=[p for p in lab if cx-w<=p['x']/128<cx+w and cy-3<=p['y']/128<cy+3]
         assert sorted(p['type']-30200 for p in bay if p['type']!=30206)==figures
@@ -182,12 +183,13 @@ def check_vault(wad):
             if 'floorplane_b' in sec: floor=-(float(sec['floorplane_b'])*y+float(sec['floorplane_d']))/float(sec['floorplane_c'])
             assert floor<p['height']+dz<sec['heightceiling']
     start=-116
-    monsters={R,S,H,P,V,GROUND,HIGH}
+    monsters={R,S,H,P,V,GROUND,HIGH,71,3006}
     counts=Counter()
     for num,(name,_,height,*_) in enumerate(ROOMS,1):
         things=[p for p in records['thing'] if start<=p['y']/128<start+height]
         types=Counter(p['type'] for p in things)
         assert types[R]>=2 and bool(types[9800])==(num!=10)
+        assert types[71] == types[3006] == int(num >= 6)
         if num>=9: assert all(types[k] for k in (R,S,H,P,V))
         counts.update(types)
         assert (0,start+height-1,0) in seen,name

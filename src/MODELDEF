@@ -1659,3 +1659,25 @@ Model LabRammer
     Scale 1 1 1.2
     FrameIndex RAML D 0 3
 }
+
+Model TAABrooder
+{
+    Path "models/brooder"
+    Model 0 "brooder.iqm"
+    Skin 0 "skin.jpg"
+    Scale 1 1 1
+    FrameIndex PAIN A 0 0
+    FrameIndex PAIN B 0 1
+    FrameIndex PAIN C 0 2
+}
+
+Model LabBrooder
+{
+    Path "models/brooder"
+    Model 0 "brooder.iqm"
+    Skin 0 "skin.jpg"
+    Scale 1 1 1
+    FrameIndex PAIN A 0 0
+    FrameIndex PAIN B 0 1
+    FrameIndex PAIN C 0 2
+}
