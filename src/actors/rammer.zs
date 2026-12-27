@@ -15,7 +15,7 @@ class TAARammer : Demon replaces Demon
     const RushAbortHeight = 128.0;
     const RushAimInterval = 10;
     const RushTurnInterval = 5;
-    const LedgeRollTics = 15; // one tic per trimmed landing pose
+    const LedgeRollTics = 26; // 0.74 s including the final held pose
     const LedgeRollMinFallTics = 3;
 
     Default
@@ -411,11 +411,23 @@ class TAARammer : Demon replaces Demon
         RMVF ABCDEFGHIJKLMNO 4;
         Loop;
     LedgeRoll:
-        RMRL ABCDEFGHIJKLMN 1;
+        RMRL ABC 2;
+        RMRL D 1;
+        RMRL EFG 2;
+        RMRL H 1;
+        RMRL IJK 2;
+        RMRL L 1;
+        RMRL MN 2;
         RMRL O -1;
         Stop;
     VoidRoll:
-        RMVR ABCDEFGHIJKLMN 1;
+        RMVR ABC 2;
+        RMVR D 1;
+        RMVR EFG 2;
+        RMVR H 1;
+        RMVR IJK 2;
+        RMVR L 1;
+        RMVR MN 2;
         RMVR O -1;
         Stop;
     Dive:

@@ -2,6 +2,8 @@
 
 Run in Blender 4.x:
   blender -b -t 4 -P tools/rammer_ledge_animations.py -- Falling.fbx "Falling To Roll.fbx"
+Both clips use their embedded texture_19.png UV layout. Keep ledge.png
+as the normal skin for these poses. The rush model uses a different unwrap.
 The actor handles gravity and translation. No FBX is needed at runtime.
 """
 import math

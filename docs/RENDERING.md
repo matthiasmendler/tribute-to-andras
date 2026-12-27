@@ -9,7 +9,7 @@ TTA combines model-based actors, PBR materials, dynamic lights, custom ground/wa
 - `src/GLDEFS` declares PBR materials and state-bound light emitters. The exact material maps differ by creature: normal, roughness, metallic, ambient occlusion and brightmaps where present. Keep the existing color/material conventions when replacing a mesh or texture. Brightmaps and actor dynamic lights serve different purposes; preserve both when required.
 - Original authoring scenes are not the runtime meshes. Keep authoring exports outside the game-ready roots. Change model/frame mappings and rebake associated shadows together when silhouette or animation frames change. Validate on the intended engine before assuming an updated model is ready.
 
-Rammer ledge clips use `models/rammer/ledge.md3` (RMFL/RMVF fall, RMRL/RMVR roll). The exporter `tools/rammer_ledge_animations.py` samples the supplied FBX clips and strips root movement because the actor owns its physics. The generated atlas marks fall poses airborne and roll poses grounded.
+Rammer ledge clips use `models/rammer/ledge.md3` (RMFL/RMVF fall, RMRL/RMVR roll). The exporter `tools/rammer_ledge_animations.py` samples the supplied FBX clips and strips root movement because the actor owns its physics. Both FBXs contain the same base colour image. Use its opaque 2048px export `ledge.png` for normal poses and `null.png` for empowered ones. The running skin and its PBR maps have different UVs. The generated atlas marks fall poses airborne and roll poses grounded.
 
 ## Shared monster shadow system
 
