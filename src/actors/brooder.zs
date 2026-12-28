@@ -148,7 +148,7 @@ class TAABrooder : PainElemental replaces PainElemental
     CantorVoice throat;
     bool leftEgg;
     override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod,
-                            int flags = 0, double hitAngle = 0)
+                            int flags, double hitAngle)
     {
         Actor attacker = inflictor;
         if (!attacker || attacker == self || Vec2To(attacker).Length() < 1) attacker = source;
