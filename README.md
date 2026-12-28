@@ -107,7 +107,7 @@ Run `python3 tools/vault.py` after layout edits, then `python3 tools/check_vault
 
 ## Design notes
 
-- Brooder has 400 HP. Its forward hemisphere halves directional damage, rounding up. The rear takes full damage. During a shout the facing is locked. The egg drifts sideways and down for 14 tics before waking. An obstructed rear path cancels laying. Laying pauses at 21 Skulls globally.
+- Brooder has 400 HP. Its forward hemisphere halves directional damage, rounding up. The rear takes full damage. It glides toward a 384-unit standoff, turns at most 1.5 degrees per tic and slides sideways. Below 128 units of floor clearance it climbs toward 192, reserving four units above its head when possible. It starts winding up within five degrees of its target. Position and facing lock for the 12-tic windup and 104-tic shout. Breaking sight or moving more than ten degrees off axis before release cancels the cast. Flank during the shout to hit the exposed rear. The egg drifts sideways and down for 14 tics before waking. An obstructed rear path cancels laying. Laying pauses at 21 Skulls globally.
 - Rebuild the Brooder with `python3 tools/brooder.py original.glb` using the original Sogni export, NumPy and Pillow. The IQM has root, front, front_jaw, rear and rear_jaw joints. Frame indices 0–2 are idle, shout and lay. The jaw weights are an initial geometric approximation.
 
 - The armored Rammer has 300 HP and keeps the Pinky’s collision size. The 24,000-triangle mesh has 2K color and normal maps and 1K roughness and ambient occlusion maps. Its standard walk uses Drunk Walk. Its idle, claw, pain and death poses come from the Swarmer.

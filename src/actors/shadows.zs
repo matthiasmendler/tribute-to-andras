@@ -191,7 +191,8 @@ class TAAGroundShade : TAAShadowBand
         if (!needDetail) atlasLamp = null;
 
         double gap = max(0.0,master.pos.z-master.floorz);
-        double density = master.alpha*coverage*clamp(1.0-gap/110.0,0.0,1.0)*fade;
+        double fadeHeight = BrooderShade(self) ? 384.0 : 110.0;
+        double density = master.alpha*coverage*clamp(1.0-gap/fadeHeight,0.0,1.0)*fade;
         bool smoothMove = started && abs(pos.z-here.z)<8 && (here.xy-pos.xy).Length()<48;
 
         Vector3 placement = here;

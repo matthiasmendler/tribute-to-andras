@@ -143,10 +143,121 @@ class TAABrooder : PainElemental replaces PainElemental
     {
         Tag "Brooder";
         PainChance 42;
+        -FLOAT
+        +DROPOFF
+        +NOGRAVITY
     }
 
     CantorVoice throat;
     bool leftEgg;
+
+    const TurnPerTic = 1.5;
+    const LowClearance = 128.0;
+    const CruiseClearance = 192.0;
+    const CruiseSpeed = 2.25;
+    bool climbing, rooted, seesFoe;
+    int nextCast, nextLook, nextProbe, slideUntil;
+    double hoverPhase, slideSide, holdYaw;
+
+    // Run before physics so knockback cannot carry a cast away from its mouth.
+    override void Tick()
+    {
+        if (health > 0 && !bDormant)
+        {
+            if (rooted)
+            {
+                vel = (0,0,0);
+                angle = holdYaw;
+            }
+            else FloatHeight();
+        }
+        Super.Tick();
+    }
+
+    void FloatHeight()
+    {
+        double gap = pos.z-floorz;
+        double room = max(0.,ceilingz-floorz-height-4.);
+        if (gap < LowClearance) climbing = true;
+        if (gap >= CruiseClearance-0.1) climbing = false;
+        hoverPhase += 2.;
+        if (hoverPhase >= 720.) hoverPhase -= 720.;
+        // Preserve the climb request under a low lintel. Resume on clearing it.
+        double rise = 0;
+        if (climbing || gap > CruiseClearance+6 || gap > room)
+            rise = clamp((min(room,CruiseClearance)-gap)*0.15,-2.5,2.5);
+        else
+            rise = 0.095*sin(hoverPhase);
+        vel.z += clamp(rise-vel.z,-0.22,0.22);
+        vel.z = clamp(vel.z,-max(0.,gap),max(0.,room-gap));
+    }
+
+    bool HasFoe()
+    {
+        return target && target.health > 0 && target.bShootable;
+    }
+
+    void Glide()
+    {
+        if (!HasFoe())
+        {
+            target = null;
+            vel.x = 0;
+            vel.y = 0;
+            seesFoe = false;
+            nextLook = 0;
+            SetStateLabel("Spawn");
+            return;
+        }
+
+        double bearing = AngleTo(target);
+        angle += clamp(deltaangle(angle,bearing),-TurnPerTic,TurnPerTic);
+        double errorYaw = abs(deltaangle(angle,bearing));
+        double distanceNow = Vec2To(target).Length();
+        if (level.time >= nextLook)
+        {
+            nextLook = level.time+7;
+            seesFoe = CheckSight(target);
+        }
+        // Keep the armored plate toward the foe while sliding across the lane.
+        double forwardSpeed = seesFoe ? clamp((distanceNow-384.)/96.,-1.1,CruiseSpeed) : CruiseSpeed;
+        double sideways = 0.85*sin(hoverPhase*0.5);
+        if (level.time >= nextProbe)
+        {
+            nextProbe = level.time+8;
+            double travelYaw = bearing+(forwardSpeed < 0 ? 180 : 0);
+            if (LineTrace(travelYaw,radius+24,0,TRF_THRUACTORS,height*0.5))
+            {
+                slideSide = LineTrace(travelYaw+90,radius+36,0,TRF_THRUACTORS,height*0.5) ? -1 : 1;
+                if (forwardSpeed < 0) slideSide = -slideSide;
+                slideUntil = level.time+24;
+            }
+        }
+        if (level.time < slideUntil)
+        {
+            forwardSpeed = 0;
+            sideways = slideSide*CruiseSpeed;
+        }
+        Vector2 wanted = AngleToVector(bearing,forwardSpeed)+AngleToVector(bearing+90,sideways);
+        vel.x += clamp(wanted.x-vel.x,-0.12,0.12);
+        vel.y += clamp(wanted.y-vel.y,-0.12,0.12);
+
+        if (level.time < nextCast || !seesFoe || errorYaw > 5 ||
+            Vec3To(target).Length() > 840) return;
+        // Finish a climb first when there is headroom, with a fallback for
+        // blocked vertical movement in crowded fights.
+        if (climbing && vel.z > 0.15 && ceilingz-pos.z-height > 6 && level.time < nextCast+105) return;
+        if (!CheckSight(target))
+        {
+            seesFoe = false;
+            return;
+        }
+        holdYaw = angle;
+        rooted = true;
+        vel = (0,0,0);
+        SetStateLabel("Missile");
+    }
+
     override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod,
                             int flags, double hitAngle)
     {
@@ -158,21 +269,39 @@ class TAABrooder : PainElemental replaces PainElemental
         return Super.DamageMobj(inflictor,source,damage,mod,flags,hitAngle);
     }
 
+    void WakeFlight()
+    {
+        nextCast = level.time+42;
+        nextLook = 0;
+        Glide();
+    }
+
     void Quiet()
     {
         if (throat) throat.ReleaseVoice();
         throat = null;
+        rooted = false;
+        nextCast = level.time+70;
+        nextLook = 0;
     }
 
     void DefendNest()
     {
-        Quiet();
-        if (!target || target.health <= 0) return;
-        A_FaceTarget();
-        vel = (0,0,0);
-        if (LineTrace(angle,30.1,0,TRF_THRUACTORS,24)) return;
+        // The player can dodge behind the plate during the windup.
+        if (!HasFoe() || abs(deltaangle(holdYaw,AngleTo(target))) > 10 ||
+            !CheckSight(target) || LineTrace(holdYaw,30.1,0,TRF_THRUACTORS,24))
+        {
+            Quiet();
+            SetStateLabel("Pursue");
+            return;
+        }
         throat = CantorVoice(Actor.Spawn("CantorVoice",Vec3Offset(30*cos(angle),30*sin(angle),24)));
         if (throat) throat.OpenVoice(self,target);
+        else
+        {
+            Quiet();
+            SetStateLabel("Pursue");
+        }
     }
 
     void LayEgg()
@@ -223,19 +352,21 @@ class TAABrooder : PainElemental replaces PainElemental
         PAIN A 10 A_Look;
         Loop;
     See:
-        PAIN A 3 A_Chase;
+        PAIN A 1 WakeFlight;
+    Pursue:
+        PAIN A 1 Glide;
         Loop;
     Missile:
-        PAIN A 12 A_FaceTarget;
+        PAIN A 12;
         PAIN B 20 DefendNest;
         PAIN C 10 LayEgg;
-        PAIN B 64;
-        PAIN A 16 Quiet;
-        Goto See;
+        PAIN B 74;
+        PAIN A 1 Quiet;
+        Goto Pursue;
     Pain:
         PAIN A 3 Quiet;
         PAIN A 3 A_Pain;
-        Goto See;
+        Goto Pursue;
     Death:
         PAIN A 4 Quiet;
         PAIN A 5 A_Scream;
